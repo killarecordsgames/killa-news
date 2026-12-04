@@ -46,7 +46,7 @@ pagina = f'''  <main id="contenuto" class="container brano">
           <div>
             <h3 id="gioco-il-mio-bar">Il Mio Bar, gioco completo per Windows</h3>
             <p class="base-info">Gestionale accessibile · NVDA, JAWS e Narratore · multiplayer online</p>
-            <p>Compra un locale, lavora al bancone e fai crescere il tuo bar fino a una catena con ristorante. Tutti i locali, cucina, pizzeria, eventi, nuove sedi e multiplayer fino a 4 giocatori con chat. Prezzo di lancio 8,99 € invece di 12,99 €.</p>
+            <p>Compra un locale, lavora al bancone e fai crescere il tuo bar fino a una catena con ristorante. Tutti i locali, cucina, pizzeria, eventi, nuove sedi e multiplayer fino a 4 giocatori con chat. In italiano e in inglese. Prezzo di lancio 8,99 € invece di 12,99 €.</p>
             <ul class="brano-link">
               <li><a class="button button-primary" href="https://payhip.com/b/sVBE8" target="_blank" rel="noopener noreferrer">Acquista Il Mio Bar<span class="sr-only">: gioco completo a 8,99 € su Payhip, si apre in una nuova scheda</span></a></li>
               <li><a class="button" href="/il-mio-bar-demo">Gioca la demo gratuita<span class="sr-only"> di Il Mio Bar nel browser</span></a></li>
