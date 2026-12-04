@@ -10,4 +10,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install feedparser requests
-      - run: python scopri2.py
+      - run: python scopri3.py
