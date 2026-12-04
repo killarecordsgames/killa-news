@@ -395,8 +395,10 @@ class MainFrame(wx.Frame):
                 announce("Aggiornamento scaricato. Ora Windows chiede se consentire le modifiche: scegli Sì.")
                 time.sleep(2.5)
             try:
-                app_updates.launch_installer(percorso, kind)
+                self.Raise()
+                app_updates.launch_installer(percorso, kind, self.GetHandle())
             except app_updates.UpdateError as exc:
+                log.warning("Aggiornamento non installato: %s", exc)
                 common.error(self, str(exc))
                 return
             except Exception:

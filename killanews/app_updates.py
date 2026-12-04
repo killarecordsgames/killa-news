@@ -186,7 +186,7 @@ def needs_admin(kind: str) -> bool:
     return kind == "installata" and not folder_is_writable(config.program_dir())
 
 
-def launch_installer(path: str, kind: str) -> None:
+def launch_installer(path: str, kind: str, hwnd: int = 0) -> None:
     """Avvia l'installazione. Il chiamante deve poi chiudere KILLA NEWS subito."""
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     if kind == "installata":
@@ -222,8 +222,19 @@ def launch_installer(path: str, kind: str) -> None:
             # ancora la finestra in primo piano. Se la chiede più tardi lo script nascosto, Windows non mostra
             # la finestra di conferma ma solo un pulsante lampeggiante sulla barra delle applicazioni,
             # invisibile per chi usa NVDA, e l'aggiornamento non parte mai (problema della 1.5.2).
+            # La richiesta va legata alla finestra di KILLA NEWS (hwnd): senza finestra "madre" Windows
+            # considera la richiesta in secondo piano e mostra di nuovo solo il pulsante lampeggiante,
+            # mentre KILLA NEWS resta bloccato ad aspettare (problema della 1.6.1).
             import ctypes
-            result = ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", f'/c "{script}"', None, 0)
+            log.info("Richiesta della conferma di Windows per installare l'aggiornamento (finestra %s)", hwnd)
+            try:
+                ctypes.windll.user32.AllowSetForegroundWindow(-1)
+                if hwnd:
+                    ctypes.windll.user32.SetForegroundWindow(hwnd)
+            except Exception:
+                pass
+            result = ctypes.windll.shell32.ShellExecuteW(hwnd or None, "runas", "cmd.exe", f'/c "{script}"', None, 0)
+            log.info("Risposta di Windows alla richiesta di conferma: %s", result)
             if result <= 32:
                 try:
                     os.remove(script)
@@ -235,6 +246,7 @@ def launch_installer(path: str, kind: str) -> None:
             return
         subprocess.Popen(["cmd.exe", "/c", script], close_fds=True,
                          creationflags=flags | getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        log.info("Installazione dell'aggiornamento avviata (%s)", mode)
         return
     # Eseguibile singolo: uno script aspetta che KILLA NEWS si chiuda, sostituisce il file e lo riavvia.
     target = sys.executable
