@@ -157,7 +157,7 @@ class TestDatabaseCatalog(unittest.TestCase):
         self.assertEqual(len(core.catalog.feeds()), n_feeds)
         for f in core.catalog.feeds():
             self.assertTrue(f["url"].startswith("http"))
-            self.assertIn(f["verification"], ("feeder", "feedspot", "github-actions 22/11/2026", "google-news"))
+            self.assertIn(f["verification"], ("feeder", "feedspot", "github-actions 22/11/2026", "github-actions 04/12/2026", "google-news"))
             self.assertIsNotNone(core.db.query_one("SELECT 1 FROM categories WHERE id = ?", (f["category_id"],)),
                                  f"categoria inesistente {f['category_id']}")
         tree = core.catalog.categories_tree()

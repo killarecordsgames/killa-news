@@ -1,6 +1,6 @@
 {
   "_info": "Catalogo iniziale delle fonti di KILLA NEWS 1.0.0. Ogni indirizzo di feed qui elencato e' stato controllato il 20/11/2026 su directory pubbliche che verificano il funzionamento dei feed (campo 'verifica': feeder = Feeder.co, che riportava il feed come attivo; feedspot = elenco Feedspot). Le testate con 'feed' vuoto non hanno un feed pubblico confermato: il programma apre il loro sito originale e puo' cercare automaticamente il feed ufficiale dichiarato nella pagina del sito (menu Fonti > Cerca feed sul sito; il programma lo fa anche da solo durante l'aggiornamento, al massimo una volta alla settimana per testata). Per aggiungere testate, regioni, province o citta' basta aggiungere voci a questo file oppure usare il menu Fonti del programma. Dalla versione 3 (KILLA NEWS 1.2.0) il catalogo contiene anche le testate internazionali di tutti i continenti: ogni feed è stato scaricato e letto il 22/11/2026 da un server di GitHub (verifica = github-actions) e conteneva notizie recenti. Il campo 'lingua' indica la lingua in cui la testata scrive. Dalla versione 4 (KILLA NEWS 1.6.0) alcune testate e gli sport minori usano il feed pubblico di ricerca di Google News (verifica = google-news), che raccoglie gli articoli dei giornali sul web: il titolo e il riassunto si leggono in KILLA NEWS, l'articolo completo si apre sul sito del giornale.",
-  "versione_catalogo": 4,
+  "versione_catalogo": 5,
   "fonti": [
     {
       "id": "ansa",
@@ -1027,7 +1027,234 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/torino/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/torino%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "nuovaperiferia_chivasso",
+      "nome": "La Nuova Periferia di Chivasso (Prima Chivasso)",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Chivasso",
+      "gruppo": "Locali",
+      "sito": "https://primachivasso.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://primachivasso.it/feed/",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "nuovaperiferia_settimo",
+      "nome": "La Nuova Periferia di Settimo (Prima Settimo)",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Settimo Torinese",
+      "gruppo": "Locali",
+      "sito": "https://primasettimo.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://primasettimo.it/feed/",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "ilrisveglio",
+      "nome": "Il Risveglio",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Ciriè",
+      "gruppo": "Locali",
+      "sito": "https://www.ilrisveglio-online.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://www.ilrisveglio-online.it/feed/",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "ecodelchisone",
+      "nome": "L'Eco del Chisone",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Pinerolo",
+      "gruppo": "Locali",
+      "sito": "https://www.ecodelchisone.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://www.ecodelchisone.it/rss.xml",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "lavalsusa",
+      "nome": "La Valsusa",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Susa",
+      "gruppo": "Locali",
+      "sito": "https://www.lavalsusa.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://www.lavalsusa.it/feed/",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "piazzapinerolese",
+      "nome": "Piazza Pinerolese",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Pinerolo",
+      "gruppo": "Locali",
+      "sito": "https://www.piazzapinerolese.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://www.piazzapinerolese.it/rss.xml",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "vocepinerolese",
+      "nome": "Voce Pinerolese",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Pinerolo",
+      "gruppo": "Locali",
+      "sito": "https://vocepinerolese.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://vocepinerolese.it/feed/",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "pinerolonews",
+      "nome": "Pinerolo News",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Pinerolo",
+      "gruppo": "Locali",
+      "sito": "https://www.pinerolo.news",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://www.pinerolo.news/feed/",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "leggo_torino",
+      "nome": "Leggo Torino",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Torino",
+      "gruppo": "Locali",
+      "sito": "https://www.leggo.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Aleggo.it%20intitle%3ATorino%20when%3A14d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "torinotoday",
+      "nome": "TorinoToday",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Torino",
+      "gruppo": "Locali",
+      "sito": "https://www.torinotoday.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://www.torinotoday.it/rss",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "github-actions 04/12/2026"
+        }
+      ],
+      "lingua": "it"
+    },
+    {
+      "id": "lunanuova",
+      "nome": "Luna Nuova",
+      "paese": "Italia",
+      "regione": "Piemonte",
+      "provincia": "Torino",
+      "citta": "Avigliana",
+      "gruppo": "Locali",
+      "sito": "https://www.lunanuova.it",
+      "testo_completo": false,
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alunanuova.it%20when%3A30d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1040,7 +1267,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/alessandria/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/alessandria%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1053,7 +1287,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/asti/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/asti%20when%3A30d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1066,7 +1307,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/biella/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/biella%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1079,7 +1327,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/cuneo/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/cuneo%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1092,7 +1347,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/novara/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/novara%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1105,7 +1367,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/vercelli/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/vercelli%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1118,7 +1387,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/verbano-cusio-ossola/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/verbano-cusio-ossola%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1131,7 +1407,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/aosta/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/aosta%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1144,7 +1427,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/savona/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/savona%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {
@@ -1157,7 +1447,14 @@
       "gruppo": "Locali",
       "sito": "https://www.lastampa.it/imperia-sanremo/",
       "testo_completo": false,
-      "feed": [],
+      "feed": [
+        {
+          "url": "https://news.google.com/rss/search?q=site%3Alastampa.it/imperia-sanremo%20when%3A7d&hl=it&gl=IT&ceid=IT:it",
+          "categoria": "italia/cronaca_locale",
+          "principale": true,
+          "verifica": "google-news"
+        }
+      ],
       "lingua": "it"
     },
     {

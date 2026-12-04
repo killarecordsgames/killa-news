@@ -25,6 +25,7 @@ STATE_SPEAKING = "in lettura"
 STATE_PAUSED = "in pausa"
 
 ONECORE_PATH = r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech_OneCore\Voices"
+SAPI5_PATH = r"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices"
 ITALIAN_LCIDS = ("410", "810")  # italiano (Italia), italiano (Svizzera)
 
 
@@ -106,7 +107,12 @@ class SapiBackend:
 
         def add_tokens(tokens, suffix=""):
             for i in range(tokens.Count):
-                token = tokens.Item(i)
+                try:
+                    token = tokens.Item(i)
+                    _ = token.Id
+                except Exception:
+                    log.warning("Voce %d non leggibile: la salto", i)
+                    continue
                 try:
                     name = token.GetDescription()
                 except Exception:
@@ -124,7 +130,15 @@ class SapiBackend:
         try:
             add_tokens(self.voice.GetVoices())
         except Exception:
-            log.exception("Impossibile elencare le voci SAPI5")
+            # Su alcuni PC una voce installata male fa fallire l'elenco completo:
+            # in quel caso leggiamo le voci una per una dal registro e saltiamo quella rotta.
+            log.warning("Elenco delle voci SAPI5 non riuscito, provo a leggerle una per una")
+            try:
+                category = self._create("SAPI.SpObjectTokenCategory")
+                category.SetId(SAPI5_PATH, False)
+                add_tokens(category.EnumerateTokens())
+            except Exception:
+                log.exception("Impossibile elencare le voci SAPI5")
         try:
             category = self._create("SAPI.SpObjectTokenCategory")
             category.SetId(ONECORE_PATH, False)

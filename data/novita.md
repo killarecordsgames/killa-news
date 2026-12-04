@@ -1,5 +1,10 @@
 # Novità di KILLA NEWS
 
+## Versione 1.6.2 (4 dicembre 2026)
+- Aggiunto: undici giornali locali della provincia di Torino, nei Giornali locali del Piemonte: La Nuova Periferia di Chivasso, La Nuova Periferia di Settimo, Il Risveglio (Ciriè), L'Eco del Chisone, La Valsusa, Piazza Pinerolese, Voce Pinerolese, Pinerolo News, Leggo Torino, TorinoToday e Luna Nuova (Avigliana). Grazie a chi ce li ha suggeriti!
+- Corretto: le edizioni locali de La Stampa (Torino, Alessandria, Asti, Biella, Cuneo, Novara, Vercelli, Verbano Cusio Ossola, Aosta, Savona, Imperia e Sanremo) comparivano nell'elenco ma restavano vuote. Ora mostrano le notizie della loro città.
+- Corretto: su alcuni PC, se una voce di Windows era installata male, KILLA NEWS non riusciva a elencare le voci per la lettura ad alta voce. Ora salta solo la voce rotta e mostra tutte le altre.
+
 ## Versione 1.6.1 (24 novembre 2026)
 - Corretto: se KILLA NEWS è installato nella cartella Programmi, l'aggiornamento automatico veniva scaricato ma non si installava. Windows chiedeva la conferma solo con un pulsante lampeggiante sulla barra delle applicazioni, che con NVDA non si vede. Ora KILLA NEWS ti avvisa e chiede subito la conferma di Windows nella finestra normale: scegli «Sì» e l'aggiornamento si installa, poi KILLA NEWS si riapre da solo.
 - Corretto: dopo l'aggiornamento KILLA NEWS si riapre con i tuoi permessi normali e non come amministratore.
