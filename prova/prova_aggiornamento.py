@@ -23,6 +23,6 @@ class Finta(wx.Frame):
         super().__init__(None, title="prova"); self.core = types.SimpleNamespace(settings=types.SimpleNamespace(set=lambda *a, **k: None)); self.Show()
 f = Finta()
 info = types.SimpleNamespace(version="9.9.9")
-wx.CallLater(500, lambda: mw.MainWindow._install_app_update(f, info, "installata"))
+wx.CallLater(500, lambda: mw.MainFrame._install_app_update(f, info, "installata"))
 wx.CallLater(20000, lambda: (print("ESITO: NON ARRIVATO (nessun blocco ma niente installazione)", flush=True), os._exit(2)))
 app.MainLoop()
