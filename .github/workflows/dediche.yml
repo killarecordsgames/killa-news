@@ -1,0 +1,54 @@
+name: Killa Radio - il lunedì delle dediche
+on:
+  schedule:
+    - cron: '5 10 * * 1'        # lunedì 12:05 ora legale italiana
+    - cron: '5 11 * * 1'        # lunedì 12:05 ora solare italiana
+    - cron: '5 13 * * 1'        # di riserva, se GitHub ritarda
+    - cron: '*/5 15-21 * * 1'   # promemoria durante il programma (17:30-22:30 in Italia)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages-radio
+  cancel-in-progress: false
+jobs:
+  promemoria:
+    if: github.event.schedule == '*/5 15-21 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/dediche_radio.py --promemoria
+  programma:
+    if: github.event.schedule != '*/5 15-21 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Installa Piper, la voce e ffmpeg
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null || (sleep 20; sudo apt-get update -qq; sudo apt-get install -y -qq --fix-missing ffmpeg >/dev/null)
+          pip install -q piper-tts
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium
+          curl -fsSL -o paola.onnx $base/it_IT-paola-medium.onnx
+          curl -fsSL -o paola.onnx.json $base/it_IT-paola-medium.onnx.json
+      - name: Prepara il ramo gh-pages
+        run: |
+          git fetch origin gh-pages --depth=1
+          git worktree add /tmp/ghp origin/gh-pages
+          cd /tmp/ghp && git checkout -B gh-pages
+      - name: Crea le voci e aggiorna il palinsesto
+        id: dediche
+        env: { PIPER_MODELLO: paola.onnx }
+        run: python3 tools/dediche_radio.py /tmp/ghp
+      - name: Pubblica
+        if: steps.dediche.outputs.cambiato == 'si'
+        run: |
+          cd /tmp/ghp
+          git config user.name "Killa Records"
+          git config user.email "info@killarecordsgames.com"
+          git add -A radio
+          git commit -m "Killa Radio: il lunedì delle dediche"
+          git push origin gh-pages
+      - name: Primi promemoria
+        run: python3 tools/dediche_radio.py --promemoria || true
