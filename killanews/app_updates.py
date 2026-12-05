@@ -186,6 +186,27 @@ def needs_admin(kind: str) -> bool:
     return kind == "installata" and not folder_is_writable(config.program_dir())
 
 
+def _pending_file() -> str:
+    return os.path.join(config.user_data_dir(), "aggiornamento_in_corso.txt")
+
+
+def save_pending(version: str) -> None:
+    """Ricorda (in un piccolo file, utilizzabile da qualunque processo) l'aggiornamento appena avviato."""
+    with open(_pending_file(), "w", encoding="utf-8") as f:
+        f.write(version)
+
+
+def take_pending() -> str:
+    """Legge e cancella l'aggiornamento ricordato da save_pending."""
+    try:
+        with open(_pending_file(), encoding="utf-8") as f:
+            v = f.read().strip()
+        os.remove(_pending_file())
+        return v
+    except OSError:
+        return ""
+
+
 def launch_installer(path: str, kind: str, hwnd: int = 0) -> None:
     """Avvia l'installazione. Il chiamante deve poi chiudere KILLA NEWS subito."""
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)

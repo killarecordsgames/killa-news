@@ -230,7 +230,7 @@ class MainFrame(wx.Frame):
         log.info("Avvio completato (backup: %s)", backup)
         self.core.stats.program_opened()
         wx.CallLater(20000, lambda: self.core.stats.send(app_updates.install_kind()))
-        pending = self.core.settings.get("pending_update", "") or ""
+        pending = self.core.settings.get("pending_update", "") or app_updates.take_pending() or ""
         if pending:
             self.core.settings.set("pending_update", "", notify=False)
             if app_updates.is_newer(pending, config.APP_VERSION):
@@ -358,66 +358,71 @@ class MainFrame(wx.Frame):
         dlg.Destroy()
 
     def _install_app_update(self, info, kind):
-        progress = wx.ProgressDialog("Aggiornamento di KILLA NEWS", f"Download di KILLA NEWS {info.version} in corso...",
-                                     maximum=100, parent=self,
-                                     style=wx.PD_APP_MODAL | wx.PD_CAN_ABORT | wx.PD_AUTO_HIDE | wx.PD_ELAPSED_TIME)
-        stato = {"annullato": False, "ultimo": -10}
+        """Scarica e installa l'aggiornamento.
+        Niente finestra di avanzamento: con NVDA attivo quella finestra poteva bloccarsi al 100 per cento
+        («l'aggiornamento non risponde») e l'installazione non partiva mai. Ora tutto il lavoro (download,
+        avvio dell'installazione e chiusura) lo fa un processo in secondo piano che non dipende dalla
+        finestra di KILLA NEWS: anche se la finestra si bloccasse, l'aggiornamento parte lo stesso."""
+        hwnd = self.GetHandle()
+        admin = app_updates.needs_admin(kind)
+        versione = info.version
+        log.info("Aggiornamento a %s: inizio (tipo %s, conferma di Windows: %s)", versione, kind, "sì" if admin else "no")
+        announce(f"Download di KILLA NEWS {versione} in corso. Puoi continuare a usare il programma: "
+                 "ti avviso io quando è pronto.")
+        stato = {"ultimo": 0}
 
         def avanzamento(fatti, totale):
             percento = int(fatti * 100 / totale) if totale else 0
-            if percento >= stato["ultimo"] + 10 or percento == 100:
-                stato["ultimo"] = percento
-                def aggiorna():
-                    if progress:
-                        continua, _ = progress.Update(min(percento, 99), f"Download in corso: {percento} per cento")
-                        if not continua:
-                            stato["annullato"] = True
-                wx.CallAfter(aggiorna)
-            return not stato["annullato"]
+            if percento >= stato["ultimo"] + 25 and percento < 100:
+                stato["ultimo"] = percento - percento % 25
+                announce(f"Download dell'aggiornamento: {stato['ultimo']} per cento")
+            return True
+
+        def chiudi_tutto():
+            log.info("Aggiornamento a %s: chiusura di KILLA NEWS", versione)
+            logging.shutdown()
+            os._exit(0)
 
         def lavoro():
             try:
-                percorso, errore = app_updates.download(info, kind, avanzamento), None
+                percorso = app_updates.download(info, kind, avanzamento)
             except app_updates.UpdateError as exc:
-                percorso, errore = None, str(exc)
+                log.warning("Aggiornamento a %s: download non riuscito: %s", versione, exc)
+                wx.CallAfter(common.error, self, str(exc))
+                return
             except Exception:
                 log.exception("Errore nel download dell'aggiornamento")
-                percorso, errore = None, "Errore imprevisto durante il download dell'aggiornamento."
-            wx.CallAfter(fine, percorso, errore)
-
-        def fine(percorso, errore):
-            if progress:
-                progress.Destroy()
-            if errore:
-                common.error(self, errore)
+                wx.CallAfter(common.error, self, "Errore imprevisto durante il download dell'aggiornamento.")
                 return
-            if app_updates.needs_admin(kind):
+            log.info("Aggiornamento a %s: download finito, avvio dell'installazione", versione)
+            if admin:
                 announce("Aggiornamento scaricato. Ora Windows chiede se consentire le modifiche: scegli Sì.")
                 time.sleep(2.5)
             try:
-                self.Raise()
-                app_updates.launch_installer(percorso, kind, self.GetHandle())
+                app_updates.launch_installer(percorso, kind, hwnd)
             except app_updates.UpdateError as exc:
                 log.warning("Aggiornamento non installato: %s", exc)
-                common.error(self, str(exc))
+                wx.CallAfter(common.error, self, str(exc))
                 return
             except Exception:
                 log.exception("Avvio dell'aggiornamento non riuscito")
-                common.error(self, "Impossibile avviare l'aggiornamento. Puoi scaricare la nuova versione dal sito.")
+                wx.CallAfter(common.error, self, "Impossibile avviare l'aggiornamento. "
+                                                 "Puoi scaricare la nuova versione dal sito.")
                 return
-            self.core.settings.set("pending_update", info.version, notify=False)
+            log.info("Aggiornamento a %s: installazione avviata", versione)
+            try:
+                app_updates.save_pending(versione)
+            except Exception:
+                log.exception("Impossibile ricordare l'aggiornamento in corso")
             if kind == "installata":
-                announce("KILLA NEWS si chiude e installa la nuova versione. "
-                         "Tra circa mezzo minuto si riapre da solo.")
+                announce("KILLA NEWS si chiude e installa la nuova versione. Tra circa mezzo minuto si riapre da solo.")
             else:
                 announce("Aggiornamento scaricato. KILLA NEWS si chiude e si riapre tra pochi secondi.")
-            # Se la chiusura si blocca, il programma esce comunque: l'installazione aspetta che sia chiuso.
-            guardia = threading.Timer(12, lambda: os._exit(0))
-            guardia.daemon = True
-            guardia.start()
-            wx.CallLater(4000 if kind == "installata" else 1500, self.Close)
+            # Prima prova a chiudersi normalmente; se la finestra non risponde, esce comunque.
+            wx.CallAfter(self.Close)
+            threading.Timer(6 if kind == "installata" else 3, chiudi_tutto).start()
 
-        threading.Thread(target=lavoro, name="download-aggiornamento", daemon=True).start()
+        threading.Thread(target=lavoro, name="aggiornamento", daemon=False).start()
 
     def on_close(self, event):
         try:
