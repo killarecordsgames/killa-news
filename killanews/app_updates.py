@@ -172,13 +172,20 @@ def download(info: UpdateInfo, kind: str, progress=None) -> str:
 
 def folder_is_writable(folder: str) -> bool:
     """La cartella si può modificare senza i permessi di amministratore?"""
+    # NON usare tempfile.mkstemp qui: su Windows, in una cartella protetta come Programmi, mkstemp riprova
+    # in silenzio centinaia di migliaia di volte prima di arrendersi, e KILLA NEWS restava bloccato per minuti
+    # («l'aggiornamento non risponde»). Un solo tentativo basta.
+    probe = os.path.join(folder, f".killanews_prova_{os.getpid()}_{int(time.time() * 1000)}")
     try:
-        fd, probe = tempfile.mkstemp(prefix=".killanews_prova_", dir=folder)
-        os.close(fd)
-        os.remove(probe)
-        return True
+        fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except OSError:
         return False
+    try:
+        os.close(fd)
+        os.remove(probe)
+    except OSError:
+        pass
+    return True
 
 
 def needs_admin(kind: str) -> bool:
