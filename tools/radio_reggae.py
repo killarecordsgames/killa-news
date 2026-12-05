@@ -1,13 +1,15 @@
 """Cerca su Internet Archive brani reggae cantati con licenza libera (Creative Commons BY,
 BY-SA, CC0 o dominio pubblico) e li prepara per la Killa Radio.
 
-Esclude le licenze "NC" (non commerciale) e "ND" (nessuna modifica: noi normalizziamo il volume),
-i dub, gli strumentali, i mix e i podcast. Al massimo 2 brani per artista.
+Accetta anche le licenze "NC" (non commerciale), visto che la radio e' gratuita;
+per le "ND" il brano viene solo convertito in mp3 senza normalizzare il volume. Esclude i dub, gli strumentali, i mix e i podcast. Al massimo 2 brani per artista.
 Uso: python3 tools/radio_reggae.py CARTELLA_USCITA [numero_brani]"""
 import json, os, re, subprocess, sys, urllib.parse, urllib.request
 
 UA = {"User-Agent": "KillaRadio/1.0 (killarecordsgames.com)"}
-LICENZE_OK = re.compile(r"creativecommons\.org/(licenses/(by|by-sa)/|publicdomain/)", re.I)
+# BY, BY-SA, CC0 e dominio pubblico; anche le versioni NC (non commerciale): la Killa Radio
+# e' gratuita e senza pubblicita'. Con ND (nessuna modifica) il brano viene solo convertito, senza ritocchi.
+LICENZE_OK = re.compile(r"creativecommons\.org/(licenses/(by|by-sa|by-nc|by-nc-sa|by-nc-nd|by-nd)/|publicdomain/)", re.I)
 ESCLUDI = re.compile(r"dub|instrumental|strumental|riddim|version|mix|podcast|live|radio|show|"
                      r"intro|outro|skit|interlude|remix|acapella|a cappella|sound ?system|session", re.I)
 
@@ -22,12 +24,24 @@ def cerca():
     q = "(subject:reggae OR subject:ska OR subject:rocksteady) AND mediatype:audio AND licenseurl:[* TO *]"
     url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode({
         "q": q, "fl[]": ["identifier", "title", "creator", "licenseurl", "downloads"],
-        "sort[]": "downloads desc", "rows": 200, "output": "json"}, doseq=True)
+        "sort[]": "downloads desc", "rows": 300, "output": "json"}, doseq=True)
     return json.loads(get(url))["response"]["docs"]
 
 
 def testo(x):
     return ", ".join(x) if isinstance(x, list) else (x or "")
+
+
+def secondi(v):
+    """'215.3', '3:35' o '00:03:35' -> secondi"""
+    try:
+        parti = [float(x) for x in str(v or "0").split(":")]
+    except ValueError:
+        return 0.0
+    tot = 0.0
+    for x in parti:
+        tot = tot * 60 + x
+    return tot
 
 
 def durata(path):
@@ -71,10 +85,7 @@ def main(out, quanti=15):
             titolo = (f.get("title") or os.path.splitext(os.path.basename(nome))[0]).strip()
             titolo = re.sub(r"^\d+[\s._-]+", "", titolo).replace("_", " ").strip()
             artista = (f.get("artist") or f.get("creator") or album_artista or "Artista sconosciuto").strip()
-            try:
-                lunghezza = float(f.get("length") or 0)
-            except ValueError:
-                lunghezza = 0
+            lunghezza = secondi(f.get("length"))
             if ESCLUDI.search(titolo) or ESCLUDI.search(nome) or not (140 <= lunghezza <= 330):
                 continue
             chiave = artista.lower()
@@ -85,9 +96,9 @@ def main(out, quanti=15):
             dst = os.path.join(out, f"reggae{n:02d}.mp3")
             try:
                 open(src, "wb").write(get(f"https://archive.org/download/{ident}/{urllib.parse.quote(nome)}", True))
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map_metadata", "-1",
-                                "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-ar", "44100", "-ac", "2", "-b:a", "128k", dst],
-                               check=True)
+                filtro = [] if "-nd/" in lic else ["-af", "loudnorm=I=-14:TP=-1:LRA=11"]
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map_metadata", "-1", *filtro,
+                                "-ar", "44100", "-ac", "2", "-b:a", "128k", dst], check=True)
             except Exception as exc:
                 print("ERRORE scaricamento", ident, nome, exc); continue
             finally:
