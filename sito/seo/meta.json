@@ -92,5 +92,24 @@
     }
    }
   ]
+ },
+ "collabora": {
+  "file": "collabora.html",
+  "url": "https://www.killarecordsgames.com/collabora",
+  "titolo": "Collabora con Killa: featuring, brand e progetti | Killa Records",
+  "descrizione": "Proponi una collaborazione a Killa Records e Abdu Killa: featuring, basi, campagne con creator, progetti di accessibilità per non vedenti, interviste e ospitate su Killa Radio.",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Collabora con Killa",
+    "url": "https://www.killarecordsgames.com/collabora",
+    "about": {
+     "@type": "Organization",
+     "name": "Killa Records",
+     "url": "https://www.killarecordsgames.com/"
+    }
+   }
+  ]
  }
 }

@@ -1,0 +1,41 @@
+<main id="contenuto" class="container kr-pagina">
+    <p class="eyebrow">KILLA RECORDS</p>
+    <h1>Collabora con Killa</h1>
+    <p class="lead">Sei un artista, un brand, un'associazione, una radio o un giornale? Killa Records è aperta a collaborazioni: featuring, produzioni, campagne con creator, progetti per l'accessibilità, interviste e ospitate su Killa Radio.</p>
+
+    <h2>Con cosa possiamo collaborare</h2>
+    <ul>
+      <li><strong>Artisti:</strong> featuring con Abdu Killa, basi prodotte da Killa On The Beat, ospitate su Killa Talk.</li>
+      <li><strong>Brand e aziende:</strong> collaborazioni con un creator e artista non vedente, campagne sui social, spot su Killa Radio.</li>
+      <li><strong>Associazioni:</strong> progetti di accessibilità, videogiochi e app pensati per le persone non vedenti.</li>
+      <li><strong>Media, radio e podcast:</strong> interviste, presentazioni dei progetti, contenuti condivisi.</li>
+    </ul>
+
+    <h2>Scrivici la tua proposta</h2>
+    <p>Compila il modulo: Killa legge personalmente ogni proposta e ti risponde via email.</p>
+    <form id="cb-form" class="kr-modulo" novalidate>
+      <p><label for="cb-nome">Nome o nome d'arte</label><br>
+      <input id="cb-nome" maxlength="120" autocomplete="name" required></p>
+      <p><label for="cb-email">La tua email</label><br>
+      <input id="cb-email" type="email" maxlength="200" autocomplete="email" required></p>
+      <p><label for="cb-tipo">Chi sei</label><br>
+      <select id="cb-tipo" required>
+        <option value="">Scegli</option>
+        <option value="artista">Artista o produttore</option>
+        <option value="brand">Brand o azienda</option>
+        <option value="associazione">Associazione</option>
+        <option value="media">Media, radio o podcast</option>
+        <option value="altro">Altro</option>
+      </select></p>
+      <p><label for="cb-messaggio">La tua proposta (massimo 2000 caratteri)</label><br>
+      <textarea id="cb-messaggio" rows="6" maxlength="2000" required></textarea></p>
+      <p><label for="cb-link">Un link per conoscerti meglio (facoltativo: sito, profilo, brano)</label><br>
+      <input id="cb-link" type="url" inputmode="url" maxlength="300" placeholder="https://"></p>
+      <p class="kr-nascosto" aria-hidden="true"><label for="cb-sito">Non compilare questo campo</label><input id="cb-sito" tabindex="-1" autocomplete="off"></p>
+      <p><input type="checkbox" id="cb-privacy" required> <label for="cb-privacy">Ho letto la <a href="/privacy">privacy</a> e accetto che Killa Records usi questi dati solo per rispondermi.</label></p>
+      <p><button type="submit" class="kr-btn" id="cb-invia">Invia la proposta</button></p>
+      <p id="cb-esito" role="status" aria-live="polite"></p>
+    </form>
+
+    <p>Preferisci scrivere direttamente? Trovi tutti i contatti nella pagina <a href="/contact">Contatti</a>.</p>
+  </main>
