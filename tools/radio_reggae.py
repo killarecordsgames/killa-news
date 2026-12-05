@@ -19,8 +19,7 @@ def get(url, binario=False):
 
 
 def cerca():
-    q = ("(subject:(reggae) OR subject:(\"roots reggae\") OR subject:(lovers rock) OR subject:(ska)) "
-         "AND mediatype:(audio) AND licenseurl:[* TO *]")
+    q = "(subject:reggae OR subject:ska OR subject:rocksteady) AND mediatype:audio AND licenseurl:[* TO *]"
     url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode({
         "q": q, "fl[]": ["identifier", "title", "creator", "licenseurl", "downloads"],
         "sort[]": "downloads desc", "rows": 200, "output": "json"}, doseq=True)
@@ -43,7 +42,11 @@ def durata(path):
 def main(out, quanti=15):
     os.makedirs(out, exist_ok=True)
     risultati, per_artista = [], {}
-    for d in cerca():
+    docs = cerca()
+    print("Risultati della ricerca:", len(docs))
+    for d in docs[:40]:
+        print("  ", d.get("identifier"), "|", testo(d.get("licenseurl")), "|", testo(d.get("title"))[:60])
+    for d in docs:
         if len(risultati) >= quanti:
             break
         lic = testo(d.get("licenseurl"))
