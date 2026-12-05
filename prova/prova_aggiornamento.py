@@ -16,6 +16,7 @@ def finto_launch(path, kind, hwnd=0):
 app_updates.download = finto_download
 app_updates.launch_installer = finto_launch
 app_updates.needs_admin = lambda kind: MODE == "admin"
+app_updates.save_pending = lambda v: None
 mw.announce = lambda *a, **k: print("ANNUNCIO:", a[0], flush=True)
 app = wx.App(False)
 class Finta(wx.Frame):
@@ -24,5 +25,7 @@ class Finta(wx.Frame):
 f = Finta()
 info = types.SimpleNamespace(version="9.9.9")
 wx.CallLater(500, lambda: mw.MainFrame._install_app_update(f, info, "installata"))
+if MODE == "bloccata":
+    wx.CallLater(700, lambda: (print("FINESTRA BLOCCATA APPOSTA", flush=True), time.sleep(30)))
 wx.CallLater(20000, lambda: (print("ESITO: NON ARRIVATO (nessun blocco ma niente installazione)", flush=True), os._exit(2)))
 app.MainLoop()
