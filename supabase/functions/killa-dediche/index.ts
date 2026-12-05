@@ -212,7 +212,6 @@ Deno.serve(async (req) => {
 
     if (azione === "invia") {
       if (!w.aperte) return rispondi({ errore: "Le dediche si possono mandare da martedì a sabato." }, 400);
-      if (!m) return rispondi({ errore: "Le dediche sono riservate ai membri della Killa Family" }, 403);
       const testo = pulito(corpo.testo, 200);
       if (testo.length < 3) return rispondi({ errore: "Scrivi la tua dedica (almeno qualche parola)." }, 400);
       const b = (await brani()).find((x) => x.file === String(corpo.brano));
@@ -223,7 +222,7 @@ Deno.serve(async (req) => {
         return rispondi({ errore: "Questa settimana hai già una dedica: ne puoi mandare una a settimana." }, 400);
       }
       const riga = {
-        user_id: u.id, nickname: m.nickname, testo, brano_file: b.file, brano_titolo: b.titolo,
+        user_id: u.id, nickname: m?.nickname || "Abdu Killa", testo, brano_file: b.file, brano_titolo: b.titolo,
         brano_artista: b.artista, brano_durata: b.durata, settimana: w.lunedi,
         endpoint: /^https:\/\//.test(ep) ? ep.slice(0, 1000) : null,
       };
