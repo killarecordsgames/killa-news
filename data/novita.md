@@ -1,5 +1,9 @@
 # Novità di KILLA NEWS
 
+## Versione 1.6.6 (5 dicembre 2026)
+- Aggiunto: altri tre giornali della provincia di Torino, nei Giornali locali del Piemonte: Torino Oggi, Prima il Canavese e La Sentinella del Canavese (Ivrea).
+- Se stai leggendo queste novità dopo un aggiornamento automatico, vuol dire che adesso gli aggiornamenti funzionano davvero. Grazie per la pazienza!
+
 ## Versione 1.6.5 (5 dicembre 2026)
 - Corretto: l'aggiornamento automatico arrivava al 100 per cento del download e poi si fermava, con l'avviso «l'aggiornamento non risponde». Ora non c'è più la finestra di avanzamento che si bloccava: il download avviene in secondo piano, NVDA ti dice a che punto è, e appena finisce l'installazione parte da sola, anche se la finestra di KILLA NEWS non dovesse rispondere.
 - Aggiunto: il registro di KILLA NEWS annota ogni passaggio dell'aggiornamento.
