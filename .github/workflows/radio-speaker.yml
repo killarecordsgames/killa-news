@@ -1,0 +1,48 @@
+name: Killa Radio - speaker della buonanotte
+# Il buongiorno e il buonasera li prepara il workflow del giornale parlato (subito dopo il giornale).
+# Questo prepara la buonanotte di mezzanotte.
+on:
+  schedule:
+    - cron: '10 21 * * *'   # 22:10 in Italia (23:10 con l'ora legale)
+    - cron: '10 20 * * *'   # di riserva
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/radio_speaker.py, .github/workflows/radio-speaker.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages-radio
+  cancel-in-progress: false
+jobs:
+  speaker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Installa Piper, la voce e ffmpeg
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null || (sleep 20; sudo apt-get update -qq; sudo apt-get install -y -qq --fix-missing ffmpeg >/dev/null)
+          pip install -q piper-tts
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium
+          curl -fsSL -o paola.onnx $base/it_IT-paola-medium.onnx
+          curl -fsSL -o paola.onnx.json $base/it_IT-paola-medium.onnx.json
+      - name: Prepara il ramo gh-pages
+        run: |
+          git fetch origin gh-pages --depth=1
+          git worktree add /tmp/ghp origin/gh-pages
+          cd /tmp/ghp && git checkout -B gh-pages
+      - name: Crea gli annunci
+        id: speaker
+        env: { PIPER_MODELLO: paola.onnx }
+        run: python3 tools/radio_speaker.py /tmp/ghp
+      - name: Pubblica
+        if: steps.speaker.outputs.cambiato == 'si'
+        run: |
+          cd /tmp/ghp
+          git config user.name "Killa Records"
+          git config user.email "info@killarecordsgames.com"
+          git add -A radio
+          git commit -m "Killa Radio: la buonanotte"
+          git push origin gh-pages

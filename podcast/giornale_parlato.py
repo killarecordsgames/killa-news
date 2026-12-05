@@ -109,10 +109,17 @@ def scegli(notizie):
     return scaletta
 
 
+SERA = os.environ.get("EDIZIONE", "") == "sera"
+
+
 def testo_puntata(oggi, scaletta):
     data = f"{GIORNI[oggi.weekday()]} {oggi.day} {MESI[oggi.month - 1]} {oggi.year}"
-    blocchi = [("voce", f"Buongiorno! È {data}. Questo è il giornale parlato di Killa News, "
-                        "i titoli principali del giorno, a cura di Killa Records.")]
+    if SERA:
+        blocchi = [("voce", f"Buonasera! È {data}. Questo è il giornale parlato della sera di Killa News, "
+                            "i titoli principali della giornata, a cura di Killa Records.")]
+    else:
+        blocchi = [("voce", f"Buongiorno! È {data}. Questo è il giornale parlato di Killa News, "
+                            "i titoli principali del giorno, a cura di Killa Records.")]
     for nome, notizie in scaletta:
         blocchi.append(("stacco", ""))
         blocchi.append(("voce", nome + "."))
@@ -121,7 +128,8 @@ def testo_puntata(oggi, scaletta):
     blocchi.append(("stacco", ""))
     blocchi.append(("voce", "Per leggere gli articoli completi, scarica gratis Killa News, l'edicola digitale "
                             "accessibile, da killarecordsgames punto com. Oppure chiedi le notizie al nostro bot "
-                            "su Telegram. Il giornale parlato torna domani mattina. Buona giornata!"))
+                            "su Telegram. " + ("Il giornale parlato torna domani mattina. Buona serata!" if SERA
+                                              else "Il giornale parlato torna stasera con l'edizione della sera. Buona giornata!")))
     return data, blocchi
 
 
@@ -190,7 +198,7 @@ def aggiorna_feed(pubblica, episodi):
       <description>{escape(e['descrizione'])}</description>
       <itunes:summary>{escape(e['descrizione'])}</itunes:summary>
       <enclosure url="{SITO}/{e['file']}" length="{e['byte']}" type="audio/mpeg"/>
-      <guid isPermaLink="false">killanews-giornale-{e['data']}</guid>
+      <guid isPermaLink="false">killanews-giornale-{e['data']}{'-sera' if e.get('edizione') == 'sera' else ''}</guid>
       <pubDate>{e['pubdate']}</pubDate>
       <itunes:duration>{int(e['durata'])}</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
@@ -232,20 +240,21 @@ def main():
         print("Troppe poche notizie, puntata non creata")
         sys.exit(1)
     data_letta, blocchi = testo_puntata(oggi, scaletta)
-    nome = f"giornale-{oggi.isoformat()}.mp3"
+    nome = f"giornale-{oggi.isoformat()}{'-sera' if SERA else ''}.mp3"
     durata = crea_audio(blocchi, modello, tmp, os.path.join(pubblica, nome))
     indice_p = os.path.join(pubblica, "episodi.json")
     episodi = json.load(open(indice_p, encoding="utf-8")) if os.path.exists(indice_p) else []
-    episodi = [e for e in episodi if e["data"] != oggi.isoformat()]
+    episodi = [e for e in episodi if e["file"] != nome]
     descr = "I titoli di oggi: " + " ".join(f"{nome_s}: " + "; ".join(n["titolo"].rstrip(".") for n in ns[:2]) + "."
                                             for nome_s, ns in scaletta[:3])
-    episodi.insert(0, {"data": oggi.isoformat(), "titolo": f"Il giornale parlato di {data_letta}",
+    episodi.insert(0, {"data": oggi.isoformat(), "edizione": "sera" if SERA else "mattina",
+                       "titolo": f"Il giornale parlato {'della sera ' if SERA else ''}di {data_letta}",
                        "descrizione": descr[:900], "file": nome,
                        "byte": os.path.getsize(os.path.join(pubblica, nome)), "durata": durata,
                        "pubdate": email.utils.formatdate(time.time(), usegmt=True),
                        "scaletta": [[s, [f"{n['testata']}: {n['titolo']}" for n in ns]] for s, ns in scaletta]})
-    tenuti = episodi[:30]
-    for e in episodi[30:]:
+    tenuti = episodi[:40]
+    for e in episodi[40:]:
         try:
             os.remove(os.path.join(pubblica, e["file"]))
         except OSError:

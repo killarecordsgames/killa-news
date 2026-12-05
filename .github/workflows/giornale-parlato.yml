@@ -2,6 +2,7 @@ name: Giornale parlato
 on:
   schedule:
     - cron: '20 5 * * *'   # ogni mattina verso le 6:20 ora italiana (GitHub può ritardare un po')
+    - cron: '20 16 * * *'  # edizione della sera, verso le 17:20 (18:20 con l'ora legale)
   workflow_dispatch:
   push:
     branches: [main]
@@ -9,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: giornale-parlato
+  group: gh-pages-radio
   cancel-in-progress: false
 jobs:
   puntata:
@@ -30,10 +31,15 @@ jobs:
           curl -fsSL -o paola.onnx $base/it_IT-paola-medium.onnx
           curl -fsSL -o paola.onnx.json $base/it_IT-paola-medium.onnx.json
       - name: Crea la puntata di oggi
-        env: { PIPER_MODELLO: paola.onnx }
+        env:
+          PIPER_MODELLO: paola.onnx
+          EDIZIONE: ${{ github.event.schedule == '20 16 * * *' && 'sera' || 'mattina' }}
         run: |
           cp podcast/copertina.png pagine/podcast/copertina.png
           python podcast/giornale_parlato.py pagine/podcast
+      - name: Prepara lo speaker di Killa Radio (buongiorno o buonasera con il meteo)
+        env: { PIPER_MODELLO: paola.onnx }
+        run: python3 tools/radio_speaker.py pagine || echo "Speaker non preparato"
       - name: Pubblica (ramo gh-pages, solo le ultime 30 puntate)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -46,6 +52,7 @@ jobs:
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Giornale parlato $(date +%F)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:gh-pages
       - name: Pubblica il giornale nel gruppo Telegram Killa Radio
+        if: github.event.schedule != '20 16 * * *'
         run: |
           # GitHub Pages impiega circa un minuto a mettere online la puntata nuova
           for i in 1 2 3 4 5; do
