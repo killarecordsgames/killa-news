@@ -5,3 +5,4 @@ requests>=2.31
 lxml>=5.0
 trafilatura>=1.12        # estrazione del testo integrale (facoltativa ma consigliata)
 pywin32>=306; sys_platform == "win32"   # sintesi vocale SAPI5 tramite COM
+truststore>=0.9; python_version >= "3.10"   # certificati di Windows: KILLA NEWS funziona anche nelle reti aziendali

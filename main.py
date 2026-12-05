@@ -7,6 +7,25 @@ import sys
 import traceback
 
 
+def _rete_aziendale(log):
+    """Reti aziendali e scolastiche: usa i certificati di Windows (anche quelli installati dall'azienda
+    per controllare il traffico) e segnala nel registro il proxy di sistema, così KILLA NEWS funziona
+    anche dietro la intranet dell'ufficio."""
+    try:
+        import truststore
+        truststore.inject_into_ssl()
+        log.info("Certificati: uso quelli di Windows (compatibile con le reti aziendali)")
+    except Exception as exc:  # senza truststore restano i certificati interni di KILLA NEWS
+        log.warning("Certificati di Windows non disponibili: %s", exc)
+    try:
+        import urllib.request
+        proxy = urllib.request.getproxies()
+        if proxy:
+            log.info("Proxy di sistema trovato: %s", ", ".join(sorted(proxy)))
+    except Exception:
+        pass
+
+
 def main():
     from killanews import config
     from killanews.core import Core, setup_logging
@@ -14,6 +33,7 @@ def main():
     setup_logging()
     log = logging.getLogger("killanews")
     log.info("Avvio di %s %s", config.APP_NAME, config.APP_VERSION)
+    _rete_aziendale(log)
 
     try:
         import wx

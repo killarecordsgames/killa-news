@@ -1,5 +1,9 @@
 # Novità di KILLA NEWS
 
+## Versione 1.6.4 (5 dicembre 2026)
+- Corretto: sui PC dell'ufficio collegati a una rete aziendale (intranet) KILLA NEWS poteva non scaricare le notizie, perché l'azienda controlla le connessioni con certificati propri. Ora KILLA NEWS usa i certificati di Windows, gli stessi del browser, e funziona anche lì. Grazie a Bruno per la segnalazione!
+- Aggiunto: il registro di KILLA NEWS indica se il PC usa un proxy, per capire più in fretta i problemi di rete.
+
 ## Versione 1.6.3 (4 dicembre 2026)
 - Corretto: quando KILLA NEWS è installato nella cartella Programmi, l'aggiornamento automatico si bloccava dopo il download. Windows chiedeva la conferma solo con un pulsante lampeggiante sulla barra delle applicazioni, che con NVDA non si sente, e KILLA NEWS smetteva di rispondere. Ora la richiesta di conferma parte dalla finestra di KILLA NEWS e compare subito: scegli «Sì» e l'aggiornamento si installa.
 - Aggiunto: il registro di KILLA NEWS annota ogni passaggio dell'aggiornamento, così se qualcosa va storto si capisce subito dove.
