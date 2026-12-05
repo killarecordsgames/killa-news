@@ -1,0 +1,40 @@
+name: Killa Radio - reggae con licenza libera
+on:
+  workflow_dispatch:
+    inputs:
+      quanti:
+        description: "Quanti brani"
+        default: "15"
+  push:
+    branches: [main]
+    paths:
+      - tools/radio_reggae.py
+      - .github/workflows/radio-reggae.yml
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages-radio
+  cancel-in-progress: false
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python3 tools/radio_reggae.py /tmp/reggae "${{ inputs.quanti || '15' }}"
+      - name: Carica in radio/reggae sul ramo gh-pages e aggiorna il palinsesto
+        run: |
+          ls /tmp/reggae/*.mp3 >/dev/null 2>&1 || { echo "Nessun brano trovato"; exit 1; }
+          git fetch origin gh-pages
+          git worktree add /tmp/ghp origin/gh-pages
+          cd /tmp/ghp
+          git checkout -B gh-pages
+          rm -rf radio/reggae
+          mkdir -p radio/reggae
+          cp /tmp/reggae/*.mp3 /tmp/reggae/reggae.json radio/reggae/
+          python3 "$GITHUB_WORKSPACE/tools/radio_reggae.py" --palinsesto radio/palinsesto.json radio/reggae/reggae.json
+          git config user.name "Killa Records"
+          git config user.email "info@killarecordsgames.com"
+          git add radio/reggae radio/palinsesto.json
+          git commit -m "Killa Radio: brani reggae con licenza Creative Commons"
+          git push origin gh-pages
