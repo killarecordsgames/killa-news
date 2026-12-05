@@ -1,0 +1,27 @@
+name: Prova aggiornamento KILLA NEWS su Windows
+on:
+  push:
+    branches: [verifica-feed]
+    paths: ["prova/**", ".github/workflows/prova-aggiornamento.yml"]
+jobs:
+  prova:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: prova-cartella, path: kn }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -r kn/requirements.txt
+      - name: Prova (installazione in cartella normale)
+        env: { KN: "${{ github.workspace }}/kn" }
+        run: python prova/prova_aggiornamento.py normale
+        continue-on-error: true
+      - name: Prova (installazione in Programmi, chiede conferma)
+        env: { KN: "${{ github.workspace }}/kn" }
+        run: python prova/prova_aggiornamento.py admin
+        continue-on-error: true
+      - name: Prova (finestra bloccata durante il download)
+        env: { KN: "${{ github.workspace }}/kn" }
+        run: python prova/prova_aggiornamento.py bloccata
+        continue-on-error: true
