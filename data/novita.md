@@ -1,5 +1,9 @@
 # Novità di KILLA NEWS
 
+## Versione 1.6.7 (5 dicembre 2026)
+- Corretto: trovata la vera causa del blocco degli aggiornamenti. Quando KILLA NEWS è installato nella cartella Programmi, il controllo dei permessi della cartella riprovava in silenzio centinaia di migliaia di volte e il programma restava bloccato per più di dieci minuti («non risponde»). Ora il controllo è immediato e l'aggiornamento parte subito.
+- Corretto: la proposta di aggiornamento non si nasconde più dietro la finestra delle novità.
+
 ## Versione 1.6.6 (5 dicembre 2026)
 - Aggiunto: altri tre giornali della provincia di Torino, nei Giornali locali del Piemonte: Torino Oggi, Prima il Canavese e La Sentinella del Canavese (Ivrea).
 - Corretto: se stai leggendo queste novità dopo un aggiornamento automatico, vuol dire che adesso gli aggiornamenti funzionano davvero. Grazie per la pazienza!

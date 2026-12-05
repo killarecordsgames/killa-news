@@ -271,6 +271,10 @@ class MainFrame(wx.Frame):
         """Controlla in background se esiste una nuova versione di KILLA NEWS."""
         if getattr(self, "_checking_app_update", False) or getattr(self, "_app_update_dialog", False):
             return
+        if not manual and getattr(self, "_whats_new_open", False):
+            # la finestra delle novità è aperta: la proposta di aggiornamento le finirebbe dietro, nascosta
+            wx.CallLater(10000, lambda: self.check_app_updates(manual=False))
+            return
         self._checking_app_update = True
         if manual:
             announce("Controllo degli aggiornamenti di KILLA NEWS in corso...")
@@ -354,8 +358,12 @@ class MainFrame(wx.Frame):
         from .dialogs import ChangesDialog
         announce(intro)
         dlg = ChangesDialog(self, title, intro, text, [(wx.ID_OK, "&Chiudi")])
-        dlg.ShowModal()
-        dlg.Destroy()
+        self._whats_new_open = True
+        try:
+            dlg.ShowModal()
+        finally:
+            self._whats_new_open = False
+            dlg.Destroy()
 
     def _install_app_update(self, info, kind):
         """Scarica e installa l'aggiornamento.
