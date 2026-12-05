@@ -1,0 +1,96 @@
+{
+ "dediche": {
+  "file": "dediche.html",
+  "url": "https://www.killarecordsgames.com/dediche",
+  "titolo": "Il lunedì delle dediche su Killa Radio | Killa Records",
+  "descrizione": "Ogni lunedì dalle 17:30 alle 22:30 Killa Radio trasmette le dediche della Killa Family: scrivi un messaggio, scegli una canzone e la radio la manda in onda.",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": "Il lunedì delle dediche",
+    "description": "Ogni lunedì dalle 17:30 alle 22:30 Killa Radio trasmette le dediche della Killa Family.",
+    "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+    "eventStatus": "https://schema.org/EventScheduled",
+    "startDate": "2026-12-07T17:30:00+01:00",
+    "endDate": "2026-12-07T22:30:00+01:00",
+    "eventSchedule": {
+     "@type": "Schedule",
+     "repeatFrequency": "P1W",
+     "byDay": "https://schema.org/Monday",
+     "startTime": "17:30",
+     "endTime": "22:30",
+     "scheduleTimezone": "Europe/Rome"
+    },
+    "location": {
+     "@type": "VirtualLocation",
+     "url": "https://www.killarecordsgames.com/vault"
+    },
+    "isAccessibleForFree": true,
+    "organizer": {
+     "@type": "Organization",
+     "name": "Killa Records",
+     "url": "https://www.killarecordsgames.com/"
+    },
+    "image": "https://www.killarecordsgames.com/og-image.png"
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+     {
+      "@type": "Question",
+      "name": "Quante dediche posso mandare?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Una a settimana. Fino a sabato puoi cambiarla o ritirarla quando vuoi."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "A che ora va in onda la mia dedica?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Tra le 17:30 e le 22:30 del lunedì, in ordine di arrivo. Lunedì a mezzogiorno arriva la notifica con l'orario preciso."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Come ricevo le notifiche?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Installa l'app Killa Records e attiva le notifiche nella pagina Account."
+      }
+     },
+     {
+      "@type": "Question",
+      "name": "Killa Radio è accessibile?",
+      "acceptedAnswer": {
+       "@type": "Answer",
+       "text": "Sì: il sito e l'app funzionano con NVDA, VoiceOver e TalkBack."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "radio": {
+  "file": "radio.html",
+  "url": "https://www.killarecordsgames.com/radio",
+  "titolo": "Killa Radio: web radio 24 ore su 24 della Killa Family | Killa Records",
+  "descrizione": "Killa Radio è la web radio accessibile di Killa Records: musica di Abdu Killa, reggae, canzoni d'epoca, giornale parlato, Killa Talk e il lunedì delle dediche.",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Killa Radio",
+    "description": "Web radio 24 ore su 24 della Killa Family",
+    "publisher": {
+     "@type": "Organization",
+     "name": "Killa Records",
+     "url": "https://www.killarecordsgames.com/"
+    }
+   }
+  ]
+ }
+}
