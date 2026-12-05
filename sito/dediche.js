@@ -52,6 +52,12 @@
       '</form>' +
       '<p id="d-esito" class="v-esito" role="status" aria-live="polite"></p>';
     radio.insertAdjacentElement("afterend", box);
+    // link diretto: /vault#dediche porta subito qui
+    if (location.hash === "#dediche") {
+      var t = $("d-titolo");
+      t.setAttribute("tabindex", "-1");
+      setTimeout(function () { box.scrollIntoView({ block: "start" }); t.focus(); }, 300);
+    }
 
     $("d-testo").addEventListener("input", function () {
       $("d-conta").textContent = "Puoi scrivere ancora " + (200 - this.value.length) + " caratteri.";
