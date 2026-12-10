@@ -100,14 +100,34 @@
     }
     return seq;
   }
+  // segnale orario: la radio si ferma, si sente l'ora, poi riprende esattamente da dove era
+  function segnali() {
+    return ((palinsesto && palinsesto.programmi) || []).filter(function (p) { return p.tipo === "orario"; });
+  }
+  // secondi di segnale orario andati in onda tra "da" e "a" (per far riprendere tutto da dove si era fermato)
+  function pausa(da, a) {
+    var tot = 0;
+    segnali().forEach(function (p) {
+      var s = Date.parse(p.inizio) / 1000, d = p.voci[0].durata;
+      if (s >= da && s < a) tot += Math.min(d, a - s);
+    });
+    return tot;
+  }
   // programmi a orario fisso (es. Killa Talk): hanno la precedenza sulla musica
   function programmaOra(ora) {
-    var lista = (palinsesto && palinsesto.programmi) || [];
-    for (var i = 0; i < lista.length; i++) {
-      var s = Date.parse(lista[i].inizio) / 1000;
-      for (var k = 0; k < lista[i].voci.length; k++) {
-        var v = lista[i].voci[k];
-        if (ora >= s && ora < s + v.durata) return { voce: { titolo: v.titolo, url: palinsesto.base + v.file, durata: v.durata }, offset: ora - s };
+    var lista = (palinsesto && palinsesto.programmi) || [], i, k, s, v;
+    var orari = segnali();
+    for (i = 0; i < orari.length; i++) {
+      s = Date.parse(orari[i].inizio) / 1000; v = orari[i].voci[0];
+      if (ora >= s && ora < s + v.durata) return { voce: { titolo: v.titolo, url: palinsesto.base + v.file, durata: v.durata }, offset: ora - s };
+    }
+    for (i = 0; i < lista.length; i++) {
+      if (lista[i].tipo === "orario") continue;
+      s = Date.parse(lista[i].inizio) / 1000;
+      var t = ora - pausa(s, ora); // il programma "si ferma" durante i segnali orari
+      for (k = 0; k < lista[i].voci.length; k++) {
+        v = lista[i].voci[k];
+        if (t >= s && t < s + v.durata) return { voce: { titolo: v.titolo, url: palinsesto.base + v.file, durata: v.durata }, offset: t - s };
         s += v.durata;
       }
     }
@@ -115,8 +135,9 @@
   }
   function cosaSuona(ora) {
     ora = ora || Date.now() / 1000;
-    var giorno = Math.floor(ora / 86400), t = ora - giorno * 86400;
+    var giorno = Math.floor(ora / 86400);
     var pr = programmaOra(ora); if (pr) return pr;
+    var t = ora - giorno * 86400 - pausa(giorno * 86400, ora); // anche la musica riprende da dove si era fermata
     var seq = scaletta(giorno), inizio = 0;
     for (var i = 0; i < seq.length; i++) {
       if (t < inizio + seq[i].durata) return { voce: seq[i], offset: t - inizio };
@@ -175,7 +196,7 @@
     if (!accesa || inDiretta || !palinsesto) return;
     var pr = programmaOra(Date.now() / 1000);
     if (pr && (!attuale || attuale.url !== pr.voce.url)) sintonizza();
-  }, 4000);
+  }, 1000);
   audio.addEventListener("error", function () { setTimeout(sintonizza, 3000); });
   $("v-play").addEventListener("click", function () {
     accesa = !accesa;
