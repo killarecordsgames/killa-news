@@ -1,0 +1,65 @@
+name: Killa Radio - anteprima Chi non ci credeva
+# Giovedì 10/12/2026 alle 22:00: annuncio dello speaker + "Chi non ci credeva" in anteprima per il Vault.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/anteprima-vault.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages-radio
+  cancel-in-progress: false
+jobs:
+  anteprima:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installa Piper, la voce e ffmpeg
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null || (sleep 20; sudo apt-get update -qq; sudo apt-get install -y -qq --fix-missing ffmpeg >/dev/null)
+          pip install -q piper-tts
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium
+          curl -fsSL -o paola.onnx $base/it_IT-paola-medium.onnx
+          curl -fsSL -o paola.onnx.json $base/it_IT-paola-medium.onnx.json
+      - name: Prepara il ramo gh-pages
+        run: |
+          git fetch origin gh-pages --depth=1
+          git worktree add /tmp/ghp origin/gh-pages
+          cd /tmp/ghp && git checkout -B gh-pages
+      - name: Crea l'annuncio e programma l'anteprima
+        run: |
+          cd /tmp/ghp/radio
+          echo "Killa Family, attenzione: questa è un'esclusiva della Killa Radio! Domani esce ovunque il nuovo singolo di Abdu Killa, ma voi del Vault lo ascoltate stasera, in anteprima, prima di tutti. Grazie di esserci sempre. Alzate il volume: questa è... Chi non ci credeva!" \
+            | piper -m $GITHUB_WORKSPACE/paola.onnx --sentence_silence 0.35 --output_file annuncio.wav
+          ffmpeg -v error -y -i annuncio.wav -af "apad=pad_dur=1,loudnorm=I=-14:TP=-1:LRA=11" -ar 44100 -ac 2 -b:a 128k programmi/annuncio_anteprima_chi_non_ci_credeva.mp3
+          rm annuncio.wav
+          python3 - <<'EOF'
+          import json, subprocess
+          def durata(p):
+              return round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
+                                                capture_output=True, text=True).stdout.strip()), 1)
+          P = "palinsesto.json"
+          d = json.load(open(P, encoding="utf-8"))
+          d["programmi"] = [x for x in d.get("programmi", []) if x.get("titolo") != "Anteprima Vault: Chi non ci credeva"]
+          d["programmi"].append({
+              "titolo": "Anteprima Vault: Chi non ci credeva",
+              "inizio": "2026-12-10T21:00:00Z",
+              "voci": [
+                  {"titolo": "Annuncio: anteprima esclusiva per la Killa Family", "file": "programmi/annuncio_anteprima_chi_non_ci_credeva.mp3",
+                   "durata": durata("programmi/annuncio_anteprima_chi_non_ci_credeva.mp3")},
+                  {"titolo": "Chi non ci credeva, Abdu Killa (anteprima esclusiva)", "file": "programmi/anteprima_chi_non_ci_credeva.mp3",
+                   "durata": durata("programmi/anteprima_chi_non_ci_credeva.mp3")},
+              ]})
+          d["programmi"].sort(key=lambda x: x["inizio"])
+          json.dump(d, open(P, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print(json.dumps(d["programmi"][-3:], ensure_ascii=False, indent=1))
+          EOF
+      - name: Pubblica
+        run: |
+          cd /tmp/ghp
+          git config user.name "Killa Records"
+          git config user.email "info@killarecordsgames.com"
+          git add -A radio
+          git commit -m "Killa Radio: anteprima di Chi non ci credeva alle 22 con l'annuncio"
+          git push origin gh-pages
