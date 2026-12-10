@@ -26,7 +26,6 @@ MONDO = [
     ("Le temps des cerises", "", "Le temps des cerises"),
     ("Choclo", "", "El Choclo"),
     ("Dark Eyes", "", "Ochi chornye (Occhi neri)"),
-    ("La Paloma", "", "La Paloma"),
 ]
 UA = {"User-Agent": "KillaRadio/1.0 (killarecordsgames.com)"}
 

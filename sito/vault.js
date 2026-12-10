@@ -113,8 +113,9 @@
     }
     return null;
   }
-  function cosaSuona() {
-    var ora = Date.now() / 1000, giorno = Math.floor(ora / 86400), t = ora - giorno * 86400;
+  function cosaSuona(ora) {
+    ora = ora || Date.now() / 1000;
+    var giorno = Math.floor(ora / 86400), t = ora - giorno * 86400;
     var pr = programmaOra(ora); if (pr) return pr;
     var seq = scaletta(giorno), inizio = 0;
     for (var i = 0; i < seq.length; i++) {
@@ -130,20 +131,45 @@
       giornale = { titolo: g.titolo, url: palinsesto.giornale.replace(/ultima\.json$/, "") + g.file, durata: g.durata };
     } catch (e) { giornale = null; }
   }
-  function sintonizza() {
+  // schermata di blocco e Centro di Controllo (iPhone, Android): titolo e tasti della radio
+  function schedaMedia(titolo) {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: titolo, artist: "Killa Radio", album: "Killa Records",
+        artwork: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }]
+      });
+      navigator.mediaSession.playbackState = "playing";
+    } catch (e) { /* browser vecchio */ }
+  }
+  // dopoFine: chiamata alla fine di un brano. Si sceglie subito il brano dopo, senza attese:
+  // sull'iPhone, con l'app in sottofondo o lo schermo bloccato, i timer si fermano e la radio si spegneva.
+  function sintonizza(dopoFine) {
     if (!accesa || inDiretta || !palinsesto) return;
-    var c = cosaSuona();
+    var ora = Date.now() / 1000;
+    var c = cosaSuona(ora);
+    if (dopoFine && attuale && c.voce.url === attuale.url) c = cosaSuona(ora + Math.max(1, (attuale.durata || 0) - c.offset + 0.5));
     attuale = c.voce;
     $("v-in-onda").textContent = c.voce.titolo;
-    if (audio.src !== c.voce.url) { audio.preload = "auto"; audio.src = c.voce.url; audio.load(); }
-    var parti = function () {
-      try { audio.currentTime = Math.max(0, c.offset - 0.5); } catch (e) { /* alcuni browser non lo permettono subito */ }
-      audio.play().catch(function () { /* il browser vuole un clic */ });
+    schedaMedia(c.voce.titolo);
+    var nuovo = audio.src !== c.voce.url;
+    if (nuovo) { audio.preload = "auto"; audio.src = c.voce.url; }
+    var salta = function () {
+      if (c.offset > 2) { try { audio.currentTime = Math.max(0, c.offset - 0.5); } catch (e) { /* alcuni browser non lo permettono subito */ } }
     };
-    if (audio.readyState >= 1) parti(); else audio.addEventListener("loadedmetadata", parti, { once: true });
+    if (audio.readyState >= 1) salta(); else audio.addEventListener("loadedmetadata", salta, { once: true });
+    // play() subito, nello stesso momento in cui finisce il brano: così l'iPhone non chiude l'audio
+    audio.play().catch(function () { /* il browser vuole un clic */ });
   }
-  function ferma() { audio.pause(); }
-  audio.addEventListener("ended", function () { setTimeout(sintonizza, 200); });
+  function ferma() { audio.pause(); if ("mediaSession" in navigator) { try { navigator.mediaSession.playbackState = "paused"; } catch (e) {} } }
+  audio.addEventListener("ended", function () { sintonizza(true); });
+  if ("mediaSession" in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler("play", function () { if (!accesa) $("v-play").click(); else sintonizza(); });
+      navigator.mediaSession.setActionHandler("pause", function () { if (accesa) $("v-play").click(); });
+      navigator.mediaSession.setActionHandler("stop", function () { if (accesa) $("v-play").click(); });
+    } catch (e) { /* non supportato */ }
+  }
   // all'ora del programma interrompe la canzone in corso
   setInterval(function () {
     if (!accesa || inDiretta || !palinsesto) return;
