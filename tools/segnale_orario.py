@@ -3,8 +3,12 @@ Allo scoccare di ogni ora: tre "pip" e lo speaker (Paola) dice
 "Su Killa Radio sono le ore 15. L'orario è offerto da Killa Radio."
 I 24 annunci (radio/orario/ora_00.mp3 ... ora_23.mp3) si creano una volta sola;
 ogni giorno lo script aggiunge al palinsesto i segnali delle prossime 36 ore
-e toglie quelli passati. Salta le ore in cui c'è già un altro programma
-(speaker, Killa Talk, dediche, anteprime...).
+e toglie quelli passati. Il segnale c'è a OGNI ora:
+- se a quell'ora inizia un altro programma (speaker, anteprima...), il segnale finisce
+  un attimo prima, così il programma parte intero;
+- se a quell'ora è in corso un programma lungo (Killa Talk, dediche), il segnale
+  passa sopra per pochi secondi e poi il programma riprende.
+I segnali stanno in cima all'elenco dei programmi: la radio li sceglie per primi.
 Uso: python3 tools/segnale_orario.py CARTELLA_GH_PAGES"""
 import datetime as dt
 import json, os, subprocess, sys
@@ -13,8 +17,8 @@ from zoneinfo import ZoneInfo
 ROMA = ZoneInfo("Europe/Rome")
 UTC = dt.timezone.utc
 ORE_AVANTI = 36
-SALTA_SEMPRE = {0, 8, 19}            # buonanotte, buongiorno, buonasera dello speaker
-SALTA_LUNEDI = {18, 19, 20, 21, 22}  # lunedì delle dediche (17:30-22:30)
+# ore in cui lo speaker parte a orario fisso (00:00, 08:00, 19:00): il segnale finisce prima che parta
+ORE_SPEAKER = {0, 8, 19}
 NUMERI = ["", "una", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "undici", "dodici",
           "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti",
           "ventuno", "ventidue", "ventitré"]
@@ -69,32 +73,35 @@ def main(radice):
     vecchi = [p for p in pal.get("programmi", []) if p.get("tipo") == "orario"
               and dt.datetime.fromisoformat(p["inizio"].replace("Z", "+00:00")) > adesso - dt.timedelta(hours=1)]
 
-    def occupato(inizio, fine):
+    def parte_un_programma(inizio, margine):
         for p in altri:
             s = dt.datetime.fromisoformat(p["inizio"].replace("Z", "+00:00"))
-            e = s + dt.timedelta(seconds=sum(v["durata"] for v in p["voci"]))
-            if s < fine and inizio < e:
-                return True
-        return False
+            if abs((s - inizio).total_seconds()) < margine:
+                return s
+        return None
 
     nuovi = []
     primo = adesso.astimezone(ROMA).replace(minute=0, second=0, microsecond=0) + dt.timedelta(hours=1)
     for i in range(ORE_AVANTI):
-        locale = primo + dt.timedelta(hours=i)
-        locale = locale.astimezone(ROMA)
+        locale = (primo + dt.timedelta(hours=i)).astimezone(ROMA)
         h = locale.hour
-        if h in SALTA_SEMPRE or (locale.weekday() == 0 and h in SALTA_LUNEDI):
-            continue
-        inizio = locale.astimezone(UTC)
-        if occupato(inizio, inizio + dt.timedelta(seconds=durate[h])):
-            continue
+        ora_tonda = locale.astimezone(UTC)
+        d = durate[h]
+        s = parte_un_programma(ora_tonda, d + 1)
+        if s is not None:
+            inizio = s - dt.timedelta(seconds=d)          # finisce proprio quando parte il programma
+        elif h in ORE_SPEAKER:
+            inizio = ora_tonda - dt.timedelta(seconds=d)  # lo speaker arriva dopo: lascio libera l'ora tonda
+        else:
+            inizio = ora_tonda
         nuovi.append({"tipo": "orario", "titolo": "Segnale orario",
                       "inizio": inizio.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                      "voci": [{"titolo": "Segnale orario di Killa Radio", "file": f"orario/ora_{h:02d}.mp3", "durata": durate[h]}]})
+                      "voci": [{"titolo": "Segnale orario di Killa Radio", "file": f"orario/ora_{h:02d}.mp3", "durata": d}]})
 
-    tenuti = {p["inizio"] for p in nuovi}
-    tutti = altri + [p for p in vecchi if p["inizio"] not in tenuti and p["inizio"] < primo.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")] + nuovi
-    tutti.sort(key=lambda p: p["inizio"])
+    limite = primo.astimezone(UTC) - dt.timedelta(seconds=30)
+    rimasti = [p for p in vecchi if dt.datetime.fromisoformat(p["inizio"].replace("Z", "+00:00")) < limite]
+    segnali = sorted(rimasti + nuovi, key=lambda p: p["inizio"])
+    tutti = segnali + altri   # i segnali in cima: la radio li sceglie per primi
     prima = json.dumps(pal.get("programmi", []), sort_keys=True)
     pal["programmi"] = tutti
     cambiato = json.dumps(tutti, sort_keys=True) != prima
