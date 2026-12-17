@@ -1,7 +1,7 @@
 name: KILLA NEWS per telefono
 on:
   schedule:
-    - cron: '7 4-22 * * *'   # ogni ora, dalle 5 alle 23 in Italia (un'ora dopo con l'ora legale)
+    - cron: '7,37 4-22 * * *'   # ogni mezz'ora, dalle 5 alle 23 in Italia (un'ora dopo con l'ora legale)
   workflow_dispatch:
   push:
     branches: [telefono]

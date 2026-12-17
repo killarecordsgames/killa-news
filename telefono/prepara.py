@@ -28,13 +28,20 @@ sys.path.insert(0, RADICE)
 os.environ.setdefault("KILLANEWS_DATA_DIR", tempfile.mkdtemp())
 from killanews import meteo  # noqa: E402
 from killanews.core import Core  # noqa: E402
-from killanews.radio import SECTIONS, _source_and_title, clean, spoken_source  # noqa: E402
+from killanews import updater as aggiornatore  # noqa: E402
+from killanews.database import Database  # noqa: E402
+from killanews.catalog import Catalog  # noqa: E402
+from killanews.radio import _IT, SECTIONS, _source_and_title, clean, spoken_source  # noqa: E402
 
 SR = 22050
 BYTE_AL_SECONDO = 48000 // 8
+# Testate di cui il catalogo permette di leggere l'articolo intero: le stesse della funzione killa-news-telefono
+INTERI = ("ansa.it agi.it adnkronos.com rainews.it ilgiornale.it avvenire.it iltempo.it ilpost.it corrieredellosport.it "
+          "tuttosport.com sport.sky.it eurosport.it hwupgrade.it hdblog.it wired.it veronasera.it rsi.ch vaticannews.va "
+          "it.euronews.com").split()
 SEZIONI = [(k, n, d) for k, n, d in SECTIONS if k not in ("topics", "locale")]
 ROMA = ZoneInfo("Europe/Rome")
-MAX_NOTIZIE = 3500
+MAX_NOTIZIE = 3000
 
 
 def slug(t):
@@ -55,6 +62,37 @@ def accorcia(testo, n=300):
     return testo if len(testo) <= n else testo[:n].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
 
 
+def intero(link):
+    sito = re.sub(r"^https?://([^/:]+).*$", r"\1", link).lower()
+    return any(sito == s or sito.endswith("." + s) for s in INTERI)
+
+
+def cerca_feed(core, cartella):
+    """Trova i feed delle testate italiane che nel catalogo non ne hanno. Il risultato vale tre giorni."""
+    percorso, ora = os.path.join(cartella, "feed.json"), time.time()
+    try:
+        salvati = json.load(open(percorso, encoding="utf-8"))
+    except (OSError, ValueError):
+        salvati = {"ora": 0, "feed": []}
+    db = Database(core.db_path) if hasattr(core, "db_path") else core.db
+    db.execute("UPDATE sources SET enabled = 0 WHERE language NOT IN ('', 'it')")   # i giornali stranieri non servono qui
+    db.commit()
+    catalogo = Catalog(db)
+    if ora - salvati["ora"] > 3 * 86400:
+        trovati = aggiornatore.discover_missing_feeds(db, catalogo, max_sources=200, workers=8)
+        salvati = {"ora": int(ora), "feed": [[n, u] for n, u, _ in trovati]}
+        with open(percorso, "w", encoding="utf-8") as f:
+            json.dump(salvati, f, ensure_ascii=False)
+    else:
+        per_nome = {s["name"]: s for s in catalogo.sources(include_disabled=False)}
+        for nome, url in salvati["feed"]:
+            if nome in per_nome:
+                catalogo.add_feed(per_nome[nome]["id"], url, "italia/cronaca_locale" if per_nome[nome]["region"] else "generale",
+                                  "trovato automaticamente sul sito della testata")
+    db.commit()
+    print("feed trovati sui siti:", salvati["feed"])
+
+
 def esporta(core, regioni):
     radio, per_id = core.radio, {}
 
@@ -72,6 +110,8 @@ def esporta(core, regioni):
                 d = "" if "news.google." in a.link else accorcia(a.description or a.subtitle)
                 if d and d.lower().rstrip(".…") != titolo.lower().rstrip("."):
                     n["d"] = d
+                if intero(a.link):
+                    n["x"] = 1
             if sezione and sezione not in n["s"]:
                 n["s"].append(sezione)
             if regione:
@@ -81,6 +121,8 @@ def esporta(core, regioni):
     for r in regioni:
         core.settings.set("radio_city", {"name": r, "region": r})
         aggiungi(radio._candidates("locale"), regione=r)
+    aggiungi(radio.news._run(["a.published >= ?", _IT], [aggiornatore.datetime.datetime.fromtimestamp(
+        time.time() - 30 * 3600, aggiornatore.datetime.timezone.utc).replace(microsecond=0).isoformat()], limit=6000))
     notizie = sorted(per_id.values(), key=lambda n: -n["q"])[:MAX_NOTIZIE]
     for pos, n in enumerate(notizie):      # gli id del database cambiano a ogni ora: serve uno stabile
         n["i"] = format(abs(hash_stabile(n["l"])), "x")
@@ -185,7 +227,10 @@ def main():
     ora = dt.datetime.now(ROMA)
     citta = json.load(open(os.path.join(QUI, "citta.json"), encoding="utf-8"))
     core = Core()
-    core.create_updater().run_once(manual=True)
+    os.makedirs(cartella, exist_ok=True)
+    cerca_feed(core, cartella)
+    esito = core.create_updater().run_once(manual=True)
+    print("feed non letti:", [(f[0], str(f[2])[:60]) for f in esito.failed])
     print(f"notizie scaricate in {time.time() - t0:.0f} s")
     core.settings.update({"radio_per_section": 5, "radio_summaries": True})
     regioni = [r["region"] for r in core.db.query(

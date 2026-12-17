@@ -49,7 +49,21 @@ function corpoJsonLd(pagina: string): string {
   return meglio.replace(/<\/?(p|br|div)[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ");
 }
 
-const SCARTA = /^(leggi anche|leggi tutto|condividi|riproduzione riservata|©|pubblicità|foto:|iscriviti|seguici)/i;
+const SCARTA = /^(leggi anche|leggi tutto|vedi anche|condividi|riproduzione riservata|©|pubblicità|foto( di archivio|:)|iscriviti|seguici|accedi\b|unisciti alla community|scegli .{2,40} come fonte|segui .{2,40} su |home$|lettura: |commenta|newsletter$|\d{1,2} \p{L}+ \d{4}( \||$))/iu;
+
+// Toglie le briciole di menu in cima e ricuce le righe spezzate a metà frase (succede con l'ANSA)
+export function rifinisci(righe: string[]): string[] {
+  const r = righe.filter((t) => !SCARTA.test(t));
+  while (r.length > 1 && r[0].length < 25 && !/[.!?]["”»]?$/.test(r[0])) r.shift();
+  const spezzate = r.filter((t) => t.length > 40 && t.length < 78 && !/[.!?:]["”»]?$/.test(t)).length > r.length * 0.4;
+  const out: string[] = [];
+  for (const t of r) {
+    const u = out[out.length - 1];
+    if (u && !/[.!?:;]["”»]?$/.test(u) && (/^[\p{Ll}\d(,]/u.test(t) || (spezzate && u.length > 45))) out[out.length - 1] = u + " " + t;
+    else out.push(t);
+  }
+  return out.filter((t, i) => out.indexOf(t) === i);
+}
 
 export function estrai(pagina: string): string[] {
   if (aPagamento(pagina)) return [];
@@ -69,7 +83,7 @@ export function estrai(pagina: string): string[] {
   }
   const ld = corpoJsonLd(pagina).split(/\n+/).map((t) => t.replace(/\s+/g, " ").trim()).filter(Boolean);
   if (ld.join("").length > righe.join("").length * 1.1) righe = ld;
-  righe = righe.filter((t, i) => righe.indexOf(t) === i);
+  righe = rifinisci(righe);
   return righe.join("").length >= 500 ? righe.slice(0, 400) : [];
 }
 
