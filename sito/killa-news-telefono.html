@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KILLA NEWS per telefono | Killa Records</title>
+<meta name="description" content="Le notizie dei giornali italiani sul telefono, con una radio tutta tua a due voci e il meteo della tua città. Gratis, pensata per VoiceOver e TalkBack.">
+<meta name="theme-color" content="#100b18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KILLA NEWS">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="canonical" href="https://www.killarecordsgames.com/killa-news-telefono">
+<style>
+:root{--fondo:#100b18;--su:#1c1429;--riga:#43345f;--testo:#f6f2fc;--tenue:#bdb0d2;--viola:#b98aff;--pieno:#8b3dff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--testo);font:1.06rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(5.4rem + env(safe-area-inset-bottom))}
+header,main{max-width:44rem;margin:0 auto;padding:0 1rem}
+header{padding-top:.9rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.marca{font-weight:900;letter-spacing:-.02em;font-size:1.15rem;margin:0}
+.marca b{color:var(--viola)}
+#ora{color:var(--tenue);font-size:.92rem;margin:0}
+h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;margin:1rem 0 .6rem}
+h2{font-size:1.2rem;margin:1.6rem 0 .5rem}
+h1:focus{outline:0}
+button,select,input{font:inherit;color:inherit}
+button,.bottone{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.6rem 1rem;border:1px solid var(--riga);border-radius:.7rem;background:var(--su);font-weight:650;text-decoration:none;color:var(--testo);cursor:pointer;text-align:center}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.forte{background:var(--pieno);border-color:var(--pieno);color:#fff}
+label{display:block;font-weight:650;margin:.7rem 0 .3rem}
+select,input[type=search],input[type=text]{width:100%;min-height:3rem;padding:.5rem .8rem;border:1px solid var(--riga);border-radius:.7rem;background:var(--su)}
+.spunta{display:flex;align-items:center;gap:.8rem;font-weight:500;min-height:3rem;margin:0;border-bottom:1px solid #2a203b}
+.spunta input{width:1.5rem;height:1.5rem;accent-color:var(--pieno);flex:none}
+ul{list-style:none;margin:0;padding:0}
+.lista>li{padding:.3rem 0 .8rem;border-bottom:1px solid #2d2340}
+.lista h3{margin:0;font-size:1.08rem;line-height:1.35}
+.lista h3 button{display:block;width:100%;background:none;border:0;border-radius:.3rem;padding:.55rem 0 .2rem;text-align:left;font-weight:700;min-height:0}
+.info{color:var(--tenue);font-size:.93rem;margin:.1rem 0}
+.riga{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0}
+.riga>*{flex:1 1 9rem}
+.grande button{min-height:4.4rem;font-size:1.1rem}
+#onda{font-size:1.25rem;font-weight:700;line-height:1.3;margin:.6rem 0;min-height:3.2rem}
+#scaletta button{width:100%;justify-content:flex-start;text-align:left;font-weight:500;border:0;border-bottom:1px solid #2d2340;border-radius:0;background:none;padding:.6rem .2rem}
+#scaletta button[aria-current]{color:var(--viola);font-weight:700}
+#sommario{font-size:1.15rem}
+nav{position:fixed;inset:auto 0 0 0;background:#160f21;border-top:1px solid var(--riga);padding-bottom:env(safe-area-inset-bottom)}
+nav ul{display:flex;max-width:44rem;margin:0 auto}
+nav li{flex:1}
+nav a{display:flex;align-items:center;justify-content:center;min-height:3.9rem;font-size:.95rem;font-weight:650;color:var(--tenue);text-decoration:none;border-top:3px solid transparent}
+nav a[aria-current]{color:#fff;border-top-color:var(--viola)}
+a{color:var(--viola)}
+.solo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<header><p class="marca">KILLA <b>NEWS</b></p><p id="ora"></p></header>
+<main>
+<p id="avviso" role="status" class="info"></p>
+
+<section id="v-notizie" aria-labelledby="t-notizie" hidden>
+  <h1 id="t-notizie" tabindex="-1">Notizie</h1>
+  <label for="sezione">Sezione</label>
+  <select id="sezione"></select>
+  <p id="vuota" class="info" hidden></p>
+  <button id="vaiScelte" hidden>Scegli città e argomenti</button>
+  <ul class="lista" id="elenco" style="margin-top:.8rem"></ul>
+  <button id="altre" style="width:100%;margin-top:1rem" hidden>Mostra altre notizie</button>
+</section>
+
+<section id="v-radio" aria-labelledby="t-radio" hidden>
+  <h1 id="t-radio" tabindex="-1">La tua radio</h1>
+  <p id="onda">Preparo il notiziario…</p>
+  <div class="riga grande">
+    <button id="prima">Notizia prima</button>
+    <button id="play" class="forte">Ascolta</button>
+    <button id="dopo">Notizia dopo</button>
+  </div>
+  <div class="riga"><button id="apriOnda">Apri la notizia in onda</button><button id="cambia">Scegli cosa ascoltare</button></div>
+  <label class="spunta"><input type="checkbox" id="nuove"> Solo le notizie che non ho ancora sentito</label>
+  <h2>Scaletta</h2>
+  <p class="info" id="durata"></p>
+  <ul id="scaletta"></ul>
+</section>
+
+<section id="v-cerca" aria-labelledby="t-cerca" hidden>
+  <h1 id="t-cerca" tabindex="-1">Cerca</h1>
+  <form id="formCerca" role="search">
+    <label for="parola">Parola, persona o città</label>
+    <input type="search" id="parola" autocomplete="off" enterkeyhint="search">
+    <div class="riga"><button class="forte">Cerca</button></div>
+  </form>
+  <p id="trovate" role="status" class="info"></p>
+  <ul class="lista" id="risultati"></ul>
+</section>
+
+<section id="v-salvate" aria-labelledby="t-salvate" hidden>
+  <h1 id="t-salvate" tabindex="-1">Notizie salvate</h1>
+  <p id="nienteSalvate" class="info">Non hai ancora salvato niente. Apri una notizia e tocca «Salva».</p>
+  <ul class="lista" id="listaSalvate"></ul>
+</section>
+
+<section id="v-scelte" aria-labelledby="t-scelte" hidden>
+  <h1 id="t-scelte" tabindex="-1">Le tue scelte</h1>
+  <label for="citta">La tua città, per il meteo e le notizie della zona</label>
+  <select id="citta"></select>
+  <p class="info" id="zonaInfo"></p>
+  <h2>I tuoi argomenti</h2>
+  <p class="info">Scrivi una parola, per esempio la tua squadra: trovi le notizie nella sezione «I tuoi argomenti».</p>
+  <form id="formArg">
+    <label for="argomento">Nuovo argomento</label>
+    <input type="text" id="argomento" autocomplete="off" maxlength="60">
+    <div class="riga"><button>Aggiungi argomento</button></div>
+  </form>
+  <ul id="argomenti"></ul>
+  <h2>Cosa ascoltare alla radio</h2>
+  <div id="spunte"></div>
+  <h2>Informazioni</h2>
+  <p>Le notizie si aggiornano ogni ora, dalla mattina alla sera. Qui trovi titolo e inizio: l'articolo intero si legge sul sito del giornale.</p>
+  <p>Città, argomenti e notizie salvate restano solo su questo telefono. Meteo di <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+  <p><a href="/killa-news">KILLA NEWS per Windows</a></p>
+  <p><a href="/contact">Scrivici</a></p>
+  <p><a href="/">Torna a Killa Records</a></p>
+</section>
+
+<section id="v-articolo" aria-labelledby="t-articolo" hidden>
+  <div class="riga"><button id="indietro" style="flex:0 1 auto">Torna all'elenco</button></div>
+  <h1 id="t-articolo" tabindex="-1"></h1>
+  <p id="artInfo" class="info"></p>
+  <p id="sommario"></p>
+  <div class="riga"><a id="leggi" class="bottone forte" target="_blank" rel="noopener"></a></div>
+  <div class="riga"><button id="salva"></button><button id="condividi">Condividi</button></div>
+  <div id="altriBox"><h2>Ne parlano anche</h2><ul class="lista" id="altri"></ul></div>
+</section>
+</main>
+<nav aria-label="Sezioni di KILLA NEWS"><ul>
+  <li><a href="#notizie">Notizie</a></li><li><a href="#radio">Radio</a></li><li><a href="#cerca">Cerca</a></li><li><a href="#salvate">Salvate</a></li><li><a href="#scelte">Scelte</a></li>
+</ul></nav>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+(function(){
+"use strict";
+var BASE="https://raw.githubusercontent.com/killarecordsgames/killa-news/telefono-dati/",BPS=6000;
+var $=function(i){return document.getElementById(i)},D=null,vista="",quante=25,mem={};
+function leggi(k,v){try{var x=localStorage.getItem("kn-"+k);return x===null?(k in mem?mem[k]:v):JSON.parse(x);}catch(e){return k in mem?mem[k]:v;}}
+function scrivi(k,v){mem[k]=v;try{localStorage.setItem("kn-"+k,JSON.stringify(v));}catch(e){}}
+function di(t){$("avviso").textContent="";setTimeout(function(){$("avviso").textContent=t;},60);}
+function el(tag,testo,cls){var e=document.createElement(tag);if(testo!==undefined)e.textContent=testo;if(cls)e.className=cls;return e;}
+function piano(t){return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function parole(t){return piano(t).match(/[a-z0-9]+/g)||[];}
+function importanti(t){return parole(t).filter(function(w){return w.length>3;}).map(function(w){return w.slice(0,5);});}
+function fa(q){var m=Math.max(0,Math.round(Date.now()/6e4-q/60));if(m<2)return "adesso";if(m<60)return m+" minuti fa";var h=Math.round(m/60);if(h<24)return h===1?"un'ora fa":h+" ore fa";var g=Math.round(h/24);return g===1?"ieri":g+" giorni fa";}
+function orario(q){return new Date(q*1000).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});}
+
+/* ---------- dati ---------- */
+var inCarico=null;
+function carica(forza){
+  if(inCarico)return inCarico;
+  inCarico=fetch(BASE+"indice.json"+(forza?"?t="+Date.now():""),{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    if(d.v!==1||!d.notizie)throw 0;
+    var nuovo=!D||d.ora!==D.ora;D=d;inCarico=null;if(nuovo){scrivi("dati",d);prepara();}return nuovo;
+  }).catch(function(e){inCarico=null;if(!D){var v=leggi("dati",null);if(v){D=v;prepara();di("Sei senza connessione: vedi le notizie delle "+orario(v.ora)+".");return false;}}throw e;});
+  return inCarico;
+}
+function prepara(){
+  $("ora").textContent="Aggiornate alle "+orario(D.ora);
+  D.notizie.forEach(function(n){n.w=null;});
+  D.sezioni=D.sezioni.filter(function(s){return D.notizie.some(function(n){return n.s.indexOf(s[0])>=0;});});
+  var s=$("sezione"),ora=leggi("sezione","home");s.textContent="";
+  D.sezioni.slice(0,1).concat([["argomenti","I tuoi argomenti"],["zona","La tua zona"],["meteo","Meteo"]],D.sezioni.slice(1)).forEach(function(x){var o=el("option",x[1]);o.value=x[0];s.append(o);});
+  s.value=ora;if(!s.value)s.value="home";
+  scelte();disegna();radioPronta=null;if(vista==="radio")preparaRadio();
+}
+function citta(){return leggi("citta",null);}
+function regione(){var c=citta();if(!c||!D)return "";for(var r in D.citta)if(D.citta[r].some(function(x){return x[1]===c.s;}))return r;return "";}
+function contiene(n,arg){var p=parole(arg);if(!n.w)n.w=" "+parole(n.t+" "+(n.d||"")).join(" ")+" ";return p.length&&p.every(function(w){return n.w.indexOf(" "+w+" ")>=0;});}
+
+/* ---------- elenchi ---------- */
+function voce(n){
+  var li=el("li"),h=el("h3"),b=el("button",n.t);b.onclick=function(){apri(n);};b.dataset.i=n.i;h.append(b);li.append(h,el("p",n.f+", "+fa(n.q),"info"));return li;
+}
+function riempi(ul,notizie){ul.textContent="";notizie.forEach(function(n){ul.append(voce(n));});}
+function scelteSezione(){
+  var k=$("sezione").value,args=leggi("argomenti",[]),c=citta();
+  if(k==="argomenti")return {n:D.notizie.filter(function(n){return args.some(function(a){return contiene(n,a);});}),v:args.length?"Nelle ultime ore non ci sono notizie sui tuoi argomenti.":"Non hai ancora scelto nessun argomento.",b:!args.length};
+  if(k==="zona"){var r=regione();return {n:r?D.notizie.filter(function(n){return n.r===r;}):[],v:!c?"Scegli la tua città per vedere le notizie della zona.":D.regioni.indexOf(r)<0?"Per la regione "+r+" non abbiamo ancora giornali locali.":"Nelle ultime ore non ci sono notizie della tua zona.",b:!c};}
+  if(k==="meteo"){var m=c&&D.meteo[c.s];return {n:[],v:!c?"Scegli la tua città per sentire il meteo.":m?m.t:"Il meteo in questo momento non è disponibile.",b:!c,m:1};}
+  return {n:D.notizie.filter(function(n){return n.s.indexOf(k)>=0;}),v:"In questa sezione non ci sono notizie."};
+}
+function disegna(){
+  if(!D)return;var r=scelteSezione();
+  riempi($("elenco"),r.n.slice(0,quante));$("altre").hidden=r.n.length<=quante;
+  $("vuota").hidden=r.n.length>0;$("vuota").textContent=r.v;$("vuota").className=r.m&&!r.b?"":"info";$("vaiScelte").hidden=!r.b;
+}
+$("sezione").onchange=function(){quante=25;scrivi("sezione",this.value);disegna();};
+$("altre").onclick=function(){var prima=quante;quante+=25;disegna();var b=$("elenco").querySelectorAll("h3 button")[prima];if(b)b.focus();};
+$("vaiScelte").onclick=$("cambia").onclick=function(){location.hash="scelte";};
+
+/* ---------- articolo ---------- */
+var art=null,tornaA="notizie",tasto="";
+function apri(n,da){art=n;tornaA=da||(vista==="articolo"?tornaA:vista);tasto=n.i;if(vista==="articolo")mostraArticolo(true);else location.hash="articolo";}
+function salvate(){return leggi("salvate",[]);}
+function salvata(n){return salvate().some(function(x){return x.i===n.i;});}
+function mostraArticolo(){
+  var n=art;$("t-articolo").textContent=n.t;$("artInfo").textContent=n.f+", "+fa(n.q);$("sommario").textContent=n.d||"";$("sommario").hidden=!n.d;
+  var ok=/^https?:\/\//.test(n.l);$("leggi").hidden=!ok;if(ok)$("leggi").href=n.l;$("leggi").textContent="Leggi l'articolo su "+n.f;
+  $("salva").textContent=salvata(n)?"Togli dalle salvate":"Salva";
+  var w=importanti(n.t),visti={};visti[n.f]=1;
+  var a=(D?D.notizie:[]).filter(function(x){if(x.i===n.i||visti[x.f])return false;var y=importanti(x.t),c=w.filter(function(p,i){return w.indexOf(p)===i&&y.indexOf(p)>=0;}).length;
+    if(c>=3&&c*2>=Math.min(w.length,y.length)){visti[x.f]=1;return true;}return false;}).slice(0,5);
+  $("altriBox").hidden=!a.length;riempi($("altri"),a);window.scrollTo(0,0);$("t-articolo").focus();
+}
+$("indietro").onclick=function(){location.hash=tornaA;};
+$("salva").onclick=function(){
+  var s=salvate();if(salvata(art))s=s.filter(function(x){return x.i!==art.i;});else s.unshift({i:art.i,t:art.t,f:art.f,l:art.l,q:art.q,d:art.d,s:[]});
+  scrivi("salvate",s.slice(0,200));$("salva").textContent=salvata(art)?"Togli dalle salvate":"Salva";di(salvata(art)?"Notizia salvata":"Notizia tolta");
+};
+$("condividi").onclick=function(){
+  var t=art.t+" "+art.l;
+  function copia(){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){di("Link copiato");},function(){di("Non riesco a copiare il link");});}
+  if(navigator.share)navigator.share({title:art.t,url:art.l}).catch(function(e){if(e.name!=="AbortError")copia();});else copia();
+};
+
+/* ---------- ricerca e salvate ---------- */
+$("formCerca").onsubmit=function(e){
+  e.preventDefault();if(!D)return;var p=parole($("parola").value);if(!p.length){$("trovate").textContent="Scrivi una parola.";return;}
+  var r=D.notizie.filter(function(n){var x=piano(n.t+" "+(n.d||"")+" "+n.f);return p.every(function(w){return x.indexOf(w)>=0;});});
+  $("trovate").textContent=r.length?(r.length===1?"Una notizia trovata":r.length+" notizie trovate"+(r.length>50?", ecco le prime 50":"")):"Nessuna notizia nelle ultime ore.";
+  riempi($("risultati"),r.slice(0,50));$("parola").blur();
+};
+function disegnaSalvate(){var s=salvate();$("nienteSalvate").hidden=s.length>0;riempi($("listaSalvate"),s);}
+
+/* ---------- scelte ---------- */
+function sezRadio(){return leggi("radio",["meteo","home","zona"].concat(D.sezioni.map(function(s){return s[0];}).filter(function(k){return k!=="home"&&k!=="cronaca";})));}
+function scelte(){
+  var c=$("citta"),ora=citta();c.textContent="";var v=el("option","Nessuna città");v.value="";c.append(v);
+  Object.keys(D.citta).sort().forEach(function(r){var g=el("optgroup");g.label=r;D.citta[r].forEach(function(x){var o=el("option",x[0]);o.value=x[1];g.append(o);});c.append(g);});
+  c.value=ora?ora.s:"";zona();
+  var box=$("spunte"),sel=sezRadio();box.textContent="";
+  [["meteo","Meteo della tua città"],["home","Prima pagina"],["zona","La tua zona"]].concat(D.sezioni.filter(function(s){return s[0]!=="home";})).forEach(function(s){
+    var l=el("label","", "spunta"),i=el("input");i.type="checkbox";i.checked=sel.indexOf(s[0])>=0;i.onchange=function(){var x=sezRadio().filter(function(k){return k!==s[0];});if(i.checked)x.push(s[0]);scrivi("radio",x);ferma();};l.append(i,document.createTextNode(" "+s[1]));box.append(l);});
+  argomenti();
+}
+function zona(){var r=regione();$("zonaInfo").textContent=r&&D.regioni.indexOf(r)<0?"Per la regione "+r+" c'è il meteo, ma non abbiamo ancora giornali locali.":"";}
+$("citta").onchange=function(){scrivi("citta",this.value?{s:this.value,n:this.selectedOptions[0].textContent}:null);zona();ferma();disegna();};
+function argomenti(){
+  var ul=$("argomenti");ul.textContent="";leggi("argomenti",[]).forEach(function(a){var li=el("li","","riga"),b=el("button","Togli "+a);b.onclick=function(){scrivi("argomenti",leggi("argomenti",[]).filter(function(x){return x!==a;}));argomenti();disegna();di(a+" tolto");$("argomento").focus();};li.append(b);ul.append(li);});
+}
+$("formArg").onsubmit=function(e){
+  e.preventDefault();var t=$("argomento").value.trim().replace(/\s+/g," "),a=leggi("argomenti",[]);
+  if(!/[\p{L}\p{N}]{2}/u.test(t)){di("Scrivi almeno due lettere");return;}
+  if(a.some(function(x){return piano(x)===piano(t);})){di(t+" c'è già");return;}
+  scrivi("argomenti",a.concat(t).slice(-30));$("argomento").value="";argomenti();disegna();
+  var q=D?D.notizie.filter(function(n){return contiene(n,t);}).length:0;di(t+" aggiunto. "+(q?q===1?"C'è una notizia.":"Ci sono "+q+" notizie.":"Per ora nessuna notizia."));
+};
+
+/* ---------- radio ---------- */
+var A=$("audio"),radioPronta=null,lista=[],url="",giro=0,vuoleSuonare=false,pacchi={};
+var MUTO="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+function pacco(f){var u=BASE+D.audio+f;if(!pacchi[u])pacchi[u]=fetch(u).then(function(r){if(!r.ok)throw r.status;return r.arrayBuffer();}).catch(function(e){delete pacchi[u];throw e;});return pacchi[u];}
+function ferma(){giro++;radioPronta=null;vuoleSuonare=false;A.pause();}
+function preparaRadio(riprova){
+  if(radioPronta)return radioPronta;if(!D)return Promise.reject();
+  var mio=++giro,sel=sezRadio(),c=citta(),reg=regione(),R=D.radio,sentite=$("nuove").checked?leggi("sentite",[]):[],visti={};
+  $("onda").textContent="Preparo il notiziario…";$("scaletta").textContent="";$("durata").textContent="";
+  if(!R||!R.sezioni){$("onda").textContent="La radio non è ancora pronta. Riprova tra poco.";return Promise.reject();}
+  var zonaR=sel.indexOf("zona")>=0&&reg&&R.zone&&R.zone[reg],conMeteo=sel.indexOf("meteo")>=0&&c&&D.meteo[c.s]&&D.meteo[c.s].a;
+  radioPronta=Promise.all([pacco("radio.mp3"),zonaR?pacco(zonaR.file).catch(function(){return null;}):null,conMeteo?pacco("meteo-"+c.s+".mp3").catch(function(){return null;}):null]).then(function(p){
+    if(mio!==giro)return false;
+    var pezzi=[],pos=0,l=[];
+    function metti(buf,a,voce){var b=a?buf.slice(a[0],a[1]):buf;if(voce){voce.da=pos/BPS;l.push(voce);}pezzi.push(b);pos+=b.byteLength;if(voce)voce.a=pos/BPS;}
+    var h=new Date().getHours();metti(p[0],R.sigla,{t:"Sigla"});metti(p[0],R[h>=5&&h<13?"saluto_g":h>=13&&h<18?"saluto_p":"saluto_s"]);
+    if(p[2])metti(p[2],null,{t:"Meteo di "+c.n});
+    function sezione(buf,s){var n=s.n.filter(function(x){if(sentite.indexOf(x.i)>=0||visti[x.i])return false;visti[x.i]=1;return true;});if(!n.length)return 0;metti(buf,s.a);n.forEach(function(x){metti(buf,x.a,{t:x.t,i:x.i});});return n.length;}
+    var tot=0;[["home","Prima pagina"],["zona",""]].concat(D.sezioni.filter(function(s){return s[0]!=="home";})).forEach(function(s){
+      if(sel.indexOf(s[0])<0)return;if(s[0]==="zona"){if(p[1])tot+=sezione(p[1],zonaR);}else if(R.sezioni[s[0]])tot+=sezione(p[0],R.sezioni[s[0]]);});
+    metti(p[0],tot?R.fine:R.vuoto);
+    lista=l;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(pezzi,{type:"audio/mpeg"}));
+    A.src=url;A.load();totale=pos/BPS;indice=-1;
+    $("durata").textContent=(tot===1?"Una notizia":tot+" notizie")+", circa "+Math.max(1,Math.round(totale/60))+(Math.round(totale/60)>1?" minuti":" minuto")+".";
+    $("onda").textContent=tot?"Pronta. Tocca «Ascolta».":"Non ci sono notizie nuove da ascoltare.";
+    l.forEach(function(x,k){var li=el("li"),b=el("button",x.t);b.onclick=function(){vai(k);};li.append(b);$("scaletta").append(li);});
+    if(vuoleSuonare)suona();return true;
+  }).catch(function(e){
+    if(mio!==giro)return false;radioPronta=null;
+    if(!riprova)return carica(true).then(function(){return preparaRadio(true);},function(){fallita();});
+    fallita();
+  });
+  return radioPronta;
+}
+function fallita(){vuoleSuonare=false;stato();$("onda").textContent="Non riesco a scaricare la radio. Controlla la connessione e tocca «Ascolta» per riprovare.";}
+var totale=0,indice=-1;
+function suona(){vuoleSuonare=false;var p=A.play();if(p)p.catch(function(e){if(e.name!=="AbortError")$("onda").textContent="Pronta. Tocca «Ascolta».";stato();});}
+function stato(){var s=!A.paused&&A.src.indexOf("blob:")===0;$("play").textContent=s?"Pausa":vuoleSuonare?"Attendi…":A.currentTime>1&&!A.ended&&radioPronta?"Riprendi":"Ascolta";}
+$("play").onclick=function(){
+  if(!A.paused&&A.src.indexOf("blob:")===0){A.pause();return;}
+  if(radioPronta&&A.src.indexOf("blob:")===0&&lista.length){if(A.ended)A.currentTime=0;suona();return;}
+  // non ancora pronta: si sblocca l'audio adesso, con il tocco, e si parte appena arriva
+  vuoleSuonare=true;A.src=MUTO;var p=A.play();if(p)p.catch(function(){});stato();preparaRadio().then(stato,stato);
+};
+function vai(k){if(k<0||k>=lista.length||A.src.indexOf("blob:")!==0)return;A.currentTime=lista[k].da+.02;aggiorna();if(A.paused)suona();}
+function corrente(){var t=A.currentTime,k=-1;for(var i=0;i<lista.length;i++)if(t>=lista[i].da-.01)k=i;return k;}
+function aggiorna(){
+  if(A.src.indexOf("blob:")!==0)return;var k=corrente();
+  if(k>=0&&lista[k].i&&!A.paused&&A.currentTime>(lista[k].da+lista[k].a)/2){var s=leggi("sentite",[]);if(s.indexOf(lista[k].i)<0){s.push(lista[k].i);scrivi("sentite",s.slice(-500));}}
+  if(k===indice)return;indice=k;
+  [].forEach.call($("scaletta").querySelectorAll("button"),function(b,i){if(i===k)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
+  if(k>=0){$("onda").textContent=lista[k].t;
+    if("mediaSession" in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:lista[k].t,artist:"KILLA NEWS",album:"La tua radio",artwork:[{src:"/icon-192.png",sizes:"192x192",type:"image/png"}]});}
+}
+$("dopo").onclick=function(){vai(corrente()+1);};
+$("prima").onclick=function(){var k=corrente();vai(k>0&&A.currentTime-lista[k].da<4?k-1:Math.max(0,k));};
+$("apriOnda").onclick=function(){
+  var k=corrente(),v=k>=0&&lista[k],n=v&&v.i&&D.notizie.filter(function(x){return x.i===v.i;})[0];
+  if(!n){di("In questo momento non c'è una notizia in onda");return;}A.pause();apri(n,"radio");
+};
+$("nuove").checked=leggi("nuove",false);$("nuove").onchange=function(){scrivi("nuove",this.checked);ferma();preparaRadio().then(stato,stato);};
+["play","pause","ended"].forEach(function(e){A.addEventListener(e,function(){stato();if(e==="ended"&&A.src.indexOf("blob:")===0)$("onda").textContent="Notiziario finito.";});});
+A.addEventListener("timeupdate",aggiorna);
+if("mediaSession" in navigator)[["play",function(){suona();}],["pause",function(){A.pause();}],["nexttrack",function(){$("dopo").onclick();}],["previoustrack",function(){$("prima").onclick();}]].forEach(function(x){try{navigator.mediaSession.setActionHandler(x[0],x[1]);}catch(e){}});
+
+/* ---------- navigazione ---------- */
+var VISTE=["notizie","radio","cerca","salvate","scelte","articolo"],primo=true;
+function naviga(){
+  var v=location.hash.slice(1);if(VISTE.indexOf(v)<0||(v==="articolo"&&!art))v="notizie";
+  var prima=vista;vista=v;VISTE.forEach(function(x){$("v-"+x).hidden=x!==v;});
+  [].forEach.call(document.querySelectorAll("nav a"),function(a){var qui=a.hash==="#"+(v==="articolo"?tornaA:v);if(qui)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  if(v==="articolo"){mostraArticolo();primo=false;return;}
+  if(v==="salvate")disegnaSalvate();if(v==="notizie")disegna();
+  if(v==="radio"){if(!radioPronta)preparaRadio().then(stato,stato);}
+  var b=prima==="articolo"&&tasto&&$("v-"+v).querySelector('[data-i="'+tasto+'"]');
+  if(b){b.focus();b.scrollIntoView({block:"center"});}else if(!primo){window.scrollTo(0,0);$("t-"+v).focus();}
+  primo=false;
+}
+window.addEventListener("hashchange",naviga);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&D&&Date.now()/1000-D.ora>3700&&A.paused&&vista!=="articolo")carica().catch(function(){});});
+$("avviso").textContent="Scarico le notizie…";
+carica().then(function(){if($("avviso").textContent==="Scarico le notizie…")$("avviso").textContent="";},function(){$("avviso").textContent="Non riesco a scaricare le notizie. Controlla la connessione e riapri la pagina.";});
+naviga();
+})();
+</script>
+</body>
+</html>

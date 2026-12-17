@@ -118,7 +118,7 @@ class Voce:
         return livella(a)
 
 
-def livella(a, rms=0.11):
+def livella(a, rms=0.15):
     forte = a[np.abs(a) > 0.02]
     if len(forte):
         a = a * (rms / (np.sqrt(np.mean(forte ** 2)) + 1e-9))
