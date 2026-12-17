@@ -2,7 +2,7 @@
 import re
 import unicodedata
 
-from .radio import clean, same_story, words
+from .radio import _IT, clean, same_story, words
 
 MAX_ALERTS = 30
 
@@ -47,7 +47,7 @@ class Alerts:
         if expr:
             where = where + ["a.id IN (SELECT rowid FROM articles_fts WHERE articles_fts MATCH ?)"]
             params = params + [expr]
-        return [a for a in self.news._run(where, params, limit=5000) if matches(alert, a)]
+        return [a for a in self.news._run(where + [_IT], params, limit=5000) if matches(alert, a)]
 
     def articles(self, since):
         """Tutte le notizie degli avvisi pubblicate da `since`, dalla più recente."""

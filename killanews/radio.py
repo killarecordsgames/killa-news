@@ -38,6 +38,10 @@ milioni miliardi euro contro senza verso tutto tutti tutte questo questa questi 
 con per tra fra del dei una uno nuovo nuova nuovi nuove ecco video foto diretta""".split())
 
 
+_SHORT = set("""per con del dei una uno tra fra sul sui nel nei dal dai gli non che chi più poi ora ieri via due tre sei
+the and can""".split())
+
+
 @dataclass
 class Item:
     kind: str            # apertura | meteo | sezione | notizia | chiusura
@@ -48,7 +52,9 @@ class Item:
 
 
 def words(title):
-    return {w for w in re.findall(r"[a-zàèéìòù0-9]{4,}", title.lower()) if w not in _STOP}
+    """Le parole importanti di un titolo, ridotte alla radice (israele e israeliano contano come una)."""
+    found = {w[:5] for w in re.findall(r"[^\W_]{4,}", title.lower()) if w not in _STOP}
+    return found | {w.lower() for w in re.findall(r"\b[A-Z][A-Z]{1,2}\b|\b[A-Z][a-z]{2}\b", title) if w.lower() not in _SHORT}
 
 
 def same_story(a, b):
@@ -72,12 +78,14 @@ def clean_title(title, source=""):
 
 
 def _dot(text):
-    return text if text and text[-1] in ".?!…»”\"" else text + "."
+    return text if re.search(r"[.?!…][»”\"']?$", text) else text + "."
 
 
 def summary(article, title, max_len=320):
     """Le prime frasi del sommario ('' se non aggiungono niente al titolo)."""
     text = clean(article.description or article.subtitle)
+    text = re.sub(r"^(\([^()]{2,30}\)|[A-ZÀ-Ù][\w' ]{1,30} \((ANSA|AGI|Adnkronos|askanews)[^()]*\))\s*[-–—]?\s*", "", text)
+    truncated = bool(re.search(r"(…|\.\.\.)\]?\)?\s*$", text))
     text = re.sub(r"\s*(\[?(…|\.\.\.)\]?|Continua a leggere.*|Leggi tutto.*|L'articolo .{0,200} proviene da .*)$", "", text,
                   flags=re.I)
     if len(text) < 40 or "news.google." in (article.link or ""):
@@ -86,7 +94,10 @@ def summary(article, title, max_len=320):
     if not (w - t) or len(w - t) < 4:
         return ""
     out = ""
-    for phrase in re.split(r"(?<=[.!?])\s+(?=[A-ZÈÀ«\"“])", text):
+    phrases = re.split(r"(?<=[.!?])\s+(?=[A-ZÈÀ«\"“])|(?<=[.!?][\"”»])\s+(?=[A-ZÈÀ«\"“])", text)
+    if truncated and len(phrases) > 1:
+        phrases.pop()                      # l'ultima frase è tagliata a metà dal giornale
+    for phrase in phrases:
         if out and len(out) + len(phrase) > max_len:
             break
         out = (out + " " + phrase).strip()
@@ -107,6 +118,11 @@ def _source_and_title(article, topic):
             return m.group(2).strip(), m.group(1).strip()
         return "", title
     return article.source_name, clean_title(title, article.source_name)
+
+
+def spoken_source(name):
+    """«AGI - Agenzia Italia» si legge «AGI», «Euronews (in italiano)» si legge «Euronews»."""
+    return re.sub(r"\s*\([^()]*\)", "", name).split(" - ")[0].strip() or name
 
 
 def _join(names):
@@ -136,10 +152,11 @@ class Radio:
 
     # ------------------------------------------------------------ scelta delle notizie
     def _candidates(self, section):
+        national = "s.region = ''"       # i giornali locali ripubblicano le agenzie: restano nella sezione della zona
         recent, two_days = _since(hours=24), _since(hours=48)
         run = self.news._run
         if section == "home":
-            return run(["a.is_main = 1", "a.published >= ?", _IT], [recent], limit=300)
+            return run(["a.is_main = 1", "a.published >= ?", _IT, national], [recent], limit=300)
         if section == "topics":
             return run(["s.group_name = ?", "a.published >= ?"], [TOPICS_GROUP, two_days], limit=200)
         if section == "locale":
@@ -150,7 +167,7 @@ class Radio:
             start = re.split(r"[-/ ]", region)[0]
             return run(["s.region LIKE ?", "a.published >= ?"], [start + "%", recent], limit=200)
         clause, params = _cat_clause(section)
-        return run([clause, "a.published >= ?", _IT], params + [recent], limit=200)
+        return run([clause, "a.published >= ?", _IT, national], params + [recent], limit=200)
 
     def build(self, now=None, weather="", only_new=False):
         """Prepara la scaletta: lista di Item."""
@@ -161,8 +178,9 @@ class Radio:
         details = bool(s.get("radio_summaries", True))
 
         pool = {}
-        for a in self.news._run(["a.published >= ?", _IT], [_since(hours=48)], limit=4000):
-            pool[a.id] = (a.source_name, words(a.title))
+        for a in self.news._run(["a.published >= ?", _IT, "s.region = ''", "s.group_name <> ?"],
+                                [_since(hours=48), TOPICS_GROUP], limit=4000):
+            pool[a.id] = (spoken_source(a.source_name), words(a.title))
         index = defaultdict(list)
         for aid, (_, w) in pool.items():
             for word in w:
@@ -172,7 +190,7 @@ class Radio:
             """Altri giornali che danno la stessa notizia."""
             count = Counter(i for word in w for i in index.get(word, ()))
             return list(dict.fromkeys(pool[i][0] for i, n in count.most_common()
-                                      if n >= 3 and pool[i][0] != article.source_name and same_story(w, pool[i][1])))
+                                      if n >= 3 and pool[i][0].split()[0] != article.source_name.split()[0] and same_story(w, pool[i][1])))
 
         heard_ids = set(s.get("radio_heard") or []) if only_new else set()
         used = []
@@ -211,10 +229,10 @@ class Radio:
                 picked.append(r)
             if not picked:
                 continue
-            news_items.append(Item("sezione", spoken, second=not voice))
+            news_items.append(Item("sezione", spoken, second=voice))
             for a, source, title, w, also in picked:
                 text = _dot(title)
-                also = [n for n in also if n != source][:2]
+                source, also = spoken_source(source) if source else "", also[:2]
                 if key == "topics":
                     text = f"{a.source_name}: {text}"
                 if source:

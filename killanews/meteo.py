@@ -83,8 +83,9 @@ def _day(daily, i):
     text = (f"{CIELO.get(daily['weather_code'][i], 'tempo variabile')}, minima {gradi(daily['temperature_2m_min'][i])}, "
             f"massima {gradi(daily['temperature_2m_max'][i])}")
     rain = daily["precipitation_probability_max"][i]
+    what = "neve" if daily["weather_code"][i] in (71, 73, 75, 77, 85, 86) else "pioggia"
     if rain is not None and rain >= 20:
-        text += f", probabilità di pioggia o neve {round(rain)} per cento"
+        text += f", probabilità di {what} {round(rain)} per cento"
     return text + "."
 
 

@@ -47,7 +47,6 @@ jobs:
 
       - name: Interfaccia completa
         timeout-minutes: 5
-        continue-on-error: true
         run: python -u tests/smoke_ui.py
 
       - name: Radio con le notizie vere

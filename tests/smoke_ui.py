@@ -187,7 +187,7 @@ def main():
         # traduzione: con un servizio finto, poi ritorno all'originale
         from killanews import translator
         real = translator.translate_article
-        translator.translate_article = lambda art, store=None, session=None: {
+        translator.translate_article = lambda art, store=None, session=None, source_lang="": {
             "title": "Titolo tradotto", "subtitle": "", "body": "Testo tradotto in italiano.",
             "source_lang": "en", "body_hash": ""}
         dlg.is_foreign = lambda article=None: True

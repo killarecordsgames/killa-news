@@ -225,6 +225,20 @@ class TestRadio(unittest.TestCase):
         self.core.settings.set("radio_summaries", False)
         self.assertNotIn("Via libera", self.news(self.core.radio.build())[0].text)
 
+    def test_words_and_truncated(self):
+        from killanews import radio
+        a = radio.words("Israele colpisce base Onu in Siria, 3 morti, \"un errore\"")
+        b = radio.words("Attacco israeliano contro postazione ONU in Siria: morti 4 Caschi blu")
+        self.assertTrue(radio.same_story(a, b))
+        self.assertFalse(radio.same_story(a, radio.words("Maltempo in Liguria, scuole chiuse a Genova")))
+        s = self.source("Alfa")
+        self.article(s, "Zelensky parla al vertice: \"Serve aiuto\"", description="(Adnkronos) - Il leader ha chiesto nuove "
+                     "armi e fondi ai paesi europei riuniti. Il presidente ucraino ...")
+        self.core.settings.set("radio_sections", ["home"])
+        text = self.news(self.core.radio.build())[0].text
+        self.assertEqual(text, "Zelensky parla al vertice: \"Serve aiuto\". Lo scrive Alfa. Il leader ha chiesto nuove "
+                               "armi e fondi ai paesi europei riuniti.")
+
     def test_empty(self):
         items = self.core.radio.build()
         self.assertEqual([i.kind for i in items], ["apertura", "chiusura"])
@@ -247,7 +261,7 @@ class TestRadio(unittest.TestCase):
         text = meteo.describe({"name": "Verona"}, METEO, 3)
         self.assertEqual(text, "Il meteo di Verona. Adesso 1 grado, nebbia, se ne percepiscono meno 3 gradi. "
                                "Oggi: nebbia, minima meno 1 grado, massima 6 gradi. Domani: pioggia leggera, minima zero "
-                               "gradi, massima 8 gradi, probabilità di pioggia o neve 80 per cento. Sabato: cielo "
+                               "gradi, massima 8 gradi, probabilità di pioggia 80 per cento. Sabato: cielo "
                                "coperto, minima 1 grado, massima 9 gradi.")
 
     def test_two_voices(self):
