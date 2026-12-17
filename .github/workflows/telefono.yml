@@ -1,0 +1,42 @@
+name: KILLA NEWS per telefono
+on:
+  schedule:
+    - cron: '7 4-22 * * *'   # ogni ora, dalle 5 alle 23 in Italia (un'ora dopo con l'ora legale)
+  workflow_dispatch:
+  push:
+    branches: [telefono]
+    paths: ['telefono/**', '.github/workflows/telefono.yml']
+permissions:
+  contents: write
+concurrency:
+  group: telefono
+  cancel-in-progress: false
+jobs:
+  prepara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recupera la preparazione di prima
+        run: git fetch origin telefono-dati --depth=1 && git worktree add --detach dati origin/telefono-dati || mkdir -p dati
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Installa Piper e le due voci
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null
+          pip install -q piper-tts numpy -r requirements.txt || pip install -q piper-tts numpy feedparser requests lxml trafilatura truststore
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT
+          for v in paola/medium/it_IT-paola-medium riccardo/x_low/it_IT-riccardo-x_low; do
+            n=${v%%/*}
+            curl -fsSL --retry 3 -o $n.onnx $base/$v.onnx
+            curl -fsSL --retry 3 -o $n.onnx.json $base/$v.onnx.json
+          done
+      - name: Prepara notizie, radio e meteo
+        run: python telefono/prepara.py dati
+      - name: Pubblica (ramo telefono-dati, sempre un solo commit)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd dati && rm -rf .git && du -sh . && ls audio
+          git init -q -b telefono-dati && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Notizie per telefono $(date +%FT%H:%M)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:telefono-dati
