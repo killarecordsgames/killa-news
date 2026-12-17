@@ -1,5 +1,11 @@
 # Novità di KILLA NEWS
 
+## Versione 2.2.0 (18 dicembre 2026)
+- Aggiunto: i treni. Con Ctrl+5 senti i problemi in corso sulle linee ferroviarie, prima quelli della tua regione, poi quelli risolti da poco e le modifiche dei prossimi giorni, scioperi compresi. Con Invio apri i dettagli. Le informazioni sono di Rete Ferroviaria Italiana.
+- Aggiunto: nella tua radio, dopo il meteo, senti la situazione dei treni. Se non ti serve, la togli da «Scegli cosa ascoltare».
+- Aggiunto: avvisi anche per i treni. Scrivi una stazione o la tua linea, per esempio Milano Verona: KILLA NEWS ti dice quando c'è un problema e quando è risolto.
+- Aggiunto: i treni ci sono anche in KILLA NEWS per telefono, nella sezione «Treni». Grazie a Bruno per l'idea!
+
 ## Versione 2.1.0 (17 dicembre 2026)
 - Aggiunto: KILLA NEWS per telefono. Apri www.killarecordsgames.com/killa-news-telefono dal tuo iPhone o Android: trovi notizie, radio e meteo, senza scaricare niente.
 - Aggiunto: avvisi e articoli salvati uguali su telefono e PC. Dal menu Radio scegli «Avvisi e preferiti anche sul telefono», crea il tuo codice e scrivilo sull'altro dispositivo. Non servono nome, mail o password.

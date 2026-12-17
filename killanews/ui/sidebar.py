@@ -15,7 +15,7 @@ SECTION_ORDER = [
 # Voci della sezione La tua radio: (azione, testo)
 RADIO_ITEMS = [
     ("radio", "Ascolta il notiziario"), ("radio_new", "Ascolta solo le novità dall'ultimo ascolto"),
-    ("weather", "Meteo della tua città"), ("radio_settings", "Scegli cosa ascoltare, la città e le voci"),
+    ("weather", "Meteo della tua città"), ("trains", "Treni: la situazione adesso"), ("radio_settings", "Scegli cosa ascoltare, la città e le voci"),
     ("alerts_edit", "Gestisci gli avvisi"), ("sync", "Avvisi e preferiti anche sul telefono"),
 ]
 

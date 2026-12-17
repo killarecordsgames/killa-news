@@ -344,8 +344,9 @@ def main():
 
     @step
     def radio():
-        from killanews import meteo
+        from killanews import meteo, treni
         from killanews.ui import radio_view as rv
+        treni._cache.update(at=__import__("time").time(), data=([], []))
         frame.go_section("radio")
         keys = [k for _, k in frame.list.choices]
         assert keys[0] == "action:radio" and keys[-1] == "alerts", keys
@@ -364,6 +365,8 @@ def main():
             assert core.speech.state == "in lettura" and dlg.status.GetLabel().startswith("In onda: Buon"), dlg.status.GetLabel()
             dlg.next()
             assert "Meteo" in dlg.status.GetLabel()
+            dlg.next()
+            assert "Treni" in dlg.status.GetLabel()
             dlg.next()
             assert len(dlg.heard) == 1
             dlg.toggle()
@@ -421,6 +424,35 @@ def main():
         assert said == ["Avviso, juventus: La Juventus vince in Champions League, da Giornale di Prova. "
                         "Per leggere premi Ctrl+4."], said
         frame._say_alert("prova", "prova")
+
+    @step
+    def trains():
+        import time as _t
+        from killanews import treni
+        from killanews.ui import trains_view as tv
+        now = _t.time()
+        data = ([treni.Train("Linea Verona - Milano: circolazione sospesa", "https://www.rfi.it/a", now - 3600, ["Veneto"], open=True),
+                 treni.Train("Linea Bari - Foggia: circolazione tornata regolare", "https://www.rfi.it/b", now - 7200, ["Puglia"])],
+                [treni.Train("Sciopero del Personale", "https://www.rfi.it/c", now + 3600, ["Lazio"], planned=True)])
+        core.alerts.add("verona")
+        d = tv.TrainsDialog(frame, core, data)
+        assert d.list.GetCount() == 4 and "Tua linea" in d.list.GetString(1), [d.list.GetString(i) for i in range(4)]
+        print([d.list.GetString(i) for i in range(4)])
+        opened, real = [], tv.webbrowser.open
+        tv.webbrowser.open = opened.append
+        d.on_open()
+        d.list.SetSelection(1)
+        d.on_open()
+        tv.webbrowser.open = real
+        assert opened == ["https://www.rfi.it/a"]
+        d.Destroy()
+        said, real = [], frame._say_alert
+        frame._say_alert = lambda m, s: said.append(m)
+        frame._trains_checked(data[0])
+        frame._trains_checked(data[0])
+        frame._say_alert = real
+        assert said == ["Treni. Linea Verona - Milano: circolazione sospesa. Per saperne di più premi Ctrl+5."], said
+        core.alerts.remove("verona")
 
     @step
     def sync():

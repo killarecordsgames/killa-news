@@ -10,6 +10,7 @@ ACTIONS = {
     "radio":         ("Ascolta la tua radio", "Ctrl+3", "main"),
     "alerts_view":   ("Notizie dei tuoi avvisi", "Ctrl+4", "main"),
     "weather":       ("Meteo della tua città", "Ctrl+M", "main"),
+    "trains":        ("Treni: la situazione adesso", "Ctrl+5", "main"),
     "search":        ("Ricerca", "Ctrl+F", "main"),
     "history":       ("Cronologia", "Ctrl+H", "main"),
     "favorites":     ("Articoli salvati (preferiti)", "Ctrl+D", "main"),

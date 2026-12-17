@@ -44,7 +44,7 @@ the and can""".split())
 
 @dataclass
 class Item:
-    kind: str            # apertura | meteo | sezione | notizia | chiusura
+    kind: str            # apertura | meteo | treni | sezione | notizia | chiusura
     text: str            # quello che dice la voce
     title: str = ""      # come compare nella scaletta ('' = non compare)
     second: bool = False  # seconda voce
@@ -170,7 +170,7 @@ class Radio:
         clause, params = _cat_clause(section)
         return run([clause, "a.published >= ?", _IT, national], params + [recent], limit=200)
 
-    def build(self, now=None, weather="", only_new=False):
+    def build(self, now=None, weather="", only_new=False, trains=""):
         """Prepara la scaletta: lista di Item."""
         now = now or datetime.datetime.now()
         s = self.settings
@@ -250,6 +250,8 @@ class Radio:
         items = [Item("apertura", greeting(now))]
         if weather:
             items.append(Item("meteo", weather, title="Meteo", second=True))
+        if trains:
+            items.append(Item("treni", trains, title="Treni"))
         n = sum(1 for i in news_items if i.kind == "notizia")
         items += news_items
         if n:

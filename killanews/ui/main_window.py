@@ -8,7 +8,7 @@ import webbrowser
 
 import wx
 
-from .. import app_updates, changelog, config, database
+from .. import app_updates, changelog, config, database, treni
 from ..catalog import TOPICS_GROUP
 from ..accessibility import announcer, announce
 from ..keyboard_manager import to_italian
@@ -20,6 +20,7 @@ from .common import shortcut_hint
 from .dialogs import (FoldersDialog, HelpDialog, ReportProblemDialog, SourcesDialog, TextDialog, choose_folder,
                       show_about, show_credits)
 from .radio_view import AlertsDialog, RadioSettingsDialog, listen, show_weather
+from .trains_view import show_trains
 from .sync_view import SyncDialog
 from .search_view import SearchPanel
 from .settings_view import SettingsDialog
@@ -103,7 +104,7 @@ class MainFrame(wx.Frame):
             "help": self.show_help, "save": self.toggle_save, "read": lambda: self.open_selected(start_reading=True),
             "stop_speech": self.stop_speech, "download": self.download_selected, "open_original": self.open_original,
             "print": self.print_selected, "radio": self.listen_radio, "weather": lambda: show_weather(self, self.core),
-            "alerts_view": self.show_alerts,
+            "alerts_view": self.show_alerts, "trains": lambda: show_trains(self, self.core),
         }
         extra = {
             "open": lambda: self.open_selected(), "to_read": self.toggle_to_read, "move_folder": self.move_to_folder,
@@ -191,6 +192,7 @@ class MainFrame(wx.Frame):
         item(m, "radio", "&Ascolta il notiziario")
         item(m, "radio_new", "Ascolta solo le &novità dall'ultimo ascolto")
         item(m, "weather", "&Meteo della tua città")
+        item(m, "trains", "T&reni: la situazione adesso")
         m.AppendSeparator()
         item(m, "alerts_view", "N&otizie dei tuoi avvisi")
         item(m, "alerts_edit", "&Gestisci gli avvisi...")
@@ -900,6 +902,39 @@ class MainFrame(wx.Frame):
         combo = to_italian(self.core.keyboard.get("alerts_view"))
         self._say_alert(f"{message} Per leggere premi {combo}.", message)
 
+    def check_trains(self, summary):
+        """Dopo un aggiornamento controlla, senza bloccare la finestra, i treni delle linee scelte negli avvisi."""
+        s = self.core.settings
+        if summary.offline:
+            return
+        if not s.get("trains_alerts", True) or not self.core.alerts.all():
+            if s.get("trains_seen"):                 # riaccendendoli si riparte da capo, senza avvisi vecchi
+                s.set("trains_seen", {}, notify=False)
+            return
+
+        def work():
+            try:
+                updates, _ = treni.load()
+            except Exception as exc:
+                log.info("Controllo dei treni non riuscito: %s", exc)
+                return
+            wx.CallAfter(self._trains_checked, updates)
+        threading.Thread(target=work, daemon=True, name="treni").start()
+
+    def _trains_checked(self, updates):
+        if not self:
+            return
+        s = self.core.settings
+        found, seen = treni.changes(updates, self.core.alerts.all(), s.get("trains_seen") or {})
+        s.set("trains_seen", seen, notify=False)
+        if not found:
+            return
+        message = f"Treni. {found[0][1].title}."
+        if len(found) > 1:
+            message += f" E {'un altro avviso' if len(found) == 2 else f'altri {len(found) - 1} avvisi'} sui treni."
+        combo = to_italian(self.core.keyboard.get("trains"))
+        self._say_alert(f"{message} Per saperne di più premi {combo}.", message)
+
     def _say_alert(self, message, short):
         if not self:
             return
@@ -989,6 +1024,7 @@ class MainFrame(wx.Frame):
         else:
             self.set_status(message)
         self.check_alerts(summary)
+        self.check_trains(summary)
         if summary.new_articles and self.core.settings.get("notify_windows"):
             try:
                 import wx.adv

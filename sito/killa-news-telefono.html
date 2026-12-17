@@ -36,6 +36,7 @@ select,input[type=search],input[type=text]{width:100%;min-height:3rem;padding:.5
 ul{list-style:none;margin:0;padding:0}
 .lista>li{padding:.3rem 0 .8rem;border-bottom:1px solid #2d2340}
 .lista h3{margin:0;font-size:1.08rem;line-height:1.35}
+.lista h3 a{display:block;padding:.55rem 0 .2rem;color:var(--testo)}
 .lista h3 button{display:block;width:100%;background:none;border:0;border-radius:.3rem;padding:.55rem 0 .2rem;text-align:left;font-weight:700;min-height:0}
 .info{color:var(--tenue);font-size:.93rem;margin:.1rem 0}
 .riga{display:flex;flex-wrap:wrap;gap:.6rem;margin:.9rem 0}
@@ -111,7 +112,7 @@ a{color:var(--viola)}
   <select id="citta"></select>
   <p class="info" id="zonaInfo"></p>
   <h2>I tuoi argomenti</h2>
-  <p class="info">Scrivi una parola, per esempio la tua squadra: trovi le notizie nella sezione «I tuoi argomenti».</p>
+  <p class="info">Scrivi una parola, per esempio la tua squadra: trovi le notizie nella sezione «I tuoi argomenti». Se scrivi una stazione o la tua linea, per esempio Milano Verona, la trovi in cima ai treni.</p>
   <form id="formArg">
     <label for="argomento">Nuovo argomento</label>
     <input type="text" id="argomento" autocomplete="off" maxlength="60">
@@ -145,7 +146,7 @@ a{color:var(--viola)}
   <p class="info">Scegli città e argomenti dopo averla aggiunta: sull'iPhone l'app e Safari tengono le scelte separate.</p></div>
   <h2>Informazioni</h2>
   <p>Prepariamo le notizie ogni mezz'ora, dalla mattina alla sera. Per le testate che lo permettono leggi qui l'articolo intero; per le altre trovi titolo e inizio, e il resto è sul sito del giornale.</p>
-  <p>Le tue scelte restano su questo telefono. Se crei un codice, argomenti e notizie salvate vengono custoditi anche sul nostro server, senza il tuo nome; si cancellano con un tocco, o da soli dopo un anno senza uso. Meteo di <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+  <p>Le tue scelte restano su questo telefono. Se crei un codice, argomenti e notizie salvate vengono custoditi anche sul nostro server, senza il tuo nome; si cancellano con un tocco, o da soli dopo un anno senza uso. Meteo di <a href="https://open-meteo.com/">Open-Meteo</a>. Treni: fonte <a href="https://www.rfi.it/">Rete Ferroviaria Italiana</a>.</p>
   <p><a href="/killa-news">KILLA NEWS per Windows</a></p>
   <p><a href="/contact">Scrivici</a></p>
   <p><a href="/">Torna a Killa Records</a></p>
@@ -198,7 +199,7 @@ function prepara(){
   D.notizie.forEach(function(n){n.w=null;});
   D.sezioni=D.sezioni.filter(function(s){return D.notizie.some(function(n){return n.s.indexOf(s[0])>=0;});});
   var s=$("sezione"),ora=leggi("sezione","home");s.textContent="";
-  D.sezioni.slice(0,1).concat([["argomenti","I tuoi argomenti"],["zona","La tua zona"],["meteo","Meteo"],["tutte","Tutti i giornali"]],D.sezioni.slice(1)).forEach(function(x){var o=el("option",x[1]);o.value=x[0];s.append(o);});
+  D.sezioni.slice(0,1).concat([["argomenti","I tuoi argomenti"],["zona","La tua zona"],["meteo","Meteo"],["treni","Treni"],["tutte","Tutti i giornali"]],D.sezioni.slice(1)).forEach(function(x){var o=el("option",x[1]);o.value=x[0];s.append(o);});
   s.value=ora;if(!s.value)s.value="home";
   scelte();disegna();radioPronta=null;if(vista==="radio")preparaRadio();
 }
@@ -216,15 +217,36 @@ function scelteSezione(){
   if(k==="argomenti")return {n:D.notizie.filter(function(n){return args.some(function(a){return contiene(n,a);});}),v:args.length?"Nelle ultime ore non ci sono notizie sui tuoi argomenti.":"Non hai ancora scelto nessun argomento.",b:!args.length};
   if(k==="zona"){var r=regione();return {n:r?D.notizie.filter(function(n){return n.r===r;}):[],v:!c?"Scegli la tua città per vedere le notizie della zona.":D.regioni.indexOf(r)<0?"Per la regione "+r+" non abbiamo ancora giornali locali.":"Nelle ultime ore non ci sono notizie della tua zona.",b:!c};}
   if(k==="meteo"){var m=c&&D.meteo[c.s];return {n:[],v:!c?"Scegli la tua città per sentire il meteo.":m?m.t:"Il meteo in questo momento non è disponibile.",b:!c,m:1};}
+  if(k==="treni")return treni();
   if(k==="tutte")return {n:D.notizie,v:"Non ci sono notizie."};
   // prima le notizie di cui parlano più giornali (le stesse della radio), poi le più recenti
   var top=((D.radio.sezioni||{})[k]||{n:[]}).n.map(function(x){return x.i;}),tutte=D.notizie.filter(function(n){return n.s.indexOf(k)>=0;});
   var su=top.map(function(i){return tutte.filter(function(n){return n.i===i;})[0];}).filter(Boolean);
   return {n:su.concat(tutte.filter(function(n){return top.indexOf(n.i)<0;})),v:"In questa sezione non ci sono notizie."};
 }
+/* ---------- treni ---------- */
+function stessa(a,b){return parole(a)[0]===parole(b)[0];}
+function dove(r){return {Lazio:"nel Lazio",Marche:"nelle Marche"}[r]||"in "+r;}
+function inizio(q,ore){var d=new Date(q*1000),o=new Date(),g=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(o.getFullYear(),o.getMonth(),o.getDate()))/864e5);
+  return ({"0":"oggi","1":"domani","-1":"ieri"}[g]||d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}))+(ore?" alle "+orario(q):"");}
+function treni(){
+  var T=D.treni,r=regione(),args=leggi("argomenti",[]);if(!T)return {n:[],v:"La situazione dei treni in questo momento non è disponibile.",m:1};
+  function sc(x){return parole(x.t)[0]==="sciopero";}
+  function mia(x){return args.some(function(a){var p=parole(a),w=(x.t.match(/[A-ZÀ-Ý][^\s,:\-\/]*/g)||[]).map(piano);return p.length&&p.every(function(y){return w.indexOf(y)>=0;});});}
+  function qui(x){return r&&x.r.some(function(y){return stessa(y,r);});}
+  function grado(x){return mia(x)?0:qui(x)?1:2;}
+  function ordina(l){return l.map(function(x,i){return [grado(x),i,x];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}).map(function(x){return x[2];});}
+  var l=[];
+  ordina(T.a).forEach(function(x){l.push({t:x.t,l:x.l,s:"In corso"+["; la tua linea","; la tua regione",""][grado(x)]+", da "+inizio(x.q,1)});});
+  ordina(T.f).forEach(function(x){l.push({t:x.t,l:x.l,s:"Risolto. Era cominciato "+inizio(x.q,1)});});
+  T.p.filter(function(x){return !r||sc(x)||qui(x)||mia(x);}).forEach(function(x){l.push({t:x.t,l:x.l,s:(sc(x)?"":"Modifica programmata, ")+"da "+inizio(x.q)});});
+  var n=T.a.length,h=T.a.filter(qui).length;
+  return {n:[],tr:l,m:1,v:(n?(n===1?"C'è un problema in corso in Italia":"Ci sono "+n+" problemi in corso in Italia")+(r?", "+(h||"nessuno")+" "+dove(r):""):"Le Ferrovie non segnalano problemi in corso")+". Situazione delle "+orario(T.ora)+"; con un tocco su una riga apri i dettagli sul sito di Rete Ferroviaria Italiana."};
+}
+function riempiTreni(l){var ul=$("elenco");ul.textContent="";l.forEach(function(x){var li=el("li"),h=el("h3"),a=el("a",x.t);if(/^https:\/\/(www\.)?rfi\.it\//.test(x.l)){a.href=x.l;a.target="_blank";a.rel="noopener";}h.append(a);li.append(h,el("p",x.s.charAt(0).toUpperCase()+x.s.slice(1),"info"));ul.append(li);});}
 function disegna(){
   if(!D)return;var r=scelteSezione();
-  riempi($("elenco"),r.n.slice(0,quante));$("altre").hidden=r.n.length<=quante;
+  riempi($("elenco"),r.n.slice(0,quante));if(r.tr)riempiTreni(r.tr);$("altre").hidden=r.n.length<=quante;
   $("vuota").hidden=r.n.length>0;$("vuota").textContent=r.v;$("vuota").className=r.m&&!r.b?"":"info";$("vaiScelte").hidden=!r.b;
 }
 $("sezione").onchange=function(){quante=25;scrivi("sezione",this.value);disegna();};
@@ -333,13 +355,13 @@ $("formCerca").onsubmit=function(e){
 function disegnaSalvate(){var s=salvate();$("nienteSalvate").hidden=s.length>0;riempi($("listaSalvate"),s);}
 
 /* ---------- scelte ---------- */
-function sezRadio(){return leggi("radio",["meteo","home","zona"].concat(D.sezioni.map(function(s){return s[0];}).filter(function(k){return k!=="home"&&k!=="cronaca";})));}
+function sezRadio(){var x=leggi("radio",null);if(x&&!leggi("treniRadio",0)){if(x.indexOf("treni")<0)x.push("treni");scrivi("radio",x);}scrivi("treniRadio",1);return x||["meteo","treni","home","zona"].concat(D.sezioni.map(function(s){return s[0];}).filter(function(k){return k!=="home"&&k!=="cronaca";}));}
 function scelte(){
   var c=$("citta"),ora=citta();c.textContent="";var v=el("option","Nessuna città");v.value="";c.append(v);
   Object.keys(D.citta).sort().forEach(function(r){var g=el("optgroup");g.label=r;D.citta[r].forEach(function(x){var o=el("option",x[0]);o.value=x[1];g.append(o);});c.append(g);});
   c.value=ora?ora.s:"";zona();
   var box=$("spunte"),sel=sezRadio();box.textContent="";
-  [["meteo","Meteo della tua città"],["home","Prima pagina"],["zona","La tua zona"]].concat(D.sezioni.filter(function(s){return s[0]!=="home";})).forEach(function(s){
+  [["meteo","Meteo della tua città"],["treni","Treni"],["home","Prima pagina"],["zona","La tua zona"]].concat(D.sezioni.filter(function(s){return s[0]!=="home";})).forEach(function(s){
     var l=el("label","", "spunta"),i=el("input");i.type="checkbox";i.checked=sel.indexOf(s[0])>=0;i.onchange=function(){var x=sezRadio().filter(function(k){return k!==s[0];});if(i.checked)x.push(s[0]);scrivi("radio",x);ferma();};l.append(i,document.createTextNode(" "+s[1]));box.append(l);});
   argomenti();
 }
@@ -366,13 +388,13 @@ function preparaRadio(riprova){
   var mio=++giro,sel=sezRadio(),c=citta(),reg=regione(),R=D.radio,sentite=$("nuove").checked?leggi("sentite",[]):[],visti={};
   $("onda").textContent="Preparo il notiziario…";$("scaletta").textContent="";$("durata").textContent="";
   if(!R||!R.sezioni){$("onda").textContent="La radio non è ancora pronta. Riprova tra poco.";return Promise.reject();}
-  var zonaR=sel.indexOf("zona")>=0&&reg&&R.zone&&R.zone[reg],conMeteo=sel.indexOf("meteo")>=0&&c&&D.meteo[c.s]&&D.meteo[c.s].a;
-  radioPronta=Promise.all([pacco("radio.mp3"),zonaR?pacco(zonaR.file).catch(function(){return null;}):null,conMeteo?pacco("meteo-"+c.s+".mp3").catch(function(){return null;}):null]).then(function(p){
+  var zonaR=sel.indexOf("zona")>=0&&reg&&R.zone&&R.zone[reg],conMeteo=sel.indexOf("meteo")>=0&&c&&D.meteo[c.s]&&D.meteo[c.s].a,conTreni=sel.indexOf("treni")>=0&&D.treni&&D.treni.audio;
+  radioPronta=Promise.all([pacco("radio.mp3"),zonaR?pacco(zonaR.file).catch(function(){return null;}):null,conMeteo?pacco("meteo-"+c.s+".mp3").catch(function(){return null;}):null,conTreni?pacco("treni-"+(reg?piano(reg).replace(/[^a-z]+/g,"-"):"italia")+".mp3").catch(function(){return null;}):null]).then(function(p){
     if(mio!==giro)return false;
     var pezzi=[],pos=0,l=[];
     function metti(buf,a,voce){var b=a?buf.slice(a[0],a[1]):buf;if(voce){voce.da=pos/BPS;l.push(voce);}pezzi.push(b);pos+=b.byteLength;if(voce)voce.a=pos/BPS;}
     var h=new Date().getHours();metti(p[0],R.sigla,{t:"Sigla"});metti(p[0],R[h>=5&&h<13?"saluto_g":h>=13&&h<18?"saluto_p":"saluto_s"]);
-    if(p[2])metti(p[2],null,{t:"Meteo di "+c.n});
+    if(p[2])metti(p[2],null,{t:"Meteo di "+c.n});if(p[3])metti(p[3],null,{t:"Treni"});
     function sezione(buf,s){var n=s.n.filter(function(x){if(sentite.indexOf(x.i)>=0||visti[x.i])return false;visti[x.i]=1;return true;});if(!n.length)return 0;metti(buf,s.a);n.forEach(function(x){metti(buf,x.a,{t:x.t,i:x.i});});return n.length;}
     var tot=0;[["home","Prima pagina"],["zona",""]].concat(D.sezioni.filter(function(s){return s[0]!=="home";})).forEach(function(s){
       if(sel.indexOf(s[0])<0)return;if(s[0]==="zona"){if(p[1])tot+=sezione(p[1],zonaR);}else if(R.sezioni[s[0]])tot+=sezione(p[0],R.sezioni[s[0]]);});

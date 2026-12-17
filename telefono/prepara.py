@@ -26,7 +26,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
 sys.path.insert(0, RADICE)
 os.environ.setdefault("KILLANEWS_DATA_DIR", tempfile.mkdtemp())
-from killanews import meteo  # noqa: E402
+from killanews import meteo, treni  # noqa: E402
 from killanews.core import Core  # noqa: E402
 from killanews import updater as aggiornatore  # noqa: E402
 from killanews.database import Database  # noqa: E402
@@ -219,6 +219,26 @@ def previsioni(citta):
     return out
 
 
+# ------------------------------------------------------------------ treni
+def situazione_treni():
+    """(dati per la pagina, {slug regione: testo da leggere}); vuoti se le Ferrovie non rispondono."""
+    try:
+        ora, modifiche = treni.load()
+    except treni.TreniError as exc:
+        print("treni non disponibili:", exc)
+        return None, {}
+
+    def voce(t):
+        return {"t": t.title, "l": t.link, "q": int(t.start), "r": t.regions}
+    adesso = time.time()
+    dati = {"ora": int(adesso), "a": [voce(t) for t in ora if t.open],
+            "f": [voce(t) for t in ora if not t.open and adesso - t.start < 86400],
+            "p": [voce(t) for t in treni.upcoming(modifiche)]}
+    testi = {slug(r): treni.spoken(ora, modifiche, r) for r in treni.REGIONS}
+    testi["italia"] = treni.spoken(ora, modifiche)
+    return dati, testi
+
+
 # ------------------------------------------------------------------ tutto insieme
 def main():
     cartella = sys.argv[1]
@@ -246,6 +266,7 @@ def main():
               "citta": {r: [[n, slug(n)] for n in cc] for r, cc in citta.items()},
               "meteo": {k: {"t": v[1]} for k, v in previs.items()}, "radio": {}, "notizie": notizie}
 
+    indice["treni"], testi_treni = situazione_treni()
     core.settings.set("radio_sections", [k for k, _, _ in SEZIONI])
     annunci = {d: k for k, _, d in SEZIONI}
     scaletta = core.radio.build(now=ora.replace(tzinfo=None))
@@ -293,6 +314,11 @@ def main():
             with open(os.path.join(dest, f"meteo-{k}.mp3"), "wb") as f:
                 f.write(mp3(voci[1](breve)))
             indice["meteo"][k]["a"] = 1
+        if testi_treni:
+            for k, testo in testi_treni.items():
+                with open(os.path.join(dest, f"treni-{k}.mp3"), "wb") as f:
+                    f.write(mp3(voci[0](testo)))
+            indice["treni"]["audio"] = 1
         # si tiene anche la preparazione di prima, per chi ha la pagina già aperta
         vecchie = sorted(os.listdir(os.path.join(cartella, "audio")))[:-2]
         for v in vecchie:

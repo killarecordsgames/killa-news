@@ -3,7 +3,7 @@ import os
 import sys
 
 APP_NAME = "KILLA NEWS"
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.2.0"
 PRODUCER = "Killa Records"
 SLOGAN = "L'informazione, senza barriere."
 APP_ID = "KillaNews"
@@ -116,6 +116,9 @@ DEFAULT_SETTINGS = {
     "radio_summaries": True,          # dopo il titolo legge anche il sommario
     "radio_jingle": True,
     "radio_second_voice": "",         # vuoto = automatica | "no" = una voce sola | id di una voce
+    "radio_trains": True,             # situazione dei treni dopo il meteo
+    "trains_alerts": True,            # avvisa anche dei treni che contengono le parole degli avvisi
+    "trains_seen": {},                # ultimo titolo letto per ogni problema sui treni
     "radio_heard": [],                # notizie già ascoltate alla radio
     "alerts": [],                     # parole da tenere d'occhio
     "sync_code": "",                  # codice personale per telefono e altri PC (vuoto = non collegato)

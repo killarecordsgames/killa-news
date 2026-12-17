@@ -264,6 +264,44 @@ class TestRadio(unittest.TestCase):
                                "gradi, massima 8 gradi, probabilità di pioggia 80 per cento. Sabato: cielo "
                                "coperto, minima 1 grado, massima 9 gradi.")
 
+    def test_trains(self):
+        from killanews import treni
+        now = time.mktime((2026, 12, 17, 22, 0, 0, 0, 0, -1))
+
+        def feed(items):
+            body = "".join(f"<item><title>{t}</title><link>https://www.rfi.it/x/{i}.html</link><pubDate>{d} 2026 08:00:00 "
+                           f"+0100</pubDate><rfi:region>{reg}</rfi:region></item>" for i, (t, d, reg) in enumerate(items))
+            return f"<rss xmlns:rfi='/x' version='2.0'><channel><title>RFI</title>{body}</channel></rss>".encode()
+        up = treni.parse(feed([
+            ("Linea Taranto - Brindisi dalle ore 13:30 circolazione ferroviaria permane sospesa per il furto dei cavi", "Thu, 17 Dec", "Puglia"),
+            ("Linea Verona – Milano: dalle ore 19:00 circolazione ferroviaria tornata regolare in prossimità di Sommacampagna", "Wed, 16 Dec", "Lombardia, Veneto"),
+            ("Linea La Spezia - Pisa: circolazione  in graduale ripresa dopo un guasto", "Thu, 17 Dec", "Toscana"),
+            ("Linea Milano – Bologna AV: circolazione rallentata", "Thu, 17 Dec", "Emilia Romagna")]))
+        no = treni.parse(feed([("SCIOPERO DEL PERSONALE DI ITALO", "Fri, 18 Dec", "Veneto, Lazio"),
+                               ("LINEA VENEZIA S.L. - TRIESTE C.LE", "Wed, 23 Dec", "Veneto"),
+                               ("LINEA VERONA-VENEZIA", "Mon, 14 Dec", "Veneto")]), planned=True)
+        self.assertEqual([t.open for t in up], [True, False, True, True])
+        self.assertEqual(up[0].title, "Linea Taranto - Brindisi: dalle 13 e 30 circolazione permane sospesa per il furto dei cavi")
+        self.assertEqual(up[3].title, "Linea Milano - Bologna Alta Velocità: circolazione rallentata")
+        self.assertEqual([n.title for n in treni.upcoming(no, now)],
+                         ["Sciopero del Personale di Italo", "Linea Venezia Santa Lucia - Trieste Centrale"])
+        self.assertTrue(treni.in_region(up[3], "Emilia-Romagna"))
+        text = treni.spoken(up, no, "Veneto", now)
+        self.assertTrue(text.startswith("I treni. In Veneto le Ferrovie non segnalano problemi in corso. Nel resto d'Italia. "
+                                        "Linea Taranto, Brindisi: dalle 13 e 30"), text)
+        self.assertTrue(text.endswith("Sciopero del Personale di Italo, da domani."), text)
+        self.assertNotIn("Italo", treni.spoken(up, no, "Puglia", now))
+        self.assertIn("In Puglia. Linea Taranto", treni.spoken(up, no, "Puglia", now))
+        self.assertEqual(treni.spoken([], [], "", now), "I treni. Le Ferrovie non segnalano problemi in corso.")
+        news, seen = treni.changes(up, ["hellas verona", "milano verona", "bologna milano", "sospesa"], {})
+        self.assertEqual([(a, t.title[:21]) for a, t in news], [("bologna milano", "Linea Milano - Bologn")])
+        self.assertEqual(treni.changes(up, ["bologna"], seen)[0], [])
+        up[3].title, up[3].open = "Linea Milano - Bologna Alta Velocità: circolazione tornata regolare", False
+        self.assertEqual(len(treni.changes(up, ["bologna"], seen)[0]), 1)
+        self.assertRaises(treni.TreniError, treni.parse, b"<html>")
+        items = self.core.radio.build(weather="Il meteo.", trains="I treni.")
+        self.assertEqual([i.kind for i in items[:3]], ["apertura", "meteo", "treni"])
+
     def test_two_voices(self):
         class Two(FakeBackend):
             def __init__(self):

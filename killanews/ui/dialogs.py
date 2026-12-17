@@ -56,6 +56,13 @@ def guide_text(core):
         "per passare da una notizia all'altra, Ctrl+O per aprire la notizia in onda, Ctrl+S per salvarla, Esc per "
         "chiudere. Città, sezioni e voci si scelgono dal menu Radio.",
         "",
+        "I TRENI",
+        "Dal menu Radio, Treni: la situazione adesso, trovi i problemi in corso sulle linee ferroviarie, prima quelli "
+        "della tua regione, poi quelli risolti da poco e le modifiche dei prossimi giorni, scioperi compresi. Invio apre "
+        "i dettagli sul sito di Rete Ferroviaria Italiana, che ci dà le informazioni. La situazione si sente anche alla "
+        "radio, dopo il meteo. Se negli avvisi scrivi una stazione o la tua linea, per esempio Milano Verona, KILLA NEWS "
+        "ti avvisa quando c'è un problema e quando è risolto.",
+        "",
         "GLI AVVISI",
         "Dal menu Radio, Gestisci gli avvisi, scrivi le parole che ti interessano: quando arriva una notizia che le "
         "contiene, KILLA NEWS te lo dice. Funziona mentre KILLA NEWS è aperto, anche se stai usando un altro programma.",

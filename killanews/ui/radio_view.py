@@ -3,10 +3,11 @@ import logging
 import os
 import time
 import wave
+from concurrent.futures import ThreadPoolExecutor
 
 import wx
 
-from .. import config, meteo
+from .. import config, meteo, treni
 from ..accessibility import announce
 from ..alerts import MAX_ALERTS
 from ..radio import SECTIONS
@@ -96,6 +97,9 @@ class RadioSettingsDialog(wx.Dialog):
             box.Add(c, 0, wx.ALL, 4)
             self.checks[key] = c
         sz.Add(box, 0, wx.EXPAND | wx.ALL, 6)
+        self.trains = wx.CheckBox(self, label="Dopo il meteo leggi la situazione dei t&reni")
+        self.trains.SetValue(bool(s.get("radio_trains", True)))
+        sz.Add(self.trains, 0, wx.ALL, 6)
         self.count = common.labeled(self, sz, "&Notizie per ogni sezione (da 1 a 10):",
                                     lambda: wx.SpinCtrl(self, min=1, max=10, initial=int(s.get("radio_per_section", 4))),
                                     expand=False)
@@ -113,7 +117,7 @@ class RadioSettingsDialog(wx.Dialog):
         ids = ["", "no"] + [v.id for v in self.voices]
         self.voice.SetSelection(ids.index(current) if current in ids else 0)
         self._voice_ids = ids
-        sz.Add(wx.StaticText(self, label=meteo.CREDIT + " Licenza CC BY 4.0, open-meteo.com."), 0, wx.ALL, 6)
+        sz.Add(wx.StaticText(self, label=meteo.CREDIT + " Licenza CC BY 4.0, open-meteo.com.\nTreni: " + treni.CREDIT), 0, wx.ALL, 6)
         buttons = self.CreateButtonSizer(wx.OK | wx.CANCEL)
         sz.Add(buttons, 0, wx.ALL | wx.ALIGN_RIGHT, 6)
         self._city_label()
@@ -143,7 +147,7 @@ class RadioSettingsDialog(wx.Dialog):
             return
         self.core.settings.update({
             "radio_city": self.city, "radio_sections": chosen, "radio_per_section": self.count.GetValue(),
-            "radio_summaries": self.summaries.GetValue(), "radio_jingle": self.jingle.GetValue(),
+            "radio_summaries": self.summaries.GetValue(), "radio_jingle": self.jingle.GetValue(), "radio_trains": self.trains.GetValue(),
             "radio_second_voice": self._voice_ids[self.voice.GetSelection()]})
         self.core.apply_speech_settings()
         self.EndModal(wx.ID_OK)
@@ -350,20 +354,37 @@ def listen(parent, core, open_article, only_new=False):
         common.error(parent, core.speech.backend.error or "Nessuna voce disponibile.")
         return
     core.speech.stop()
-    weather = ""
-    if (core.settings.get("radio_city") or {}).get("name"):
-        weather, exc, cancelled = common.run_with_wait(parent, "Preparo la tua radio...", lambda: _weather_text(core))
+    weather = trains = ""
+    has_city, has_trains = bool((core.settings.get("radio_city") or {}).get("name")), core.settings.get("radio_trains", True)
+    if has_city or has_trains:
+        def prepare():
+            with ThreadPoolExecutor(2) as pool:      # meteo e treni insieme: si aspetta di meno
+                jobs = [pool.submit(_weather_text, core) if has_city else None,
+                        pool.submit(_trains_text, core) if has_trains else None]
+                out = []
+                for job, missing in zip(jobs, ("Il meteo", "La situazione dei treni")):
+                    try:
+                        out.append(job.result() if job else "")
+                    except (meteo.MeteoError, treni.TreniError):
+                        out.append(missing + " in questo momento non è disponibile.")
+                return out
+        found, exc, cancelled = common.run_with_wait(parent, "Preparo la tua radio...", prepare)
         if cancelled:
             return
         if exc:
-            weather = "Il meteo in questo momento non è disponibile."
+            log.error("Radio: meteo e treni non disponibili: %s", exc)
+        weather, trains = found or ("", "")
     t = time.monotonic()
-    items = core.radio.build(weather=weather or "", only_new=only_new)
+    items = core.radio.build(weather=weather or "", only_new=only_new, trains=trains or "")
     log.info("Radio: %d voci preparate in %.1f secondi", len(items), time.monotonic() - t)
     dlg = RadioDialog(parent, core, items, open_article)
     dlg.start()
     dlg.ShowModal()
     dlg.Destroy()
+
+
+def _trains_text(core):
+    return treni.spoken(*treni.load(), region=(core.settings.get("radio_city") or {}).get("region", ""))
 
 
 def show_weather(parent, core):
@@ -397,7 +418,8 @@ class AlertsDialog(wx.Dialog):
         self.changed = False
         sz = wx.BoxSizer(wx.VERTICAL)
         sz.Add(wx.StaticText(self, label="Quando arriva una notizia che contiene una di queste parole, KILLA NEWS ti avvisa. "
-                                         "KILLA NEWS deve essere aperto."), 0, wx.ALL, 6)
+                                         "KILLA NEWS deve essere aperto.\nPer i treni scrivi una stazione o la tua linea, per esempio: "
+                                         "Verona, oppure Milano Verona."), 0, wx.ALL, 6)
         self.list = common.labeled(self, sz, f"I tuoi a&vvisi (al massimo {MAX_ALERTS}):",
                                    lambda: wx.ListBox(self, style=wx.LB_SINGLE, size=self.FromDIP(wx.Size(420, 180))),
                                    proportion=1)
@@ -405,6 +427,10 @@ class AlertsDialog(wx.Dialog):
         self.windows.SetValue(bool(core.settings.get("alerts_windows", True)))
         self.windows.Bind(wx.EVT_CHECKBOX, lambda e: core.settings.set("alerts_windows", self.windows.GetValue()))
         sz.Add(self.windows, 0, wx.ALL, 6)
+        self.trains = wx.CheckBox(self, label="Avvisami anche dei problemi sui &treni")
+        self.trains.SetValue(bool(core.settings.get("trains_alerts", True)))
+        self.trains.Bind(wx.EVT_CHECKBOX, lambda e: core.settings.set("trains_alerts", self.trains.GetValue()))
+        sz.Add(self.trains, 0, wx.ALL, 6)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.b_add = wx.Button(self, label="&Aggiungi...")
         self.b_add.Bind(wx.EVT_BUTTON, lambda e: self.on_add())
