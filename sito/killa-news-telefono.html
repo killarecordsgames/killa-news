@@ -115,6 +115,11 @@ a{color:var(--viola)}
   <ul id="argomenti"></ul>
   <h2>Cosa ascoltare alla radio</h2>
   <div id="spunte"></div>
+  <div id="installa"><h2>Mettila tra le tue app</h2>
+  <p>Così si apre con un tocco, come un'app. Non c'è niente da scaricare dagli store.</p>
+  <p><strong>iPhone:</strong> apri questa pagina con Safari, tocca «Condividi», poi «Aggiungi alla schermata Home» e conferma con «Aggiungi».</p>
+  <p><strong>Android:</strong> apri questa pagina con Chrome, tocca il menu con i tre puntini, poi «Aggiungi a schermata Home».</p>
+  <p class="info">Scegli città e argomenti dopo averla aggiunta: sull'iPhone l'app e Safari tengono le scelte separate.</p></div>
   <h2>Informazioni</h2>
   <p>Le notizie si aggiornano ogni ora, dalla mattina alla sera. Qui trovi titolo e inizio: l'articolo intero si legge sul sito del giornale.</p>
   <p>Città, argomenti e notizie salvate restano solo su questo telefono. Meteo di <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
@@ -324,6 +329,7 @@ A.addEventListener("timeupdate",aggiorna);
 if("mediaSession" in navigator)[["play",function(){suona();}],["pause",function(){A.pause();}],["nexttrack",function(){$("dopo").onclick();}],["previoustrack",function(){$("prima").onclick();}]].forEach(function(x){try{navigator.mediaSession.setActionHandler(x[0],x[1]);}catch(e){}});
 
 /* ---------- navigazione ---------- */
+if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)$("installa").hidden=true;
 var VISTE=["notizie","radio","cerca","salvate","scelte","articolo"],primo=true;
 function naviga(){
   var v=location.hash.slice(1);if(VISTE.indexOf(v)<0||(v==="articolo"&&!art))v="notizie";
