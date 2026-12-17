@@ -261,10 +261,11 @@ function servizio(corpo){
   return fetch(u.replace(/\/$/,"")+"/functions/v1/killa-news-telefono",{method:"POST",headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},body:JSON.stringify(corpo)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});
 }
 var testi={};
+function sciogli(t){if(t.indexOf("&")<0)return t;var x=document.createElement("textarea");x.innerHTML=t.replace(/</g,"&lt;");return x.value;}
 function caricaTesto(n){
   var box=$("testo"),st=$("statoTesto");box.textContent="";st.textContent="";if(!n.x)return;
   st.textContent="Carico l'articolo intero…";
-  (testi[n.l]=testi[n.l]||servizio({azione:"testo",url:n.l}).then(function(j){return j.p||[];})).then(function(p){
+  (testi[n.l]=testi[n.l]||servizio({azione:"testo",url:n.l}).then(function(j){return (j.p||[]).map(sciogli);})).then(function(p){
     if(art!==n)return;p=p.filter(function(t){return piano(t)!==piano(n.t);});
     if(!p.length){st.textContent="L'articolo intero qui non è disponibile: puoi aprirlo sul sito del giornale.";return;}
     $("sommario").hidden=true;p.forEach(function(t){box.append(el("p",t));});st.textContent="Articolo intero caricato.";

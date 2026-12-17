@@ -60,6 +60,11 @@ def guide_text(core):
         "Dal menu Radio, Gestisci gli avvisi, scrivi le parole che ti interessano: quando arriva una notizia che le "
         "contiene, KILLA NEWS te lo dice. Funziona mentre KILLA NEWS è aperto, anche se stai usando un altro programma.",
         "",
+        "AVVISI E PREFERITI ANCHE SUL TELEFONO",
+        "KILLA NEWS c'è anche per telefono: www.killarecordsgames.com/killa-news-telefono. Dal menu Radio, Avvisi e "
+        "preferiti anche sul telefono, crea il tuo codice e scrivilo sul telefono, nella pagina Scelte: da quel momento "
+        "avvisi e articoli salvati sono gli stessi sui due dispositivi. Non servono nome, mail o password.",
+        "",
         "AGGIORNAMENTO DELLE NOTIZIE",
         "Le fonti si aggiornano da sole in background (impostazione predefinita: ogni 15 minuti). "
         "L'elenco che stai leggendo non viene mai ricaricato da solo, per non spostare il focus: quando "

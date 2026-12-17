@@ -89,6 +89,8 @@ class RadioSettingsDialog(wx.Dialog):
         chosen = s.get("radio_sections") or []
         self.checks = {}
         for key, label, _ in SECTIONS:
+            if key in ("cultura", "salute") and key not in chosen and not core.radio._candidates(key):
+                continue          # nessuna testata attiva ha notizie di questa sezione
             c = wx.CheckBox(box.GetStaticBox(), label=label)
             c.SetValue(key in chosen)
             box.Add(c, 0, wx.ALL, 4)

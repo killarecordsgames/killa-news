@@ -14,6 +14,7 @@ from .news_manager import NewsManager
 from .radio import Radio
 from .settings_manager import SettingsManager
 from .stats import Stats
+from .sync import Sync
 from .speech_manager import SpeechManager
 from .updater import Updater
 
@@ -42,6 +43,7 @@ class Core:
         self.radio = Radio(self.news, self.settings)
         self.alerts = Alerts(self.news, self.settings)
         self.favorites = FavoritesManager(self.db)
+        self.sync = Sync(self)
         self.history = HistoryManager(self.db, self.settings)
         self.downloads = DownloadManager(self.db, self.settings)
         self.keyboard = KeyboardManager(self.settings)

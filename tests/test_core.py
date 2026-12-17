@@ -286,6 +286,73 @@ class TestRadio(unittest.TestCase):
         self.assertEqual(sp.backend.log, [("1", "a"), ("2", "b"), ("1", "c")])
 
 
+class TestSync(unittest.TestCase):
+    """Due PC con lo stesso codice, uniti da un finto server che segue le regole di quello vero."""
+    def setUp(self):
+        from killanews import sync
+        self.sync = sync
+        self.server = {"a": {}, "s": {}}
+        self.a, self.b = new_core("sync_a_" + self._testMethodName), new_core("sync_b_" + self._testMethodName)
+
+    def merge(self, data):
+        for kind in self.server:
+            for k, v in data[kind].items():
+                if k not in self.server[kind] or v["t"] >= self.server[kind][k]["t"]:
+                    self.server[kind][k] = v
+        return json.loads(json.dumps(self.server))
+
+    def go(self, core):
+        time.sleep(.003)
+        return core.sync.apply(self.merge(core.sync.snapshot()))
+
+    def article(self, core, link, title, source="ANSA"):
+        sid = core.db.query_one("SELECT id FROM sources WHERE name = ?", (source,))[0]
+        now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+        cur = core.db.execute("INSERT INTO articles(uid, source_id, title, link, norm_link, published, fetched) "
+                              "VALUES (?,?,?,?,?,?,?)", (link, sid, title, link, link, now, now))
+        core.db.commit()
+        return cur.lastrowid
+
+    def links(self, core):
+        return {r[0] for r in core.db.query("SELECT a.link FROM favorites f JOIN articles a ON a.id = f.article_id")}
+
+    def test_both_ways(self):
+        a, b = self.a, self.b
+        a.alerts.add("Hellas Verona")
+        b.alerts.add("Juventus")
+        one = self.article(a, "https://www.ansa.it/1", "Prima notizia salvata sul primo computer")
+        a.favorites.save(one)
+        self.go(a), self.go(b), self.go(a)
+        self.assertEqual(set(a.alerts.all()), {"Hellas Verona", "Juventus"})
+        self.assertEqual(set(b.alerts.all()), {"Hellas Verona", "Juventus"})
+        self.assertEqual(self.links(b), {"https://www.ansa.it/1"})
+        self.assertEqual(self.go(a), 0)
+        b.alerts.remove("Hellas Verona")
+        b.favorites.remove(b.db.query_one("SELECT article_id FROM favorites")[0])
+        self.go(b), self.go(a)
+        self.assertEqual(a.alerts.all(), ["Juventus"])
+        self.assertEqual(self.links(a), set())
+        a.alerts.add("Hellas Verona")
+        self.go(a), self.go(b)
+        self.assertIn("Hellas Verona", b.alerts.all())
+
+    def test_nothing_is_lost(self):
+        a = self.a
+        a.alerts.add("Roma")
+        one = self.article(a, "https://www.ansa.it/2", "Una notizia che il server non conosce ancora")
+        a.favorites.save(one)
+        self.assertEqual(a.sync.apply({"a": {}, "s": {}}), 0)   # il server non la conosce: qui resta
+        self.assertEqual((a.alerts.all(), self.links(a)), (["Roma"], {"https://www.ansa.it/2"}))
+        # testata sconosciuta: non si può salvare qui, ma non va tolta dagli altri dispositivi
+        self.server["s"]["https://x.it/9"] = {"t": 5, "v": {"t": "Titolo", "f": "Giornale Inesistente", "q": 1, "d": ""}}
+        self.go(a), self.go(a)
+        self.assertNotIn("x", self.server["s"]["https://x.it/9"])
+
+    def test_code(self):
+        self.assertEqual(self.sync.clean_code(" kn abcd-2345 efgh"), "KN-ABCD-2345-EFGH")
+        self.assertEqual(self.sync.clean_code("abcd"), "")
+
+
 class TestDatabaseCatalog(unittest.TestCase):
     def test_schema_and_catalog(self):
         core = new_core("schema")

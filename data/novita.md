@@ -1,5 +1,10 @@
 # Novità di KILLA NEWS
 
+## Versione 2.1.0 (17 dicembre 2026)
+- Aggiunto: KILLA NEWS per telefono. Apri www.killarecordsgames.com/killa-news-telefono dal tuo iPhone o Android: trovi notizie, radio e meteo, senza scaricare niente.
+- Aggiunto: avvisi e articoli salvati uguali su telefono e PC. Dal menu Radio scegli «Avvisi e preferiti anche sul telefono», crea il tuo codice e scrivilo sull'altro dispositivo. Non servono nome, mail o password.
+- Corretto: nella radio le sezioni Cultura e Salute si potevano scegliere anche quando nessun giornale le riempiva.
+
 ## Versione 2.0.0 (17 dicembre 2026)
 - Aggiunto: «La tua radio» (Ctrl+3), un notiziario fatto per te. Parte la sigla, poi il saluto, il meteo della tua città e le notizie delle sezioni che hai scelto, lette da due voci che si alternano. Con Spazio metti in pausa, con Alt+Freccia giù passi alla notizia dopo, con Ctrl+O apri quella in onda.
 - Aggiunto: se più giornali danno la stessa notizia, alla radio la senti una volta sola, e ti viene detto chi altro ne parla. Le notizie di cui parlano più giornali arrivano per prime.

@@ -204,6 +204,15 @@ def index_to_ui_pos(ctrl, index: int) -> int:
     return index + value.count("\n", 0, index)
 
 
+def copy_to_clipboard(text) -> bool:
+    if not wx.TheClipboard.Open():
+        return False
+    try:
+        return wx.TheClipboard.SetData(wx.TextDataObject(text))
+    finally:
+        wx.TheClipboard.Close()
+
+
 def print_article(parent, core, article):
     """Apre la finestra di stampa standard di Windows per l'articolo."""
     import wx.html

@@ -20,6 +20,7 @@ from .common import shortcut_hint
 from .dialogs import (FoldersDialog, HelpDialog, ReportProblemDialog, SourcesDialog, TextDialog, choose_folder,
                       show_about, show_credits)
 from .radio_view import AlertsDialog, RadioSettingsDialog, listen, show_weather
+from .sync_view import SyncDialog
 from .search_view import SearchPanel
 from .settings_view import SettingsDialog
 from .sidebar import Sidebar
@@ -72,6 +73,10 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self.on_char_hook)
 
         self.speech_timer = wx.Timer(self)
+        self.sync_timer = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, lambda e: self.sync_now(), self.sync_timer)
+        self.sync_timer.Start(45000)
+        wx.CallLater(6000, self.sync_now)
         self.Bind(wx.EVT_TIMER, lambda e: core.speech.tick(), self.speech_timer)
         self.speech_timer.Start(120)
 
@@ -107,7 +112,7 @@ class MainFrame(wx.Frame):
             "show_to_read": lambda: self.go_section("to_read"), "show_offline": lambda: self.go_section("offline"),
             "folders": self.manage_folders, "failed_sources": self.show_failed, "update_source": self.update_selected_source,
             "follow_topic": self.follow_topic, "radio_new": lambda: self.listen_radio(only_new=True),
-            "radio_settings": self.radio_settings, "alerts_edit": self.edit_alerts,
+            "radio_settings": self.radio_settings, "alerts_edit": self.edit_alerts, "sync": self.sync_settings,
             "backup": self.backup_now, "about": lambda: show_about(self), "exit": self.Close,
             "remove_history": self.remove_from_history, "clear_history": self.clear_history,
             "report": self.report_problem, "credits": lambda: show_credits(self),
@@ -189,6 +194,7 @@ class MainFrame(wx.Frame):
         m.AppendSeparator()
         item(m, "alerts_view", "N&otizie dei tuoi avvisi")
         item(m, "alerts_edit", "&Gestisci gli avvisi...")
+        item(m, "sync", "Avvisi e preferiti anche sul &telefono...")
         m.AppendSeparator()
         item(m, "radio_settings", "&Scegli cosa ascoltare, la città e le voci...")
         bar.Append(m, "&Radio")
@@ -846,6 +852,32 @@ class MainFrame(wx.Frame):
         dlg.Destroy()
         if changed and (self.current_view or {}).get("kind") == "alerts":
             self.load_view(self.current_view)
+
+    def sync_settings(self):
+        dlg = SyncDialog(self, self.core)
+        dlg.ShowModal()
+        changed = dlg.changed
+        dlg.Destroy()
+        if changed:
+            self._after_sync()
+
+    def sync_now(self):
+        if not self:
+            return
+        try:
+            self.core.sync.background(wx.CallAfter, self._after_sync, self._sync_code_gone)
+        except Exception:
+            log.exception("Errore nella sincronizzazione")
+
+    def _after_sync(self):
+        """Aggiorna l'elenco solo se mostra avvisi o articoli salvati e non ci si sta lavorando."""
+        if self and (self.current_view or {}).get("kind") in ("alerts", "saved") and not self.IsActive():
+            self.load_view(self.current_view)
+
+    def _sync_code_gone(self):
+        if self:
+            self.set_status("Il codice di sincronizzazione non esiste più: i dati sono stati cancellati dal server. "
+                            "Su questo PC c'è ancora tutto.")
 
     def check_alerts(self, summary):
         """Dopo un aggiornamento avvisa delle notizie che contengono le parole scelte."""

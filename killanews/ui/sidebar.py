@@ -16,7 +16,7 @@ SECTION_ORDER = [
 RADIO_ITEMS = [
     ("radio", "Ascolta il notiziario"), ("radio_new", "Ascolta solo le novità dall'ultimo ascolto"),
     ("weather", "Meteo della tua città"), ("radio_settings", "Scegli cosa ascoltare, la città e le voci"),
-    ("alerts_edit", "Gestisci gli avvisi"),
+    ("alerts_edit", "Gestisci gli avvisi"), ("sync", "Avvisi e preferiti anche sul telefono"),
 ]
 
 # Voci della sezione Killa Records: (azione, testo)

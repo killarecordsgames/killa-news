@@ -3,7 +3,7 @@ import os
 import sys
 
 APP_NAME = "KILLA NEWS"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 PRODUCER = "Killa Records"
 SLOGAN = "L'informazione, senza barriere."
 APP_ID = "KillaNews"
@@ -118,6 +118,9 @@ DEFAULT_SETTINGS = {
     "radio_second_voice": "",         # vuoto = automatica | "no" = una voce sola | id di una voce
     "radio_heard": [],                # notizie già ascoltate alla radio
     "alerts": [],                     # parole da tenere d'occhio
+    "sync_code": "",                  # codice personale per telefono e altri PC (vuoto = non collegato)
+    "sync_state": {},                 # ultima sincronizzazione: voci con l'ora della modifica
+    "sync_skipped": [],
     "alerts_windows": True,           # notifica di Windows quando KILLA NEWS non è in primo piano
     "shortcuts": {},                  # personalizzazioni delle scorciatoie
     "last_backup": "",

@@ -397,7 +397,7 @@ def main():
             rv.common.run_with_wait = real_wait
         assert len(core.settings.get("radio_heard")) == 1 and core.speech.state == "ferma"
         d = rv.RadioSettingsDialog(frame, core)
-        assert "Verona" in d.b_city.GetLabel() and d.checks["sport"].GetValue() and not d.checks["salute"].GetValue()
+        assert "Verona" in d.b_city.GetLabel() and d.checks["sport"].GetValue() and "salute" not in d.checks
         d.Destroy()
 
     @step
@@ -421,6 +421,37 @@ def main():
         assert said == ["Avviso, juventus: La Juventus vince in Champions League, da Giornale di Prova. "
                         "Per leggere premi Ctrl+4."], said
         frame._say_alert("prova", "prova")
+
+    @step
+    def sync():
+        from killanews.ui import sync_view as sv
+        calls = []
+
+        def fake(body):
+            calls.append(body["azione"])
+            return {"codice": "KN-ABCD-2345-EFGH", "dati": body.get("dati"), "ok": 1}
+        real, real_wait, real_ask, real_confirm = sv.call, sv.common.run_with_wait, sv.common.ask_text, sv.common.confirm
+        sv.call, sv.common.run_with_wait = fake, lambda parent, msg, work: (work(), None, False)
+        sv.common.ask_text = lambda *a, **k: "kn abcd 2345 efgh"
+        sv.common.confirm = lambda *a, **k: True
+        try:
+            d = sv.SyncDialog(frame, core)
+            assert d.without[0].IsShown() and not d.code.IsShown()
+            d.on_create()
+            assert d.code.GetValue() == "KN-ABCD-2345-EFGH" and d.code.IsShown() and not d.without[0].IsShown()
+            d.on_copy()
+            d.on_sync()
+            assert "Ultima sincronizzazione" in d.text.GetValue()
+            d.on_unlink()
+            assert core.sync.code == "" and d.without[1].IsShown()
+            d.on_link()
+            assert core.sync.code
+            d.on_erase()
+            assert core.sync.code == "" and calls == ["crea", "sincronizza", "sincronizza", "cancella"], calls
+            d.Destroy()
+        finally:
+            sv.call, sv.common.run_with_wait, sv.common.ask_text, sv.common.confirm = real, real_wait, real_ask, real_confirm
+        frame.sync_now()
 
     @step
     def update_done():
