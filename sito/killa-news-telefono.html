@@ -20,6 +20,7 @@ header,main{max-width:44rem;margin:0 auto;padding:0 1rem}
 header{padding-top:.9rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
 .marca{font-weight:900;letter-spacing:-.02em;font-size:1.15rem;margin:0}
 .marca b{color:var(--viola)}
+#casa{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:650}
 #ora{color:var(--tenue);font-size:.92rem;margin:0}
 h1{font-size:1.9rem;line-height:1.15;letter-spacing:-.02em;margin:1rem 0 .6rem}
 h2{font-size:1.2rem;margin:1.6rem 0 .5rem}
@@ -57,7 +58,7 @@ a{color:var(--viola)}
 <script src="/supabase-config.js"></script>
 </head>
 <body>
-<header><p class="marca">KILLA <b>NEWS</b></p><p id="ora"></p></header>
+<header><p class="marca">KILLA <b>NEWS</b></p><p id="ora"></p><a id="casa" href="/" hidden>Torna a Killa Records</a></header>
 <main>
 <p id="avviso" role="status" class="info"></p>
 
@@ -421,6 +422,8 @@ A.addEventListener("timeupdate",aggiorna);
 if("mediaSession" in navigator)[["play",function(){suona();}],["pause",function(){A.pause();}],["nexttrack",function(){$("dopo").onclick();}],["previoustrack",function(){$("prima").onclick();}]].forEach(function(x){try{navigator.mediaSession.setActionHandler(x[0],x[1]);}catch(e){}});
 
 /* ---------- navigazione ---------- */
+// chi arriva dal sito o dall'app Killa Records trova in alto la strada per tornare
+try{if(document.referrer&&new URL(document.referrer).origin===location.origin)sessionStorage.setItem("kn-casa","1");if(sessionStorage.getItem("kn-casa"))$("casa").hidden=false;}catch(e){}
 if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)$("installa").hidden=true;
 var VISTE=["notizie","radio","cerca","salvate","scelte","articolo"],primo=true;
 function naviga(){
