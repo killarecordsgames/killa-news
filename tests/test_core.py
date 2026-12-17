@@ -143,6 +143,135 @@ def add_local_source(core, base, feeds, name="Giornale di Prova", region="Veneto
         feeds=[{"url": base + path, "category_id": cat, "is_main": True} for path, cat in feeds])
 
 
+METEO = {"current": {"temperature_2m": 0.6, "apparent_temperature": -3.4, "weather_code": 45, "wind_speed_10m": 5.0},
+         "daily": {"time": ["2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"], "weather_code": [45, 61, 3, 0],
+                   "temperature_2m_max": [6.2, 7.8, 9.0, 8.1], "temperature_2m_min": [-1.2, 0.2, 1.4, 2.0],
+                   "precipitation_probability_max": [0, 80, 10, None]}}
+
+
+class TestRadio(unittest.TestCase):
+    def setUp(self):
+        self.core = new_core("radio_" + self._testMethodName)
+        self.core.db.execute("DELETE FROM articles")
+        self.n = 0
+
+    def source(self, name, region="", group="Nazionali"):
+        return self.core.catalog.save_source({"name": name, "country": "Italia", "region": region, "group_name": group,
+                                              "site_url": "http://x.it"}, feeds=[])
+
+    def article(self, source_id, title, category="italia", main=1, hours=1, description=""):
+        self.n += 1
+        when = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=hours)).replace(
+            microsecond=0).isoformat()
+        cols = {r["name"] for r in self.core.db.query("PRAGMA table_info(articles)")}
+        data = {"source_id": source_id, "uid": f"u{self.n}", "title": title, "description": description, "link": "",
+                "published": when, "fetched": when, "category_id": category, "is_main": main}
+        data = {k: v for k, v in data.items() if k in cols}
+        self.core.db.execute(f"INSERT INTO articles ({','.join(data)}) VALUES ({','.join('?' * len(data))})",
+                             list(data.values()))
+        aid = self.core.db.query_one("SELECT MAX(id) FROM articles")[0]
+        self.core.db.execute("INSERT OR IGNORE INTO article_categories (article_id, category_id) VALUES (?, ?)",
+                             (aid, category))
+        self.core.db.fts_index(aid)
+        self.core.db.commit()
+        return aid
+
+    def news(self, items):
+        return [i for i in items if i.kind == "notizia"]
+
+    def test_same_story_once_and_important_first(self):
+        a, b, c = self.source("Alfa"), self.source("Beta"), self.source("Gamma")
+        self.article(a, "Il gatto del sindaco ritrovato sul campanile", hours=1)
+        first = self.article(a, "Terremoto in Calabria, paura nella notte a Cosenza", hours=3)
+        self.article(b, "Paura a Cosenza per il terremoto in Calabria", hours=4)
+        self.article(c, "Calabria, forte terremoto avvertito a Cosenza", hours=5)
+        self.core.settings.set("radio_sections", ["home", "italia"])
+        news = self.news(self.core.radio.build())
+        self.assertEqual(len(news), 2, [n.title for n in news])
+        self.assertIn("Cosenza", news[0].title)
+        self.assertIn("ne parlano anche", news[0].text)
+        self.assertNotEqual(news[0].second, news[1].second)
+        self.core.radio.mark_heard([n.article_id for n in news])
+        only = self.core.radio.build(only_new=True)
+        self.assertEqual(self.news(only), [])
+        self.assertIn("ultimo ascolto", only[-1].text)
+        self.assertTrue(first)
+
+    def test_sections_topics_and_zone(self):
+        ve, pu = self.source("Arena", "Veneto", "Locali"), self.source("Bari Oggi", "Puglia", "Locali")
+        top = self.source("Dinamo Sassari", group=catalog_module.TOPICS_GROUP)
+        self.article(ve, "Verona riapre il ponte pedonale sull'Adige", "italia/cronaca_locale", main=0)
+        self.article(pu, "Bari, inaugurata la nuova piazza del porto", "italia/cronaca_locale", main=0)
+        self.article(top, "Dinamo Sassari batte Trento in trasferta - La Nuova Sardegna", "generale", main=0)
+        self.core.settings.update({"radio_sections": ["topics", "locale"],
+                                   "radio_city": {"name": "Verona", "region": "Veneto", "lat": 1, "lon": 1}})
+        items = self.core.radio.build(now=datetime.datetime(2026, 12, 17, 8, 5), weather="Il meteo.")
+        self.assertTrue(items[0].text.startswith("Buongiorno, sono le 8 e 5 di giovedì 17 dicembre."), items[0].text)
+        self.assertEqual(items[1].title, "Meteo")
+        texts = [n.text for n in self.news(items)]
+        self.assertEqual(len(texts), 2, texts)
+        self.assertEqual(texts[0], "Dinamo Sassari: Dinamo Sassari batte Trento in trasferta. Lo scrive La Nuova Sardegna.")
+        self.assertIn("ponte pedonale", texts[1])
+
+    def test_summary(self):
+        a = self.source("Alfa")
+        self.article(a, "Approvata la manovra di bilancio al Senato", description="<p>Via libera definitivo con 102 "
+                     "voti favorevoli. Previsti fondi per sanit&agrave;, scuola e trasporti. Leggi tutto qui</p>")
+        self.core.settings.set("radio_sections", ["home"])
+        text = self.news(self.core.radio.build())[0].text
+        self.assertIn("Via libera definitivo", text)
+        self.assertIn("sanità", text)
+        self.assertNotIn("Leggi tutto", text)
+        self.core.settings.set("radio_summaries", False)
+        self.assertNotIn("Via libera", self.news(self.core.radio.build())[0].text)
+
+    def test_empty(self):
+        items = self.core.radio.build()
+        self.assertEqual([i.kind for i in items], ["apertura", "chiusura"])
+
+    def test_alerts(self):
+        a = self.source("Alfa")
+        self.article(a, "Un romano vince alla lotteria", main=0)
+        hit = self.article(a, "Sciopero dei treni a Roma, caos a Termini", main=0)
+        al = self.core.alerts
+        al.add("roma")
+        self.assertRaises(ValueError, al.add, "Romà")
+        self.assertRaises(ValueError, al.add, " ! ")
+        self.assertEqual([x.id for x in al.articles("2000")], [hit])
+        self.assertEqual([(k, x.id) for k, x in al.new_since("2000", "2000")], [("roma", hit)])
+        al.remove("roma")
+        self.assertEqual(al.articles("2000"), [])
+
+    def test_weather_text(self):
+        from killanews import meteo
+        text = meteo.describe({"name": "Verona"}, METEO, 3)
+        self.assertEqual(text, "Il meteo di Verona. Adesso 1 grado, nebbia, se ne percepiscono meno 3 gradi. "
+                               "Oggi: nebbia, minima meno 1 grado, massima 6 gradi. Domani: pioggia leggera, minima zero "
+                               "gradi, massima 8 gradi, probabilità di pioggia o neve 80 per cento. Sabato: cielo "
+                               "coperto, minima 1 grado, massima 9 gradi.")
+
+    def test_two_voices(self):
+        class Two(FakeBackend):
+            def __init__(self):
+                super().__init__(0.01)
+                self.log = []
+
+            def speak(self, text):
+                super().speak(text)
+                self.log.append(("1", text))
+
+            def speak_second(self, text):
+                super().speak(text)
+                self.log.append(("2", text))
+        sp = SpeechManager(Two())
+        sp.load(["a", "", "b", "c"], second=[False, True, True, False])
+        sp.start()
+        for _ in range(3):
+            time.sleep(.17)
+            sp.tick()
+        self.assertEqual(sp.backend.log, [("1", "a"), ("2", "b"), ("1", "c")])
+
+
 class TestDatabaseCatalog(unittest.TestCase):
     def test_schema_and_catalog(self):
         core = new_core("schema")

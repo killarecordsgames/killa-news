@@ -3,7 +3,7 @@ import os
 import sys
 
 APP_NAME = "KILLA NEWS"
-APP_VERSION = "1.6.7"
+APP_VERSION = "2.0.0"
 PRODUCER = "Killa Records"
 SLOGAN = "L'informazione, senza barriere."
 APP_ID = "KillaNews"
@@ -110,6 +110,15 @@ DEFAULT_SETTINGS = {
     "max_list_items": 500,
     "follow_reading_caret": False,    # sposta il cursore sul paragrafo letto dalla sintesi
     "announce_on_open": True,
+    "radio_city": {},                 # città del meteo e della propria zona (nome, regione, latitudine, longitudine)
+    "radio_sections": ["home", "topics", "locale", "italia", "esteri", "economia", "sport"],
+    "radio_per_section": 4,           # quante notizie per sezione
+    "radio_summaries": True,          # dopo il titolo legge anche il sommario
+    "radio_jingle": True,
+    "radio_second_voice": "",         # vuoto = automatica | "no" = una voce sola | id di una voce
+    "radio_heard": [],                # notizie già ascoltate alla radio
+    "alerts": [],                     # parole da tenere d'occhio
+    "alerts_windows": True,           # notifica di Windows quando KILLA NEWS non è in primo piano
     "shortcuts": {},                  # personalizzazioni delle scorciatoie
     "last_backup": "",
     "catalog_version": 0,

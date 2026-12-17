@@ -7,6 +7,9 @@ converte nelle tabelle di acceleratori di wxPython. Il modulo non dipende da wx.
 ACTIONS = {
     "home":          ("Prima pagina", "Ctrl+1", "main"),
     "all_sources":   ("Tutti i giornali", "Ctrl+2", "main"),
+    "radio":         ("Ascolta la tua radio", "Ctrl+3", "main"),
+    "alerts_view":   ("Notizie dei tuoi avvisi", "Ctrl+4", "main"),
+    "weather":       ("Meteo della tua città", "Ctrl+M", "main"),
     "search":        ("Ricerca", "Ctrl+F", "main"),
     "history":       ("Cronologia", "Ctrl+H", "main"),
     "favorites":     ("Articoli salvati (preferiti)", "Ctrl+D", "main"),

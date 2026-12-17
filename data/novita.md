@@ -1,5 +1,14 @@
 # Novità di KILLA NEWS
 
+## Versione 2.0.0 (17 dicembre 2026)
+- Aggiunto: «La tua radio» (Ctrl+3), un notiziario fatto per te. Parte la sigla, poi il saluto, il meteo della tua città e le notizie delle sezioni che hai scelto, lette da due voci che si alternano. Con Spazio metti in pausa, con Alt+Freccia giù passi alla notizia dopo, con Ctrl+O apri quella in onda.
+- Aggiunto: se più giornali danno la stessa notizia, alla radio la senti una volta sola, e ti viene detto chi altro ne parla. Le notizie di cui parlano più giornali arrivano per prime.
+- Aggiunto: «Ascolta solo le novità dall'ultimo ascolto», per non risentire le notizie già ascoltate.
+- Aggiunto: «La tua zona», le notizie dei giornali locali della tua regione, dentro la radio.
+- Aggiunto: meteo della tua città (Ctrl+M), adesso e per quattro giorni. I dati sono di Open-Meteo.
+- Aggiunto: gli avvisi. Scrivi una parola, per esempio la tua squadra o il tuo paese, e KILLA NEWS ti avvisa quando arriva una notizia che la contiene, anche se stai usando un altro programma. Con Ctrl+4 le leggi tutte.
+- Aggiunto: nuovo menu Radio e nuova sezione «La tua radio» nel menu laterale.
+
 ## Versione 1.6.7 (5 dicembre 2026)
 - Corretto: trovata la vera causa del blocco degli aggiornamenti. Quando KILLA NEWS è installato nella cartella Programmi, il controllo dei permessi della cartella riprovava in silenzio centinaia di migliaia di volte e il programma restava bloccato per più di dieci minuti («non risponde»). Ora il controllo è immediato e l'aggiornamento parte subito.
 - Corretto: la proposta di aggiornamento non si nasconde più dietro la finestra delle novità.

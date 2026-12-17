@@ -127,6 +127,9 @@ class NewsManager:
         if kind == "history":
             return self._run(["h.article_id IS NOT NULL"], [], order="h.last_viewed DESC",
                              include_deleted=True, limit=2000)
+        if kind == "alerts":
+            from .alerts import Alerts
+            return Alerts(self, self.settings).articles(_since(days=7))[:self._limit()]
         if kind == "search":
             return self.search(**view.get("params", {}))
         return []

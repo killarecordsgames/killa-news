@@ -17,6 +17,7 @@ log = logging.getLogger(__name__)
 
 SVSF_ASYNC = 1
 SVSF_PURGE = 2
+SVSF_IS_XML = 8
 SVSF_IS_NOT_XML = 16
 SRSE_DONE = 1
 
@@ -45,6 +46,12 @@ class Voice:
         return f"Voice({self.name!r})"
 
 
+def _voice_key(voice):
+    """«Microsoft Elsa Desktop» e «Microsoft Elsa» sono la stessa persona."""
+    words = [w for w in voice.name.lower().replace("-", " ").split() if w not in ("microsoft", "desktop", "mobile")]
+    return words[0] if words else voice.name
+
+
 class NullBackend:
     """Nessuna sintesi disponibile (sistemi diversi da Windows o SAPI assente)."""
     available = False
@@ -64,6 +71,13 @@ class NullBackend:
 
     def speak(self, text):
         pass
+
+    def set_second_voice(self, voice_id):
+        pass
+
+    def speak_second(self, text):
+        """Legge con la seconda voce (quella della radio); se non esiste usa la voce normale."""
+        self.speak(text)
 
     def is_done(self):
         return True
@@ -94,6 +108,9 @@ class SapiBackend:
             self._client = comtypes.client
             self.voice = comtypes.client.CreateObject("SAPI.SpVoice")
         self._voices = None
+        self._main = None      # voce scelta nelle Impostazioni
+        self._second = None    # seconda voce della radio (None = stessa voce con tono più basso)
+        self._second_mode = ""
 
     def _create(self, progid):
         if hasattr(self._client, "Dispatch"):
@@ -153,6 +170,7 @@ class SapiBackend:
             if v.id == voice_id:
                 try:
                     self.voice.Voice = v.token
+                    self._main = v
                     return True
                 except Exception:
                     log.exception("Voce non utilizzabile: %s", v.name)
@@ -165,8 +183,41 @@ class SapiBackend:
     def set_volume(self, volume):
         self.voice.Volume = max(0, min(100, int(volume)))
 
+    def set_second_voice(self, voice_id):
+        """'' = un'altra voce italiana, se c'è; 'no' = una voce sola; altrimenti l'id della voce."""
+        self._second, self._second_mode = None, voice_id
+        if voice_id == "no":
+            return
+        main = self._main.id if self._main else ""
+        if voice_id:
+            options = [v for v in self.voices() if v.id == voice_id and v.id != main]
+        else:
+            options = [v for v in self.voices() if v.is_italian and v.id != main
+                       and not (self._main and _voice_key(v) == _voice_key(self._main))]
+        self._second = options[0] if options else None
+
+    def _use(self, voice):
+        if voice is None:
+            return
+        try:
+            self.voice.Voice = voice.token
+        except Exception:
+            log.exception("Voce non utilizzabile: %s", voice.name)
+
     def speak(self, text):
+        if self._second:
+            self._use(self._main)
         self.voice.Speak(text, SVSF_ASYNC | SVSF_IS_NOT_XML)
+
+    def speak_second(self, text):
+        if self._second_mode == "no":
+            self.speak(text)
+        elif self._second and self._main:
+            self._use(self._second)
+            self.voice.Speak(text, SVSF_ASYNC | SVSF_IS_NOT_XML)
+        else:
+            self._use(self._main)
+            self.voice.Speak(f'<pitch middle="-6">{_xml_escape(text)}</pitch>', SVSF_ASYNC | SVSF_IS_XML)
 
     def is_done(self):
         try:
@@ -262,6 +313,8 @@ class NvdaBackend(NullBackend):
         self._last_text = ""
         self._paused = False
         self._ssml_ok = True
+        self._one_voice = False
+        self._last_lower = False
 
     @property
     def available(self):
@@ -281,22 +334,33 @@ class NvdaBackend(NullBackend):
     def set_voice(self, voice_id):
         return voice_id == NVDA_VOICE_ID
 
-    def speak(self, text):
+    def set_second_voice(self, voice_id):
+        self._one_voice = voice_id == "no"
+
+    def speak_second(self, text):
+        self.speak(text, lower=not self._one_voice)
+
+    def speak(self, text, lower=False):
         import ctypes
         with self._lock:
             self._gen += 1
             gen = self._gen
             self._done = False
             self._estimated_end = None
-            self._last_text = text
+            self._last_text, self._last_lower = text, lower
             self._paused = False
         if self._ssml_ok and hasattr(self.lib, "nvdaController_speakSsml"):
-            ssml = "<speak>" + _xml_escape(text) + "</speak>"
+            plain = "<speak>" + _xml_escape(text) + "</speak>"
+            ssml = plain.replace("<speak>", '<speak><prosody pitch="75%">').replace(
+                "</speak>", "</prosody></speak>") if lower else plain
 
             def work():
                 try:
                     res = self.lib.nvdaController_speakSsml(ctypes.c_wchar_p(ssml), _SYMBOL_LEVEL_UNCHANGED,
                                                            _PRIORITY_NORMAL, False)
+                    if res != 0 and lower and gen == self._gen:  # tono non accettato: voce normale
+                        res = self.lib.nvdaController_speakSsml(ctypes.c_wchar_p(plain), _SYMBOL_LEVEL_UNCHANGED,
+                                                               _PRIORITY_NORMAL, False)
                 except Exception:
                     log.exception("speakSsml di NVDA non riuscito")
                     res = -1
@@ -348,7 +412,7 @@ class NvdaBackend(NullBackend):
             text = self._last_text
             self._paused = False
             if text:
-                self.speak(text)
+                self.speak(text, self._last_lower)
 
     def purge(self):
         with self._lock:
@@ -393,14 +457,21 @@ class MultiBackend:
     def set_volume(self, volume):
         self.sapi.set_volume(volume)
 
-    def speak(self, text):
+    def set_second_voice(self, voice_id):
+        self.sapi.set_second_voice(voice_id)
+        self.nvda.set_second_voice(voice_id)
+
+    def speak_second(self, text):
+        self.speak(text, second=True)
+
+    def speak(self, text, second=False):
         if self.use_nvda and self.nvda.running():
             self._current = self.nvda
         elif self.sapi.available:
             self._current = self.sapi
         else:
             self._current = self.nvda
-        self._current.speak(text)
+        (self._current.speak_second if second else self._current.speak)(text)
 
     def is_done(self):
         return self._current.is_done()
@@ -440,6 +511,7 @@ class SpeechManager:
     def __init__(self, backend=None):
         self.backend = backend or create_backend()
         self.paragraphs = []
+        self.second = []                 # per ogni paragrafo: vero = seconda voce (solo per la radio)
         self.index = 0
         self.state = STATE_STOPPED
         self.on_state_change = None      # callback(state, index, total)
@@ -469,6 +541,12 @@ class SpeechManager:
         except Exception:
             log.exception("Impostazioni della voce non applicate")
 
+    def set_second_voice(self, voice_id):
+        try:
+            self.backend.set_second_voice(voice_id)
+        except Exception:
+            log.exception("Seconda voce non applicata")
+
     # --- controllo -------------------------------------------------------
     def _notify(self):
         if self.on_state_change:
@@ -477,8 +555,11 @@ class SpeechManager:
             except Exception:
                 log.exception("Errore nella notifica dello stato della voce")
 
-    def load(self, paragraphs, index=0):
+    def load(self, paragraphs, index=0, second=None):
         self.stop()
+        second = second or []
+        self.second = [bool(second[i]) if i < len(second) else False
+                       for i, p in enumerate(paragraphs) if p and p.strip()]
         self.paragraphs = [p for p in paragraphs if p and p.strip()]
         self.index = max(0, min(index, max(0, len(self.paragraphs) - 1)))
 
@@ -496,7 +577,8 @@ class SpeechManager:
     def _speak_current(self):
         self._started_at = time.monotonic()
         try:
-            self.backend.speak(self.paragraphs[self.index])
+            say = self.backend.speak_second if self.second[self.index:self.index + 1] == [True] else self.backend.speak
+            say(self.paragraphs[self.index])
         except Exception:
             log.exception("Errore della sintesi vocale")
             self.state = STATE_STOPPED

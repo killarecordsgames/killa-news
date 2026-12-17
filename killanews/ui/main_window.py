@@ -1,4 +1,5 @@
 """Finestra principale di KILLA NEWS."""
+import datetime
 import logging
 import os
 import threading
@@ -10,6 +11,7 @@ import wx
 from .. import app_updates, changelog, config, database
 from ..catalog import TOPICS_GROUP
 from ..accessibility import announcer, announce
+from ..keyboard_manager import to_italian
 from ..models import format_date
 from . import common
 from .article_list import ArticleList
@@ -17,6 +19,7 @@ from .article_view import ReaderDialog, prepare_article
 from .common import shortcut_hint
 from .dialogs import (FoldersDialog, HelpDialog, ReportProblemDialog, SourcesDialog, TextDialog, choose_folder,
                       show_about, show_credits)
+from .radio_view import AlertsDialog, RadioSettingsDialog, listen, show_weather
 from .search_view import SearchPanel
 from .settings_view import SettingsDialog
 from .sidebar import Sidebar
@@ -94,7 +97,8 @@ class MainFrame(wx.Frame):
             "prev_pane": lambda: self.cycle_pane(-1), "settings": self.open_settings, "sources": self.open_sources,
             "help": self.show_help, "save": self.toggle_save, "read": lambda: self.open_selected(start_reading=True),
             "stop_speech": self.stop_speech, "download": self.download_selected, "open_original": self.open_original,
-            "print": self.print_selected,
+            "print": self.print_selected, "radio": self.listen_radio, "weather": lambda: show_weather(self, self.core),
+            "alerts_view": self.show_alerts,
         }
         extra = {
             "open": lambda: self.open_selected(), "to_read": self.toggle_to_read, "move_folder": self.move_to_folder,
@@ -102,7 +106,8 @@ class MainFrame(wx.Frame):
             "share": self.share_selected,
             "show_to_read": lambda: self.go_section("to_read"), "show_offline": lambda: self.go_section("offline"),
             "folders": self.manage_folders, "failed_sources": self.show_failed, "update_source": self.update_selected_source,
-            "follow_topic": self.follow_topic,
+            "follow_topic": self.follow_topic, "radio_new": lambda: self.listen_radio(only_new=True),
+            "radio_settings": self.radio_settings, "alerts_edit": self.edit_alerts,
             "backup": self.backup_now, "about": lambda: show_about(self), "exit": self.Close,
             "remove_history": self.remove_from_history, "clear_history": self.clear_history,
             "report": self.report_problem, "credits": lambda: show_credits(self),
@@ -177,6 +182,16 @@ class MainFrame(wx.Frame):
         m.AppendSeparator()
         item(m, "follow_topic", "&Segui un argomento dal web (squadre, sport minori, città)...")
         bar.Append(m, "F&onti")
+        m = wx.Menu()
+        item(m, "radio", "&Ascolta il notiziario")
+        item(m, "radio_new", "Ascolta solo le &novità dall'ultimo ascolto")
+        item(m, "weather", "&Meteo della tua città")
+        m.AppendSeparator()
+        item(m, "alerts_view", "N&otizie dei tuoi avvisi")
+        item(m, "alerts_edit", "&Gestisci gli avvisi...")
+        m.AppendSeparator()
+        item(m, "radio_settings", "&Scegli cosa ascoltare, la città e le voci...")
+        bar.Append(m, "&Radio")
         m = wx.Menu()
         item(m, "settings", "&Impostazioni...")
         bar.Append(m, "&Strumenti")
@@ -798,6 +813,79 @@ class MainFrame(wx.Frame):
         if art:
             common.print_article(self, self.core, self.core.news.get_article(art.id))
 
+    # ================================================================== la tua radio e gli avvisi
+    def listen_radio(self, only_new=False):
+        listen(self, self.core, self._open_from_radio, only_new=only_new)
+
+    def _open_from_radio(self, parent, article_id, ids):
+        article = prepare_article(parent, self.core, article_id)
+        if article is None:
+            common.error(parent, "L'articolo non è più disponibile.")
+            return
+        dlg = ReaderDialog(parent, self.core, article, ids)
+        dlg.ShowModal()
+        dlg.Destroy()
+
+    def radio_settings(self):
+        dlg = RadioSettingsDialog(self, self.core)
+        ok = dlg.ShowModal() == wx.ID_OK
+        dlg.Destroy()
+        announce("Impostazioni della radio salvate" if ok else "Impostazioni non modificate")
+
+    def show_alerts(self):
+        if not self.core.alerts.all():
+            self.edit_alerts()
+            if not self.core.alerts.all():
+                return
+        self.go_key("alerts")
+
+    def edit_alerts(self):
+        dlg = AlertsDialog(self, self.core)
+        dlg.ShowModal()
+        changed = dlg.changed
+        dlg.Destroy()
+        if changed and (self.current_view or {}).get("kind") == "alerts":
+            self.load_view(self.current_view)
+
+    def check_alerts(self, summary):
+        """Dopo un aggiornamento avvisa delle notizie che contengono le parole scelte."""
+        if summary.offline or not summary.new_articles or not self.core.alerts.all():
+            return
+        day_ago = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=24)).isoformat()
+        try:
+            found = self.core.alerts.new_since(summary.started_at, day_ago)
+        except Exception:
+            log.exception("Errore nel controllo degli avvisi")
+            return
+        if not found:
+            return
+        alert, art = found[0]
+        message = f"Avviso, {alert}: {art.title}, da {art.source_name}."
+        if len(found) == 2:
+            message += " E un'altra notizia dei tuoi avvisi."
+        elif len(found) > 2:
+            message += f" E altre {len(found) - 1} notizie dei tuoi avvisi."
+        combo = to_italian(self.core.keyboard.get("alerts_view"))
+        self._say_alert(f"{message} Per leggere premi {combo}.", message)
+
+    def _say_alert(self, message, short):
+        if not self:
+            return
+        active = wx.GetActiveWindow() is not None
+        if not active and self.core.settings.get("alerts_windows", True):
+            try:
+                from wx import adv
+                adv.NotificationMessage(config.APP_NAME, short, self).Show(timeout=10)
+                self.set_status(message)
+                return
+            except Exception:
+                log.exception("Notifica di Windows non disponibile")
+        if self.core.speech.state == "in lettura":   # non si parla sopra la radio o un articolo
+            self.set_status(message)
+            wx.CallLater(3000, self._say_alert, message, short)
+            return
+        announce(message)
+
     def stop_speech(self):
         self.core.speech.stop()
         announce("Lettura interrotta")
@@ -868,6 +956,7 @@ class MainFrame(wx.Frame):
             announce(message)
         else:
             self.set_status(message)
+        self.check_alerts(summary)
         if summary.new_articles and self.core.settings.get("notify_windows"):
             try:
                 import wx.adv

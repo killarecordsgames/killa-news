@@ -5,11 +5,18 @@ Invio: porta il focus all'elenco delle notizie (o apre Cerca/Impostazioni)."""
 import wx
 
 SECTION_ORDER = [
-    ("home", "Prima pagina"), ("all", "Tutti i giornali"), ("italia", "Italia"), ("international", "Giornali internazionali"),
+    ("home", "Prima pagina"), ("radio", "La tua radio"), ("all", "Tutti i giornali"), ("italia", "Italia"), ("international", "Giornali internazionali"),
     ("cronaca", "Cronaca"), ("economia", "Economia e finanza"), ("sport", "Sport"), ("tecnologia", "Tecnologia"),
     ("cultura", "Cultura e spettacolo"), ("salute", "Salute e benessere"), ("local", "Giornali locali"),
     ("saved", "Articoli salvati"), ("history", "Cronologia"), ("search", "Cerca"), ("settings", "Impostazioni"),
     ("killa", "Killa Records"),
+]
+
+# Voci della sezione La tua radio: (azione, testo)
+RADIO_ITEMS = [
+    ("radio", "Ascolta il notiziario"), ("radio_new", "Ascolta solo le novità dall'ultimo ascolto"),
+    ("weather", "Meteo della tua città"), ("radio_settings", "Scegli cosa ascoltare, la città e le voci"),
+    ("alerts_edit", "Gestisci gli avvisi"),
 ]
 
 # Voci della sezione Killa Records: (azione, testo)
@@ -103,6 +110,15 @@ class Sidebar(wx.Panel):
                     item = self._add(root, label, {"kind": "search_panel", "title": "Cerca", "key": "search"})
                 elif key == "settings":
                     item = self._add(root, label, {"kind": "settings", "title": "Impostazioni", "key": "settings"})
+                elif key == "radio":
+                    item, rview = self._choices_node(root, label, "La tua radio", "radio")
+                    for action, text in RADIO_ITEMS:
+                        self._add(item, text, {"kind": "action", "action": action, "title": text,
+                                               "key": f"radio:{action}"})
+                        rview["choices"].append((text, f"action:{action}"))
+                    view = {"kind": "alerts", "title": "Notizie dei tuoi avvisi (ultimi 7 giorni)", "key": "alerts"}
+                    self._add(item, "Notizie dei tuoi avvisi", view)
+                    rview["choices"].append(("Notizie dei tuoi avvisi", "alerts"))
                 elif key == "killa":
                     item, kview = self._choices_node(root, label, "Killa Records", "killa")
                     for action, text in KILLA_ITEMS:

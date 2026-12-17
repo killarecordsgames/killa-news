@@ -49,6 +49,17 @@ def guide_text(core):
         "fornisce solo un estratto, il lettore lo dice chiaramente e offre il collegamento alla fonte originale.",
         "Esc nel lettore: se la voce sta parlando la interrompe, altrimenti chiude la finestra.",
         "",
+        "LA TUA RADIO",
+        "La tua radio è un notiziario fatto per te: saluto, meteo della tua città e notizie delle sezioni che hai "
+        "scelto, lette da due voci che si alternano. Se più giornali danno la stessa notizia la senti una volta sola, "
+        "con il nome di chi altro ne parla. Durante l'ascolto: Spazio per la pausa, Alt+Freccia giù e Alt+Freccia su "
+        "per passare da una notizia all'altra, Ctrl+O per aprire la notizia in onda, Ctrl+S per salvarla, Esc per "
+        "chiudere. Città, sezioni e voci si scelgono dal menu Radio.",
+        "",
+        "GLI AVVISI",
+        "Dal menu Radio, Gestisci gli avvisi, scrivi le parole che ti interessano: quando arriva una notizia che le "
+        "contiene, KILLA NEWS te lo dice. Funziona mentre KILLA NEWS è aperto, anche se stai usando un altro programma.",
+        "",
         "AGGIORNAMENTO DELLE NOTIZIE",
         "Le fonti si aggiornano da sole in background (impostazione predefinita: ogni 15 minuti). "
         "L'elenco che stai leggendo non viene mai ricaricato da solo, per non spostare il focus: quando "
@@ -62,7 +73,7 @@ def guide_text(core):
     lines += [
         "Esc: torna indietro, chiude la ricerca o la finestra secondaria",
         "F6 e Maiusc+F6: spostamento tra menu delle sezioni, ricerca ed elenco",
-        "Alt: barra dei menu (File, Visualizza, Articolo, Preferiti, Fonti, Strumenti, Killa Records, Aiuto)",
+        "Alt: barra dei menu (File, Visualizza, Articolo, Preferiti, Fonti, Radio, Strumenti, Killa Records, Aiuto)",
         "",
         "KILLA RECORDS",
         "Nel menu Killa Records e nell'ultima sezione del menu laterale trovi: Segnala un problema (la "

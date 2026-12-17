@@ -4,12 +4,14 @@ import logging
 import logging.handlers
 
 from . import config, database
+from .alerts import Alerts
 from .catalog import Catalog
 from .download_manager import DownloadManager
 from .favorites_manager import FavoritesManager
 from .history_manager import HistoryManager
 from .keyboard_manager import KeyboardManager
 from .news_manager import NewsManager
+from .radio import Radio
 from .settings_manager import SettingsManager
 from .stats import Stats
 from .speech_manager import SpeechManager
@@ -37,6 +39,8 @@ class Core:
         self.catalog = Catalog(self.db)
         self.catalog.ensure_loaded(self.settings)
         self.news = NewsManager(self.db, self.settings)
+        self.radio = Radio(self.news, self.settings)
+        self.alerts = Alerts(self.news, self.settings)
         self.favorites = FavoritesManager(self.db)
         self.history = HistoryManager(self.db, self.settings)
         self.downloads = DownloadManager(self.db, self.settings)
@@ -50,6 +54,7 @@ class Core:
     def apply_speech_settings(self):
         self.speech.apply_settings(self.settings.get("voice_id", ""), self.settings.get("speech_rate", 0),
                                    self.settings.get("speech_volume", 100))
+        self.speech.set_second_voice(self.settings.get("radio_second_voice", ""))
 
     def create_updater(self, on_start=None, on_done=None):
         self.updater = Updater(

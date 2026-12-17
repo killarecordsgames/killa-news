@@ -28,7 +28,8 @@ UNHANDLED = []
 
 
 def step(fn):
-    STEPS.append(fn)
+    if fn.__name__ not in os.environ.get("KILLANEWS_SALTA", "").split(","):
+        STEPS.append(fn)
     return fn
 
 
@@ -163,7 +164,7 @@ def main():
         frame.export_selected = frame.export_selected  # presente
         frame.rebuild_accelerators()
         menubar = frame.GetMenuBar()
-        assert menubar.GetMenuCount() == 8
+        assert menubar.GetMenuCount() == 9
         state["art"] = art
 
     @step
@@ -340,6 +341,86 @@ def main():
         assert view["key"] == f"source:{triggered[0]}", view
         feed = core.catalog.feeds(triggered[0])[0]
         assert feed["category_id"] == "sport/basket" and "news.google.com" in feed["url"], dict(feed)
+
+    @step
+    def radio():
+        from killanews import meteo
+        from killanews.ui import radio_view as rv
+        frame.go_section("radio")
+        keys = [k for _, k in frame.list.choices]
+        assert keys[0] == "action:radio" and keys[-1] == "alerts", keys
+        core.settings.update({"radio_city": {"name": "Verona", "region": "Veneto", "lat": 45.4, "lon": 11.0},
+                              "radio_sections": ["home", "locale", "sport", "economia"]})
+        meteo._cache[(45.4, 11.0)] = (__import__("time").time(), test_core.METEO)
+        opened = []
+        real = rv.RadioDialog.ShowModal
+        real_wait = rv.common.run_with_wait
+        rv.common.run_with_wait = lambda parent, msg, work: (work(), None, False)
+
+        def script(dlg):
+            titles = [dlg.list.GetString(i) for i in range(dlg.list.GetCount())]
+            assert titles[0] == "Meteo" and "La Juventus vince in Champions League" in titles, titles
+            dlg.play_from(0)
+            assert core.speech.state == "in lettura" and dlg.status.GetLabel().startswith("In onda: Buon"), dlg.status.GetLabel()
+            dlg.next()
+            assert "Meteo" in dlg.status.GetLabel()
+            dlg.next()
+            assert len(dlg.heard) == 1
+            dlg.toggle()
+            assert core.speech.state == "in pausa" and dlg.status.GetLabel() == "In pausa"
+            dlg.toggle()
+            assert core.speech.state == "in lettura"
+            dlg.save_current()
+            assert core.news.get_article(dlg.heard[0]).saved
+            dlg.open_article = lambda parent, aid, ids: opened.append((aid, ids))
+            here = dlg.position
+            dlg.open_current()
+            assert opened[0][0] == dlg.heard[0] and core.speech.state == "ferma"
+            dlg.toggle()
+            assert dlg.position == here and core.speech.state == "in lettura"
+            dlg.previous()
+            assert dlg.position < here
+            dlg.play_from(len(dlg.items) - 1)
+            import time
+            time.sleep(.2)
+            while core.speech.state != "ferma":
+                core.speech.tick()
+                time.sleep(.05)
+            assert dlg.finished and dlg.status.GetLabel() == "Notiziario finito"
+            dlg.close()
+            return wx.ID_CANCEL
+        rv.RadioDialog.ShowModal = script
+        try:
+            frame.run_action("radio")
+        finally:
+            rv.RadioDialog.ShowModal = real
+            rv.common.run_with_wait = real_wait
+        assert len(core.settings.get("radio_heard")) == 1 and core.speech.state == "ferma"
+        d = rv.RadioSettingsDialog(frame, core)
+        assert "Verona" in d.b_city.GetLabel() and d.checks["sport"].GetValue() and not d.checks["salute"].GetValue()
+        d.Destroy()
+
+    @step
+    def alerts():
+        from killanews.ui import main_window as mw, radio_view as rv
+        from killanews.updater import UpdateSummary
+        core.alerts.add("juventus")
+        d = rv.AlertsDialog(frame, core)
+        assert d.list.GetCount() == 1 and d.b_del.IsEnabled()
+        d.Destroy()
+        frame.show_alerts()
+        assert frame.current_view["key"] == "alerts" and [a.title for a in frame.list.articles] == [
+            "La Juventus vince in Champions League"], frame.list.articles
+        said, real = [], frame._say_alert
+        frame._say_alert = lambda m, s: said.append(m)
+        try:
+            frame.check_alerts(UpdateSummary(started_at="2000-01-01T00:00:00+00:00", new_articles=3))
+            frame.check_alerts(UpdateSummary(started_at="2999-01-01T00:00:00+00:00", new_articles=3))
+        finally:
+            frame._say_alert = real
+        assert said == ["Avviso, juventus: La Juventus vince in Champions League, da Giornale di Prova. "
+                        "Per leggere premi Ctrl+4."], said
+        frame._say_alert("prova", "prova")
 
     @step
     def update_done():

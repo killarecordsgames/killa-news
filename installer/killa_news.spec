@@ -16,6 +16,7 @@ datas = [
     (os.path.join(ROOT, "data", "novita.md"), "data"),
     (os.path.join(ROOT, "assets", "*.ico"), "assets"),
     (os.path.join(ROOT, "assets", "*.png"), "assets"),
+    (os.path.join(ROOT, "assets", "*.wav"), "assets"),
 ]
 binaries = [(dll, "lib") for dll in glob.glob(os.path.join(ROOT, "lib", "*.dll"))]
 hiddenimports = ["win32com", "win32com.client", "pythoncom", "pywintypes", "wx.adv", "wx.html"]
