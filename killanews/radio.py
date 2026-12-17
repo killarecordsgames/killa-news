@@ -89,7 +89,6 @@ def summary(article, title, max_len=320):
     truncated = bool(re.search(r"(…|\.\.\.)\]?\)?\s*$", text))
     text = re.sub(r"\s*(\[?(…|\.\.\.)\]?|Continua a leggere.*|Leggi tutto.*|L'articolo .{0,200} proviene da .*)$", "", text,
                   flags=re.I)
-    truncated = truncated or not re.search(r"[.!?][\"”»')]?$", text)
     if len(text) < 40 or "news.google." in (article.link or ""):
         return ""
     w, t = words(text), words(title)
@@ -108,8 +107,6 @@ def summary(article, title, max_len=320):
     if len(out) > max_len + 120:
         cut = out[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:")
         out = cut + "…"
-    if truncated and len(phrases) == 1 and not re.search(r"[.!?][\"”»')]?$", out):
-        out += "…"
     return _dot(out)
 
 
