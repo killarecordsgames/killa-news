@@ -26,6 +26,9 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
 sys.path.insert(0, RADICE)
 os.environ.setdefault("KILLANEWS_DATA_DIR", tempfile.mkdtemp())
+os.environ["TZ"] = "Europe/Rome"      # «oggi» e «domani» dei treni sono quelli italiani
+if hasattr(time, "tzset"):
+    time.tzset()
 from killanews import meteo, treni  # noqa: E402
 from killanews.core import Core  # noqa: E402
 from killanews import updater as aggiornatore  # noqa: E402
