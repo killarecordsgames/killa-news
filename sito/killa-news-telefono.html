@@ -137,6 +137,11 @@ a{color:var(--viola)}
     <div class="riga"><button id="scollega">Scollega questo telefono</button><button id="cancella">Cancella i dati dal server</button></div>
     <p id="confermaBox" hidden><button id="conferma">Sì, cancella i dati dal server</button></p>
   </div>
+  <h2 id="t-notifiche">Notifiche, anche a telefono bloccato</h2>
+  <p>Quando esce una notizia sui tuoi argomenti, o c'è un problema sulla linea del tuo treno, ti arriva una notifica. Controlliamo ogni volta che arrivano notizie nuove, cioè ogni mezz'ora circa.</p>
+  <label class="spunta"><input type="checkbox" id="notTreni" checked> Anche i treni: avvisami se c'è un problema sulle linee dei miei argomenti, per esempio Milano Verona</label>
+  <div class="riga"><button id="notAttiva" class="forte">Attiva le notifiche</button><button id="notSpegni" hidden>Spegni le notifiche</button></div>
+  <p id="notInfo" class="info" role="status"></p>
   <h2>Cosa ascoltare alla radio</h2>
   <div id="spunte"></div>
   <div id="installa"><h2>Mettila tra le tue app</h2>
@@ -173,7 +178,7 @@ a{color:var(--viola)}
 (function(){
 "use strict";
 var BASE="https://raw.githubusercontent.com/killarecordsgames/killa-news/telefono-dati/",BPS=6000;
-var VERSIONE=3;
+var VERSIONE=4;
 var $=function(i){return document.getElementById(i)},D=null,vista="",quante=25,mem={};
 function leggi(k,v){try{var x=localStorage.getItem("kn-"+k);return x===null?(k in mem?mem[k]:v):JSON.parse(x);}catch(e){return k in mem?mem[k]:v;}}
 function scrivi(k,v){mem[k]=v;try{localStorage.setItem("kn-"+k,JSON.stringify(v));}catch(e){}}
@@ -193,8 +198,8 @@ function carica(forza){
     if(d.v!==1||!d.notizie)throw 0;
     // pagina vecchia rimasta aperta (per esempio come app sulla schermata Home): si ricarica da sola, una volta, se non si sta ascoltando o leggendo
     if(d.pv>VERSIONE&&$("audio").paused&&vista!=="articolo"){var gia="";try{gia=sessionStorage.getItem("kn-pv");sessionStorage.setItem("kn-pv",String(d.pv));}catch(e){}
-      if(gia!==String(d.pv)){location.replace(location.pathname+"?v="+d.pv+location.hash);throw 0;}}
-    var nuovo=!D||d.ora!==D.ora;D=d;inCarico=null;if(nuovo){scrivi("dati",d);prepara();}return nuovo;
+      if(gia!==String(d.pv)){location.replace(location.pathname+"?v="+d.pv+(location.search?"&"+location.search.slice(1):"")+location.hash);throw 0;}}
+    var nuovo=!D||d.ora!==D.ora;D=d;inCarico=null;if(nuovo){scrivi("dati",d);prepara();}daNotifica();return nuovo;
   }).catch(function(e){inCarico=null;if(!D){var v=leggi("dati",null);if(v){D=v;prepara();di("Sei senza connessione: vedi le notizie delle "+orario(v.ora)+".");return false;}}throw e;});
   return inCarico;
 }
@@ -206,6 +211,13 @@ function prepara(){
   D.sezioni.slice(0,1).concat([["argomenti","I tuoi argomenti"],["zona","La tua zona"],["meteo","Meteo"],["treni","Treni"],["tutte","Tutti i giornali"]],D.sezioni.slice(1)).forEach(function(x){var o=el("option",x[1]);o.value=x[0];s.append(o);});
   s.value=ora;if(!s.value)s.value="home";
   scelte();disegna();radioPronta=null;if(vista==="radio")preparaRadio();
+}
+var richiesta=null;try{richiesta=new URLSearchParams(location.search);}catch(e){}
+function daNotifica(){ // aperta toccando una notifica: si va dritti alla notizia o ai treni
+  if(!richiesta||!D)return;var n=richiesta.get("n"),s=richiesta.get("s");richiesta=null;
+  try{history.replaceState(null,"",location.pathname+location.hash);}catch(e){}
+  if(s==="treni"){$("sezione").value="treni";scrivi("sezione","treni");location.hash="notizie";disegna();return;}
+  var x=n&&D.notizie.filter(function(y){return y.i===n;})[0];if(x)apri(x,"notizie");
 }
 function citta(){return leggi("citta",null);}
 function regione(){var c=citta();if(!c||!D)return "";for(var r in D.citta)if(D.citta[r].some(function(x){return x[1]===c.s;}))return r;return "";}
@@ -283,9 +295,9 @@ $("condividi").onclick=function(){
 };
 
 /* ---------- servizio: articolo intero e sincronizzazione ---------- */
-function servizio(corpo){
+function servizio(corpo,fn){
   var k=window.KILLA_SUPABASE_KEY,u=window.KILLA_SUPABASE_URL;if(!k||!u)return Promise.reject({errore:"servizio"});
-  return fetch(u.replace(/\/$/,"")+"/functions/v1/killa-news-telefono",{method:"POST",headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},body:JSON.stringify(corpo)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});
+  return fetch(u.replace(/\/$/,"")+"/functions/v1/"+(fn||"killa-news-telefono"),{method:"POST",headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},body:JSON.stringify(corpo)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});
 }
 var testi={};
 function sciogli(t){if(t.indexOf("&")<0)return t;var x=document.createElement("textarea");x.innerHTML=t.replace(/</g,"&lt;");return x.value;}
@@ -316,12 +328,13 @@ function applica(m){
   var gia={};salvate().forEach(function(x){gia[x.l]=x;});
   scrivi("salvate",Object.keys(m.s).filter(function(k){return !m.s[k].x;}).sort(function(p,q){return m.s[q].t-m.s[p].t;}).map(function(k){
     var v=m.s[k].v,d=D&&D.notizie.filter(function(n){return n.l===k;})[0];return gia[k]||{i:impronta(k),t:v.t,f:v.f,l:k,q:v.q,d:v.d,x:d?d.x:intero(k)?1:undefined,s:[]};}));
+  avvisiCambiati();
   if(D){argomenti();if(vista==="notizie"&&document.activeElement===document.body)disegna();}if(vista==="salvate")disegnaSalvate();
 }
 var INTERI="ansa.it agi.it adnkronos.com rainews.it ilgiornale.it avvenire.it iltempo.it ilpost.it corrieredellosport.it tuttosport.com sport.sky.it eurosport.it hwupgrade.it hdblog.it wired.it veronasera.it rsi.ch vaticannews.va it.euronews.com".split(" ");
 function intero(l){try{var h=new URL(l).hostname;return INTERI.some(function(s){return h===s||h.slice(-s.length-1)==="."+s;});}catch(e){return false;}}
 var attesaS=null,inSincro=null;
-function cambiato(){if(!leggi("codice",""))return;fotografa();clearTimeout(attesaS);attesaS=setTimeout(function(){sincronizza();},1500);}
+function cambiato(){avvisiCambiati();if(!leggi("codice",""))return;fotografa();clearTimeout(attesaS);attesaS=setTimeout(function(){sincronizza();},1500);}
 function sincronizza(){
   var c=leggi("codice","");if(!c)return Promise.resolve();if(inSincro)return inSincro;
   return inSincro=servizio({azione:"sincronizza",codice:c,dati:fotografa()}).then(function(j){
@@ -332,6 +345,37 @@ function sincronizza(){
     if(e&&e.errore==="codice"){scrivi("codice","");mostraCodice();di("Questo codice non esiste più: i dati sono stati cancellati dal server. Sul telefono c'è ancora tutto.");}
     else $("statoSincro").textContent="Sincronizzazione non riuscita. Riprovo più tardi.";});
 }
+/* ---------- notifiche ---------- */
+function senzaHome(){return /iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.standalone!==true;}
+function b64(s){var p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function statoNotifiche(t){var on=!!leggi("notifiche",0);$("notAttiva").hidden=on;$("notSpegni").hidden=!on;if(t!==undefined)$("notInfo").textContent=t;}
+function iscrizione(crea){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return Promise.reject("nonsupporta");
+  return navigator.serviceWorker.register("/sw.js").then(function(){return navigator.serviceWorker.ready;}).then(function(reg){
+    return reg.pushManager.getSubscription().then(function(s){
+      if(s||!crea)return s;
+      return servizio({azione:"chiave"},"killa-push").then(function(d){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(d.chiave)});});});});
+}
+function mandaAvvisi(s){var j=s.toJSON();return servizio({azione:"avvisi",endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,parole:leggi("argomenti",[]),treni:$("notTreni").checked});}
+$("notAttiva").onclick=function(){
+  var b=this;
+  if(senzaHome()){statoNotifiche("Sull'iPhone le notifiche arrivano solo se KILLA NEWS è sulla schermata Home. Più sotto trovi come aggiungerla: poi aprila da lì e torna qui.");return;}
+  b.disabled=true;statoNotifiche("Attivo le notifiche…");
+  Notification.requestPermission().then(function(p){
+    if(p!=="granted")throw "negato";return iscrizione(true);
+  }).then(function(s){return mandaAvvisi(s);}).then(function(j){
+    b.disabled=false;scrivi("notifiche",1);
+    statoNotifiche(j.parole&&j.parole.length?"Notifiche attive per: "+j.parole.join(", ")+".":"Notifiche attive. Adesso scrivi i tuoi argomenti qui sopra: ti avvisiamo quando escono notizie che li contengono.");$("notSpegni").focus();
+  }).catch(function(e){b.disabled=false;statoNotifiche(e==="negato"?"Le notifiche sono bloccate. Permettile nelle impostazioni del telefono, alla voce di KILLA NEWS o del browser, poi riprova.":e==="nonsupporta"?"Questo browser non permette le notifiche. Prova con Chrome, o sull'iPhone con KILLA NEWS sulla schermata Home.":"Non riesco ad attivare le notifiche. Controlla la connessione e riprova tra poco.");});
+};
+$("notSpegni").onclick=function(){
+  iscrizione(false).then(function(s){return s?servizio({azione:"avvisi_via",endpoint:s.endpoint}):null;}).catch(function(){}).then(function(){scrivi("notifiche",0);statoNotifiche("Notifiche spente.");$("notAttiva").focus();});
+};
+var attesaN=null;
+function avvisiCambiati(){if(!leggi("notifiche",0))return;clearTimeout(attesaN);attesaN=setTimeout(function(){iscrizione(false).then(function(s){if(s)return mandaAvvisi(s);scrivi("notifiche",0);statoNotifiche();}).catch(function(){});},1200);}
+$("notTreni").checked=leggi("notTreni",true);$("notTreni").onchange=function(){scrivi("notTreni",this.checked);avvisiCambiati();};
+if(leggi("notifiche",0)&&"Notification" in window&&Notification.permission!=="granted"){scrivi("notifiche",0);}
+statoNotifiche(leggi("notifiche",0)?"Notifiche attive per i tuoi argomenti.":"");
 function mostraCodice(){var c=leggi("codice","");$("senzaCodice").hidden=!!c;$("conCodice").hidden=!c;$("mioCodice").textContent=c;$("confermaBox").hidden=true;}
 $("crea").onclick=function(){
   var b=this;b.disabled=true;scrivi("sincro",{a:{},s:{}});servizio({azione:"crea",dati:fotografa()}).then(function(j){b.disabled=false;scrivi("codice",j.codice);applica(j.dati);mostraCodice();di("Il tuo codice è "+j.codice.split("").join(" "));$("copiaCodice").focus();},function(){b.disabled=false;di("Non riesco a creare il codice. Riprova tra poco.");});
@@ -479,7 +523,7 @@ setInterval(tocca,60000);
 document.addEventListener("visibilitychange",function(){if(document.hidden)return;tocca();sincronizza();});
 mostraCodice();sincronizza();
 var salvati=leggi("ogni","30")==="mano"&&leggi("dati",null);
-if(salvati){D=salvati;prepara();}
+if(salvati){D=salvati;prepara();daNotifica();}
 else{$("avviso").textContent="Scarico le notizie…";carica().then(function(){if($("avviso").textContent==="Scarico le notizie…")$("avviso").textContent="";},function(){$("avviso").textContent="Non riesco a scaricare le notizie. Controlla la connessione e riapri la pagina.";});}
 naviga();
 })();

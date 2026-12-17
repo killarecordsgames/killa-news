@@ -1,11 +1,14 @@
 // KILLA NEWS per telefono: articolo intero e sincronizzazione di argomenti e preferiti.
 // - testo: scarica su richiesta la pagina pubblica dell'articolo e ne restituisce il testo. Solo per le testate
 //   che il catalogo di KILLA NEWS segna come leggibili per intero; niente abbonamenti; il testo non viene salvato.
+// - avvisi: chi attiva le notifiche lascia qui le sue parole (senza nome né mail); ogni 10 minuti, quando arrivano
+//   notizie nuove, si confrontano e si manda una notifica anche a telefono bloccato. Vale anche per i treni.
 // - sincronizza: unisce argomenti e preferiti di telefono e PC. Ogni persona ha un codice a caso; nel database
 //   resta solo la sua impronta, quindi dal database non si risale al codice né a chi lo usa.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { Readability } from "npm:@mozilla/readability@0.5.0";
 import { parseHTML } from "npm:linkedom@0.18.5";
+import * as webpush from "jsr:@negrel/webpush@0.5.0";
 
 const SITI = ["ansa.it", "agi.it", "adnkronos.com", "rainews.it", "ilgiornale.it", "avvenire.it", "iltempo.it", "ilpost.it",
   "corrieredellosport.it", "tuttosport.com", "sport.sky.it", "eurosport.it", "hwupgrade.it", "hdblog.it", "wired.it",
@@ -107,6 +110,140 @@ async function testo(indirizzo: string) {
   return risposta({ p: [] });
 }
 
+
+// ---------------------------------------------------------------- avvisi con notifica
+const DATI = "https://raw.githubusercontent.com/killarecordsgames/killa-news/telefono-dati/indice.json";
+const piano = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const parole = (t: string) => piano(t).match(/[a-z0-9]+/g) ?? [];
+type Notizia = { i: string; t: string; d?: string; f: string; q: number };
+type Treno = { t: string; l: string; q: number };
+
+export function pulisciParole(x: unknown): string[] {
+  const out: string[] = [];
+  for (const v of Array.isArray(x) ? x : []) {
+    const s = String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (parole(s).some((w) => w.length >= 2) && !out.some((o) => piano(o) === piano(s))) out.push(s);
+  }
+  return out.slice(0, 30);
+}
+
+export function contiene(testo: string, parola: string) {
+  const p = parole(parola), w = new Set(parole(testo));
+  return p.length > 0 && p.every((x) => w.has(x));
+}
+
+// nei treni contano solo i nomi propri (le stazioni): «Milano Verona» sì, «sospesa» no
+export function sullaLinea(titolo: string, parola: string) {
+  const w = new Set((titolo.match(/\p{Lu}[\p{L}']*/gu) ?? []).map(piano));
+  const p = parole(parola);
+  return p.length > 0 && p.every((x) => w.has(x));
+}
+
+/** Che cosa notificare a una persona: [titolo, testo, url, chiavi nuove]. */
+export function daDire(parole_: string[], treni: boolean, inviati: string[], creato: number,
+  notizie: Notizia[], aperti: Treno[], risolti: Treno[]): [string, string, string, string[]] | null {
+  const gia = new Set(inviati), nuove: string[] = [];
+  const ora = Date.now() / 1000;
+  const trovate: [string, Notizia][] = [];
+  for (const n of notizie) {
+    if (gia.has("n:" + n.i) || n.q < creato - 600 || ora - n.q > 6 * 3600) continue;
+    const p = parole_.find((x) => contiene(n.t + " " + (n.d ?? ""), x));
+    if (p) trovate.push([p, n]);
+  }
+  const vist: string[] = [];
+  const uniche = trovate.sort((a, b) => b[1].q - a[1].q).filter(([, n]) => {  // stessa notizia da più giornali: una sola
+    const w = parole(n.t).filter((x) => x.length > 3).map((x) => x.slice(0, 5));
+    const doppia = vist.some((v) => { const c = w.filter((x) => v.includes(x)).length; return c >= 3 && c * 2 >= w.length; });
+    vist.push(w.join(" "));
+    return !doppia;
+  });
+  const linee: [string, Treno, boolean][] = [];
+  if (treni) {
+    for (const t of aperti) {
+      const p = parole_.find((x) => sullaLinea(t.t, x));
+      if (p && !gia.has("t:" + t.l + "|" + t.t)) linee.push([p, t, true]);
+    }
+    for (const t of risolti) {   // «è tornata regolare» solo a chi aveva saputo del problema
+      const p = parole_.find((x) => sullaLinea(t.t, x));
+      if (p && gia.has("tl:" + t.l) && !gia.has("t:" + t.l + "|" + t.t)) linee.push([p, t, false]);
+    }
+  }
+  trovate.forEach(([, n]) => nuove.push("n:" + n.i));
+  linee.forEach(([, t]) => nuove.push("t:" + t.l + "|" + t.t, "tl:" + t.l));
+  if (!uniche.length && !linee.length) return null;
+  if (linee.length) {
+    const [, t] = linee[0];
+    const altro = linee.length - 1 + uniche.length;
+    return ["Treni: " + linee[0][0], t.t + "." + (altro ? ` E ${altro === 1 ? "un'altra novità" : `altre ${altro} novità`} sui tuoi argomenti.` : ""),
+      "/killa-news-telefono?s=treni#notizie", nuove];
+  }
+  const [p, n] = uniche[0];
+  return [`KILLA NEWS: ${p}`, `${n.t} (${n.f}).` + (uniche.length > 1 ? ` E ${uniche.length === 2 ? "un'altra notizia" : `altre ${uniche.length - 1} notizie`}.` : ""),
+    `/killa-news-telefono?n=${n.i}#notizie`, nuove];
+}
+
+const servizio = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const endpointValido = (e: unknown) => typeof e === "string" && e.length < 1000 && /^https:\/\/[a-z0-9.-]+\//i.test(e);
+
+async function avvisi(azione: string, corpo: Record<string, unknown>) {
+  const db = servizio();
+  if (azione === "avvisi_via") {
+    if (!endpointValido(corpo.endpoint)) return risposta({ errore: "iscrizione" }, 400);
+    await db.from("kn_avvisi").delete().eq("endpoint", corpo.endpoint);
+    return risposta({ ok: 1 });
+  }
+  const { endpoint, p256dh, auth } = corpo as Record<string, string>;
+  if (!endpointValido(endpoint) || typeof p256dh !== "string" || typeof auth !== "string" || p256dh.length > 200 || auth.length > 100)
+    return risposta({ errore: "iscrizione" }, 400);
+  const { count } = await db.from("kn_avvisi").select("endpoint", { count: "exact", head: true });
+  const esiste = (await db.from("kn_avvisi").select("endpoint").eq("endpoint", endpoint).maybeSingle()).data;
+  if (!esiste && (count ?? 0) > 20000) return risposta({ errore: "troppi" }, 429);
+  const riga = { endpoint, p256dh, auth, parole: pulisciParole(corpo.parole), treni: corpo.treni !== false,
+    aggiornato: new Date().toISOString() };
+  const { error } = esiste ? await db.from("kn_avvisi").update(riga).eq("endpoint", endpoint)
+    : await db.from("kn_avvisi").insert({ ...riga, creato: new Date().toISOString(), inviati: [] });
+  if (error) throw error;
+  return risposta({ ok: 1, parole: riga.parole });
+}
+
+/** Chiamata ogni 10 minuti dal database. Chiunque la chiami non cambia niente: lavora solo se ci sono notizie nuove. */
+async function controlla() {
+  const db = servizio();
+  const stato = (await db.from("kn_avvisi_stato").select("ora, giro").eq("id", 1).maybeSingle()).data;
+  if (stato && Date.now() - new Date(stato.giro).getTime() < 4 * 60000) return risposta({ fatto: 0, motivo: "presto" });
+  await db.from("kn_avvisi_stato").upsert({ id: 1, ora: stato?.ora ?? 0, giro: new Date().toISOString() });
+  const d = await (await fetch(DATI + "?t=" + Date.now(), { signal: AbortSignal.timeout(20000) })).json();
+  if (!d?.notizie || d.ora === stato?.ora) return risposta({ fatto: 0, motivo: "niente di nuovo" });
+  const T = d.treni ?? { a: [], f: [] };
+  const cfg = (await db.from("push_config").select("vapid_private").eq("id", 1).single()).data;
+  const server = await webpush.ApplicationServer.new({ contactInformation: "mailto:info@killarecordsgames.com",
+    vapidKeys: await webpush.importVapidKeys(JSON.parse(cfg!.vapid_private)) });
+  let inviate = 0, persone = 0;
+  for (let da = 0; ; da += 500) {
+    const { data: righe, error } = await db.from("kn_avvisi").select("endpoint, p256dh, auth, parole, treni, inviati, creato")
+      .order("endpoint").range(da, da + 499);
+    if (error) throw error;
+    for (const r of righe ?? []) {
+      persone++;
+      const cosa = daDire(r.parole ?? [], r.treni, r.inviati ?? [], new Date(r.creato).getTime() / 1000, d.notizie, T.a ?? [], T.f ?? []);
+      if (!cosa) continue;
+      const [titolo, testo, url, nuove] = cosa;
+      try {
+        // deno-lint-ignore no-explicit-any
+        await server.subscribe({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }).pushTextMessage(JSON.stringify({ titolo, testo, url }), { ttl: 3 * 3600 } as any);
+        inviate++;
+        await db.from("kn_avvisi").update({ inviati: [...nuove, ...(r.inviati ?? [])].slice(0, 400) }).eq("endpoint", r.endpoint);
+      } catch (e) {
+        if (e instanceof webpush.PushMessageError && e.isGone()) await db.from("kn_avvisi").delete().eq("endpoint", r.endpoint);
+        else console.error("notifica non inviata", e instanceof Error ? e.message : e);
+      }
+    }
+    if (!righe || righe.length < 500) break;
+  }
+  await db.from("kn_avvisi_stato").upsert({ id: 1, ora: d.ora, giro: new Date().toISOString() });
+  return risposta({ fatto: 1, persone, inviate });
+}
+
 // ---------------------------------------------------------------- sincronizzazione
 type Voce = { t: number; x?: number; v?: unknown };
 type Dati = { a: Record<string, Voce>; s: Record<string, Voce> };
@@ -193,6 +330,8 @@ if (typeof Deno !== "undefined") Deno.serve(async (req) => {
     const corpo = JSON.parse(grezzo);
     if (corpo.azione === "testo") return await testo(String(corpo.url ?? ""));
     if (["crea", "sincronizza", "cancella"].includes(corpo.azione)) return await sincronia(corpo.azione, corpo);
+    if (["avvisi", "avvisi_via"].includes(corpo.azione)) return await avvisi(corpo.azione, corpo);
+    if (corpo.azione === "avvisi_controlla") return await controlla();
     return risposta({ errore: "azione" }, 400);
   } catch (e) {
     console.error(e instanceof Error ? e.message : e);

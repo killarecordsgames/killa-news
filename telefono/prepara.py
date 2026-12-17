@@ -264,7 +264,7 @@ def main():
         sys.exit(f"Troppe poche notizie ({len(notizie)}): tengo la versione di prima")
     stamp = ora.strftime("%Y%m%d%H%M")
     previs = previsioni(citta)
-    indice = {"v": 1, "pv": 3, "ora": int(time.time()), "audio": f"audio/{stamp}/",
+    indice = {"v": 1, "pv": 4, "ora": int(time.time()), "audio": f"audio/{stamp}/",
               "sezioni": [[k, n] for k, n, _ in SEZIONI], "regioni": regioni,
               "citta": {r: [[n, slug(n)] for n in cc] for r, cc in citta.items()},
               "meteo": {k: {"t": v[1]} for k, v in previs.items()}, "radio": {}, "notizie": notizie}
