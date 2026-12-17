@@ -85,7 +85,8 @@ def summary(article, title, max_len=320):
     """Le prime frasi del sommario ('' se non aggiungono niente al titolo)."""
     text = clean(article.description or article.subtitle)
     text = re.sub(r"^(\([^()]{2,30}\)|[A-ZÀ-Ù][\w' ]{1,30} \((ANSA|AGI|Adnkronos|askanews)[^()]*\))\s*[-–—]?\s*", "", text)
-    truncated = bool(re.search(r"(…|\.\.\.)\]?\)?\s*$", text))
+    text = re.sub(r"^(AGI|ANSA|Adnkronos)\s*[-–—]\s*", "", text)
+    truncated = bool(re.search(r"(…|\.\.\.)\]?\)?\s*$", text)) or not re.search(r"[.!?][\"”»')]?$", text)
     text = re.sub(r"\s*(\[?(…|\.\.\.)\]?|Continua a leggere.*|Leggi tutto.*|L'articolo .{0,200} proviene da .*)$", "", text,
                   flags=re.I)
     if len(text) < 40 or "news.google." in (article.link or ""):
@@ -106,6 +107,8 @@ def summary(article, title, max_len=320):
     if len(out) > max_len + 120:
         cut = out[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:")
         out = cut + "…"
+    if truncated and len(phrases) == 1 and not re.search(r"[.!?][\"”»')]?$", out):
+        out += "…"
     return _dot(out)
 
 
@@ -178,8 +181,8 @@ class Radio:
         details = bool(s.get("radio_summaries", True))
 
         pool = {}
-        for a in self.news._run(["a.published >= ?", _IT, "s.region = ''", "s.group_name <> ?"],
-                                [_since(hours=48), TOPICS_GROUP], limit=4000):
+        for a in self.news._run(["a.published >= ?", _IT, "s.region = ''", "s.group_name <> ?",
+                                 "a.link NOT LIKE '%news.google.%'"], [_since(hours=48), TOPICS_GROUP], limit=4000):
             pool[a.id] = (spoken_source(a.source_name), words(a.title))
         index = defaultdict(list)
         for aid, (_, w) in pool.items():
@@ -205,7 +208,7 @@ class Radio:
                 continue
             ranked = []
             for a in self._candidates(key):
-                source, title = _source_and_title(a, key == "topics")
+                source, title = _source_and_title(a, key == "topics" or "news.google." in (a.link or ""))
                 w = words(title)
                 if a.id in heard_ids or len(title) < 15 or title.lower().startswith(("video", "foto", "podcast")):
                     continue
