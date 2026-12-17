@@ -86,9 +86,10 @@ def summary(article, title, max_len=320):
     text = clean(article.description or article.subtitle)
     text = re.sub(r"^(\([^()]{2,30}\)|[A-ZÀ-Ù][\w' ]{1,30} \((ANSA|AGI|Adnkronos|askanews)[^()]*\))\s*[-–—]?\s*", "", text)
     text = re.sub(r"^(AGI|ANSA|Adnkronos)\s*[-–—]\s*", "", text)
-    truncated = bool(re.search(r"(…|\.\.\.)\]?\)?\s*$", text)) or not re.search(r"[.!?][\"”»')]?$", text)
+    truncated = bool(re.search(r"(…|\.\.\.)\]?\)?\s*$", text))
     text = re.sub(r"\s*(\[?(…|\.\.\.)\]?|Continua a leggere.*|Leggi tutto.*|L'articolo .{0,200} proviene da .*)$", "", text,
                   flags=re.I)
+    truncated = truncated or not re.search(r"[.!?][\"”»')]?$", text)
     if len(text) < 40 or "news.google." in (article.link or ""):
         return ""
     w, t = words(text), words(title)
