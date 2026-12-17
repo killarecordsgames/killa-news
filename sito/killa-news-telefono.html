@@ -173,6 +173,7 @@ a{color:var(--viola)}
 (function(){
 "use strict";
 var BASE="https://raw.githubusercontent.com/killarecordsgames/killa-news/telefono-dati/",BPS=6000;
+var VERSIONE=3;
 var $=function(i){return document.getElementById(i)},D=null,vista="",quante=25,mem={};
 function leggi(k,v){try{var x=localStorage.getItem("kn-"+k);return x===null?(k in mem?mem[k]:v):JSON.parse(x);}catch(e){return k in mem?mem[k]:v;}}
 function scrivi(k,v){mem[k]=v;try{localStorage.setItem("kn-"+k,JSON.stringify(v));}catch(e){}}
@@ -190,6 +191,9 @@ function carica(forza){
   if(inCarico)return inCarico;
   inCarico=fetch(BASE+"indice.json"+(forza?"?t="+Date.now():""),{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
     if(d.v!==1||!d.notizie)throw 0;
+    // pagina vecchia rimasta aperta (per esempio come app sulla schermata Home): si ricarica da sola, una volta, se non si sta ascoltando o leggendo
+    if(d.pv>VERSIONE&&$("audio").paused&&vista!=="articolo"){var gia="";try{gia=sessionStorage.getItem("kn-pv");sessionStorage.setItem("kn-pv",String(d.pv));}catch(e){}
+      if(gia!==String(d.pv)){location.replace(location.pathname+"?v="+d.pv+location.hash);throw 0;}}
     var nuovo=!D||d.ora!==D.ora;D=d;inCarico=null;if(nuovo){scrivi("dati",d);prepara();}return nuovo;
   }).catch(function(e){inCarico=null;if(!D){var v=leggi("dati",null);if(v){D=v;prepara();di("Sei senza connessione: vedi le notizie delle "+orario(v.ora)+".");return false;}}throw e;});
   return inCarico;
