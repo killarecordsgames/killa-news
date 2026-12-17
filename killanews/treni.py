@@ -144,7 +144,7 @@ def place(region):
     return {"Lazio": "nel Lazio", "Marche": "nelle Marche"}.get(region, "in " + region)
 
 
-def spoken(updates, notices, region="", now=None, limit=3):
+def spoken(updates, notices, region="", now=None, limit=15):
     """Testo breve per la radio: prima la propria regione, poi il resto d'Italia."""
     now = now or time.time()
     current = [t for t in updates if t.open]
