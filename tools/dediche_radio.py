@@ -4,9 +4,11 @@ della radio (Piper, voce "paola") l'annuncio di ogni dedica e aggiunge al palins
 ognuna: jingle, voce che legge la dedica, canzone scelta.
 Uso: python3 tools/dediche_radio.py CARTELLA_GH_PAGES
 Variabile PIPER_MODELLO: percorso del modello della voce."""
-import datetime, json, os, re, subprocess, sys, urllib.request
+import datetime, json, os, subprocess, sys, time, urllib.request
 
-SITO = "https://www.killarecordsgames.com"
+FUNZIONE = "https://srkepkkkwrmutzcecrdw.supabase.co/functions/v1/killa-dediche"
+# Chiave pubblica (publishable) di Supabase, la stessa del sito in supabase-config.js: non è segreta.
+CHIAVE_PUBBLICA = "sb_publishable_ClseWP9hO4pS3DvRl1nC8g_hV0VYMrw"
 UA = {"User-Agent": "KillaRadio/1.0 (killarecordsgames.com)"}
 TENERE_GIORNI = 14
 
@@ -21,18 +23,18 @@ def get(url, dati=None, intestazioni=None):
         return r.read().decode("utf-8")
 
 
-def configurazione():
-    """URL e chiave pubblica di Supabase, gli stessi che usa il sito."""
-    js = get(SITO + "/supabase-config.js")
-    url = re.search(r"KILLA_SUPABASE_URL\s*=\s*['\"]([^'\"]+)", js).group(1).rstrip("/")
-    chiave = re.search(r"KILLA_SUPABASE_KEY\s*=\s*['\"]([^'\"]+)", js).group(1)
-    return url, chiave
-
-
-def chiama(azione):
-    url, chiave = configurazione()
-    return json.loads(get(url + "/functions/v1/killa-dediche", {"azione": azione},
-                          {"Authorization": "Bearer " + chiave, "apikey": chiave}))
+def chiama(azione, tentativi=3):
+    """Parla direttamente con Supabase, senza passare dal sito: Tophost a volte non risponde ai server di GitHub.
+    Le azioni "scaletta" e "promemoria" sono di servizio: basta la chiave pubblica."""
+    for n in range(1, tentativi + 1):
+        try:
+            return json.loads(get(FUNZIONE, {"azione": azione},
+                                  {"apikey": CHIAVE_PUBBLICA, "Authorization": "Bearer " + CHIAVE_PUBBLICA}))
+        except OSError as e:
+            print(f"Tentativo {n} di {tentativi} non riuscito: {e}")
+            if n == tentativi:
+                raise
+            time.sleep(15)
 
 
 def durata(path):
