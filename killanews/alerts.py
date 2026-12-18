@@ -49,6 +49,29 @@ class Alerts:
             params = params + [expr]
         return [a for a in self.news._run(where + [_IT], params, limit=5000) if matches(alert, a)]
 
+    def count(self, alert, since):
+        """Quante notizie diverse (la stessa storia da più giornali conta una volta) dicono l'avviso da `since`."""
+        stories = []
+        for a in self._run(alert, ["a.published >= ?"], [since]):
+            w = words(a.title)
+            if not any(same_story(w, y) for y in stories):
+                stories.append(w)
+        return len(stories)
+
+    def summary(self, alert):
+        """Cosa dire appena si aggiunge un avviso: così si capisce subito se funziona o se la parola è sbagliata."""
+        from .news_manager import _since
+        today = self.count(alert, _since(hours=24))
+        if today:
+            what = "c'è già una notizia" if today == 1 else f"ci sono già {today} notizie"
+            return (f"Nelle ultime 24 ore {what} su «{alert}»: le trovi in «Notizie dei tuoi avvisi», "
+                    f"con Control 4. D'ora in poi ti avviso quando ne arrivano di nuove.")
+        if self.count(alert, _since(days=7)):
+            return (f"Oggi non ci sono ancora notizie su «{alert}», ma ce ne sono negli ultimi giorni. "
+                    f"Ti avviso appena ne arriva una nuova.")
+        return (f"Negli ultimi 7 giorni nessun giornale ha scritto «{alert}». Controlla di averlo scritto giusto; "
+                f"se è giusto, ti avviso appena ne arriva una notizia.")
+
     def articles(self, since):
         """Tutte le notizie degli avvisi pubblicate da `since`, dalla più recente."""
         found = {}

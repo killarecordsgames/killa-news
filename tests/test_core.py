@@ -253,6 +253,9 @@ class TestRadio(unittest.TestCase):
         self.assertRaises(ValueError, al.add, " ! ")
         self.assertEqual([x.id for x in al.articles("2000")], [hit])
         self.assertEqual([(k, x.id) for k, x in al.new_since("2000", "2000")], [("roma", hit)])
+        self.assertEqual(al.count("roma", "2000"), 1)
+        self.assertIn("c'è già una notizia su «roma»", al.summary("roma"))
+        self.assertIn("Controlla di averlo scritto giusto", al.summary("torine"))
         al.remove("roma")
         self.assertEqual(al.articles("2000"), [])
 

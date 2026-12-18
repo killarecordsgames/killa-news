@@ -460,7 +460,8 @@ class AlertsDialog(wx.Dialog):
 
     def on_add(self):
         text = common.ask_text(self, "Scrivi le parole da tenere d'occhio, per esempio: Hellas Verona.\n"
-                                     "Se scrivi più parole, la notizia deve contenerle tutte.",
+                                     "Se scrivi più parole, la notizia deve contenerle tutte.\n"
+                                     "Ti avviso per le notizie che arrivano da adesso; quelle già arrivate le trovi con Ctrl+4.",
                                "Nuovo avviso - " + config.APP_NAME)
         if not text:
             return
@@ -471,7 +472,11 @@ class AlertsDialog(wx.Dialog):
             return
         self.changed = True
         self.reload(select=MAX_ALERTS)
-        announce(f"Avviso aggiunto: {text}")
+        try:
+            extra = " " + self.core.alerts.summary(text)
+        except Exception:
+            extra = ""
+        announce(f"Avviso aggiunto: {text}.{extra}")
         self.list.SetFocus()
 
     def on_delete(self):

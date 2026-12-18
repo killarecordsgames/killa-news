@@ -1,5 +1,9 @@
 # Novità di KILLA NEWS
 
+## Versione 2.2.1 (18 dicembre 2026)
+- Aggiunto: quando aggiungi un avviso, KILLA NEWS ti dice subito quante notizie delle ultime 24 ore ne parlano già, e dove trovarle. Se negli ultimi 7 giorni nessun giornale ha scritto quella parola, ti consiglia di controllare di averla scritta giusta.
+- Modificato: nella finestra degli avvisi ora è spiegato che ti segnalano le notizie che arrivano dopo averli creati; quelle già arrivate le trovi con Ctrl+4.
+
 ## Versione 2.2.0 (17 dicembre 2026)
 - Aggiunto: i treni. Con Ctrl+5 senti i problemi in corso sulle linee ferroviarie, prima quelli della tua regione, poi quelli risolti da poco e le modifiche dei prossimi giorni, scioperi compresi. Con Invio apri i dettagli. Le informazioni sono di Rete Ferroviaria Italiana.
 - Aggiunto: nella tua radio, dopo il meteo, senti la situazione dei treni. Se non ti serve, la togli da «Scegli cosa ascoltare».
