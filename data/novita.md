@@ -1,5 +1,10 @@
 # Novità di KILLA NEWS
 
+## Versione 2.4.0 (23 dicembre 2026)
+- Aggiunto: i ticket dell'assistenza. «Segnala un problema» ora va a passaggi: scrivi il tuo nome o un soprannome, scegli dove hai trovato il problema, descrivilo, controlla il riepilogo e invia. Ricevi il numero del ticket, senza dare la tua email.
+- Aggiunto: «Le mie segnalazioni», nel menu Killa Records. Trovi i tuoi ticket con lo stato, leggi la conversazione e rispondi all'assistenza. Quando l'Assistenza Killa Records ti risponde, KILLA NEWS ti avvisa.
+- Modificato: se manca internet, KILLA NEWS ti propone di mandare la segnalazione con il programma di posta.
+
 ## Versione 2.3.0 (23 dicembre 2026)
 - Aggiunto: le segnalazioni partono direttamente da KILLA NEWS. Nel menu Killa Records scegli «Segnala un problema», scrivi e premi «Invia segnalazione»: arriva subito a Killa Records, senza aprire il programma di posta e senza dare la tua email. Puoi restare anonimo oppure lasciare un contatto, se vuoi una risposta.
 - Modificato: se manca internet, KILLA NEWS ti propone di mandare la segnalazione con il programma di posta, come prima.
