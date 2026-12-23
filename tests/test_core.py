@@ -1157,3 +1157,49 @@ class TestCondivisioneEStatistiche(unittest.TestCase):
         self.assertIn("Titolo di prova (ANSA)", text)
         self.assertIn("https://www.ansa.it/a.html", text)
         self.assertIn("killarecordsgames.com/killa-news", text)
+
+
+class TestSegnalazioni(unittest.TestCase):
+    """Segnalazioni inviate dal programma (2.3.0)."""
+
+    class FakeResponse:
+        def __init__(self, status, data=None):
+            self.status_code = status
+            self._data = data or {}
+
+        def json(self):
+            return self._data
+
+    class FakeSession:
+        def __init__(self, response=None, exc=None):
+            self.response, self.exc, self.sent = response, exc, None
+
+        def post(self, url, json=None, timeout=None, headers=None):
+            self.sent = (url, json)
+            if self.exc:
+                raise self.exc
+            return self.response
+
+    def test_payload_has_no_email_and_is_trimmed(self):
+        from killanews import report
+        data = report.payload("Altro", "  ciao  ", "", "")
+        self.assertEqual(data, {"tipo": "Altro", "testo": "ciao", "info_tecniche": "", "contatto": "",
+                                "versione": config.APP_VERSION})
+        long = report.payload("Altro", "x" * 9000, "y" * 9000, "z" * 900)
+        self.assertEqual(len(long["testo"]), report.MAX_TEXT)
+        self.assertEqual(len(long["contatto"]), report.MAX_CONTACT)
+
+    def test_send_ok_returns_number(self):
+        from killanews import report
+        s = self.FakeSession(self.FakeResponse(200, {"ok": True, "numero": 42}))
+        self.assertEqual(report.send("Altro", "prova", session=s), 42)
+        self.assertEqual(s.sent[0], report.ENDPOINT)
+
+    def test_send_errors(self):
+        from killanews import report
+        with self.assertRaises(report.ReportError):
+            report.send("Altro", "prova", session=self.FakeSession(exc=OSError("rete")))
+        with self.assertRaisesRegex(report.ReportError, "troppe"):
+            report.send("Altro", "prova", session=self.FakeSession(self.FakeResponse(429)))
+        with self.assertRaises(report.ReportError):
+            report.send("Altro", "prova", session=self.FakeSession(self.FakeResponse(500)))

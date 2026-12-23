@@ -89,7 +89,7 @@ def guide_text(core):
         "",
         "KILLA RECORDS",
         "Nel menu Killa Records e nell'ultima sezione del menu laterale trovi: Segnala un problema (la "
-        f"segnalazione arriva a {config.CONTACT_EMAIL}), Chi ha creato KILLA NEWS, i collegamenti al sito, al "
+        f"segnalazione arriva direttamente a {config.PRODUCER}, senza email), Chi ha creato KILLA NEWS, i collegamenti al sito, al "
         "canale YouTube, al gruppo Facebook e al canale WhatsApp di Killa Records, la donazione, le "
         "impostazioni e la guida.",
         "",
@@ -674,54 +674,88 @@ def technical_info(max_log_lines=15):
 
 
 class ReportProblemDialog(wx.Dialog):
-    """Segnalazione di un problema a Killa Records tramite il programma di posta."""
+    """Segnalazione a Killa Records inviata direttamente dal programma, senza email."""
 
     def __init__(self, parent):
         super().__init__(parent, title="Segnala un problema - " + config.APP_NAME,
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(wx.StaticText(self, label=f"La segnalazione arriva a {config.PRODUCER} all'indirizzo "
-                                            f"{config.CONTACT_EMAIL}."), 0, wx.ALL, 6)
+        sizer.Add(wx.StaticText(self, label=f"La segnalazione arriva direttamente a {config.PRODUCER}, senza usare "
+                                            "la tua email. Puoi scrivere anche in forma anonima."), 0, wx.ALL, 6)
         self.kind = common.labeled(self, sizer, "&Tipo di segnalazione:", lambda: wx.Choice(self, choices=REPORT_TYPES))
         self.kind.SetSelection(0)
-        self.text = common.labeled(self, sizer, "&Descrivi il problema (cosa stavi facendo e cosa è successo):",
+        self.text = common.labeled(self, sizer, "&Descrivi il problema o l'idea (cosa stavi facendo e cosa è successo):",
                                    lambda: wx.TextCtrl(self, style=wx.TE_MULTILINE, size=self.FromDIP(wx.Size(560, 180))),
                                    proportion=1)
+        self.contact = common.labeled(self, sizer, "C&ontatto per ricevere una risposta (facoltativo, per esempio "
+                                                   "email o Telegram; lascia vuoto per restare anonimo):",
+                                      lambda: wx.TextCtrl(self))
         self.tech = wx.CheckBox(self, label="Allega le &informazioni tecniche (versione, Windows e ultime righe "
                                             "del registro degli errori, senza dati personali)")
         self.tech.SetValue(True)
         sizer.Add(self.tech, 0, wx.ALL, 6)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        send = wx.Button(self, label="&Invia con il programma di posta")
-        copy = wx.Button(self, label="&Copia il testo negli appunti")
+        send = wx.Button(self, label="&Invia segnalazione")
+        send.SetDefault()
+        mail = wx.Button(self, label="Invia con il programma di &posta")
         row.Add(send, 0, wx.ALL, 4)
-        row.Add(copy, 0, wx.ALL, 4)
+        row.Add(mail, 0, wx.ALL, 4)
         row.Add(wx.Button(self, wx.ID_CANCEL, "&Annulla"), 0, wx.ALL, 4)
         sizer.Add(row, 0, wx.ALL, 4)
         self.SetSizerAndFit(sizer)
         self.CentreOnParent()
         send.Bind(wx.EVT_BUTTON, self.on_send)
-        copy.Bind(wx.EVT_BUTTON, self.on_copy)
+        mail.Bind(wx.EVT_BUTTON, self.on_mail)
         self.kind.SetFocus()
 
+    def kind_text(self):
+        return REPORT_TYPES[self.kind.GetSelection()]
+
     def subject(self):
-        return f"{config.APP_NAME} {config.APP_VERSION} - {REPORT_TYPES[self.kind.GetSelection()]}"
+        return f"{config.APP_NAME} {config.APP_VERSION} - {self.kind_text()}"
+
+    def technical(self):
+        return technical_info() if self.tech.GetValue() else ""
 
     def body(self):
-        text = self.text.GetValue().strip()
-        parts = [text]
-        if self.tech.GetValue():
-            parts += ["", "-----", technical_info()]
+        parts = [self.text.GetValue().strip()]
+        contact = self.contact.GetValue().strip()
+        if contact:
+            parts += ["", f"Contatto: {contact}"]
+        tech = self.technical()
+        if tech:
+            parts += ["", "-----", tech]
         return "\n".join(parts)
 
     def _check(self):
-        if not self.text.GetValue().strip():
-            common.error(self, "Scrivi una breve descrizione del problema.")
+        if len(self.text.GetValue().strip()) < 3:
+            common.error(self, "Scrivi una breve descrizione.")
             self.text.SetFocus()
             return False
         return True
 
     def on_send(self, event):
+        if not self._check():
+            return
+        from .. import report
+        kind, text, tech, contact = self.kind_text(), self.text.GetValue(), self.technical(), self.contact.GetValue()
+        number, err, cancelled = common.run_with_wait(
+            self, "Invio della segnalazione a Killa Records...", lambda: report.send(kind, text, tech, contact))
+        if cancelled:
+            return
+        if err is not None:
+            reason = str(err) if isinstance(err, report.ReportError) else "Si è verificato un errore."
+            if common.confirm(self, f"La segnalazione non è stata inviata. {reason}\n\n"
+                                    "Vuoi mandarla con il programma di posta?"):
+                self.on_mail(None)
+            return
+        done = f"Segnalazione n. {number} inviata. Grazie!" if number else "Segnalazione inviata. Grazie!"
+        if not contact.strip():
+            done += " Non hai lasciato un contatto, quindi resti anonimo."
+        common.info(self, done)
+        self.EndModal(wx.ID_OK)
+
+    def on_mail(self, event):
         if not self._check():
             return
         import urllib.parse
@@ -732,18 +766,8 @@ class ReportProblemDialog(wx.Dialog):
                f"&body={urllib.parse.quote(body)}")
         webbrowser.open(url)
         common.info(self, "Si è aperto il programma di posta con la segnalazione già scritta: controlla e premi "
-                          f"Invia. Se non si apre nulla, usa «Copia il testo negli appunti» e incollalo in una "
-                          f"e-mail a {config.CONTACT_EMAIL}.")
+                          f"Invia. Se non si apre nulla, scrivi a {config.CONTACT_EMAIL}.")
         self.EndModal(wx.ID_OK)
-
-    def on_copy(self, event):
-        if not self._check():
-            return
-        if wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(f"A: {config.CONTACT_EMAIL}\nOggetto: {self.subject()}\n\n"
-                                                      + self.body()))
-            wx.TheClipboard.Close()
-            common.info(self, f"Testo copiato. Incollalo in una nuova e-mail a {config.CONTACT_EMAIL}.")
 
 
 class ChangesDialog(wx.Dialog):

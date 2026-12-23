@@ -1,5 +1,9 @@
 # Novità di KILLA NEWS
 
+## Versione 2.3.0 (23 dicembre 2026)
+- Aggiunto: le segnalazioni partono direttamente da KILLA NEWS. Nel menu Killa Records scegli «Segnala un problema», scrivi e premi «Invia segnalazione»: arriva subito a Killa Records, senza aprire il programma di posta e senza dare la tua email. Puoi restare anonimo oppure lasciare un contatto, se vuoi una risposta.
+- Modificato: se manca internet, KILLA NEWS ti propone di mandare la segnalazione con il programma di posta, come prima.
+
 ## Versione 2.2.1 (18 dicembre 2026)
 - Aggiunto: quando aggiungi un avviso, KILLA NEWS ti dice subito quante notizie delle ultime 24 ore ne parlano già, e dove trovarle. Se negli ultimi 7 giorni nessun giornale ha scritto quella parola, ti consiglia di controllare di averla scritta giusta.
 - Modificato: nella finestra degli avvisi ora è spiegato che ti segnalano le notizie che arrivano dopo averli creati; quelle già arrivate le trovi con Ctrl+4.
