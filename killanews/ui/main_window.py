@@ -17,7 +17,7 @@ from . import common
 from .article_list import ArticleList
 from .article_view import ReaderDialog, prepare_article
 from .common import shortcut_hint
-from .dialogs import (FoldersDialog, HelpDialog, ReportProblemDialog, SourcesDialog, TextDialog, choose_folder,
+from .dialogs import (FoldersDialog, HelpDialog, SourcesDialog, TextDialog, choose_folder,
                       show_about, show_credits)
 from .radio_view import AlertsDialog, RadioSettingsDialog, listen, show_weather
 from .trains_view import show_trains
@@ -78,6 +78,10 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_TIMER, lambda e: self.sync_now(), self.sync_timer)
         self.sync_timer.Start(45000)
         wx.CallLater(6000, self.sync_now)
+        self.ticket_timer = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, lambda e: self.check_tickets(), self.ticket_timer)
+        self.ticket_timer.Start(5 * 60 * 1000)
+        wx.CallLater(25000, self.check_tickets)
         self.Bind(wx.EVT_TIMER, lambda e: core.speech.tick(), self.speech_timer)
         self.speech_timer.Start(120)
 
@@ -117,6 +121,7 @@ class MainFrame(wx.Frame):
             "backup": self.backup_now, "about": lambda: show_about(self), "exit": self.Close,
             "remove_history": self.remove_from_history, "clear_history": self.clear_history,
             "report": self.report_problem, "credits": lambda: show_credits(self),
+            "my_tickets": self.show_my_tickets, "support_admin": self.show_support_admin,
             "check_updates": lambda: self.check_app_updates(manual=True),
             "whats_new": self.show_whats_new,
         }
@@ -205,6 +210,10 @@ class MainFrame(wx.Frame):
         bar.Append(m, "&Strumenti")
         m = wx.Menu()
         item(m, "report", "&Segnala un problema...")
+        item(m, "my_tickets", "Le mie se&gnalazioni...")
+        from .. import tickets
+        if tickets.is_admin(core.settings):
+            item(m, "support_admin", "Assisten&za: ticket degli utenti...")
         item(m, "credits", "&Chi ha creato KILLA NEWS")
         m.AppendSeparator()
         item(m, "site", "Sito &ufficiale Killa Records")
@@ -459,6 +468,7 @@ class MainFrame(wx.Frame):
         try:
             self.sidebar.shutdown()
             self.speech_timer.Stop()
+            self.ticket_timer.Stop()
             if getattr(self, "_app_update_timer", None):
                 self._app_update_timer.Stop()
             self.core.stats.save()
@@ -498,9 +508,75 @@ class MainFrame(wx.Frame):
         announce(f"Apertura nel browser: {label}")
 
     def report_problem(self):
-        dlg = ReportProblemDialog(self)
+        from .dialogs import technical_info
+        from .tickets_ui import ReportWizard
+        dlg = ReportWizard(self, self.core.settings, technical_info)
         dlg.ShowModal()
         dlg.Destroy()
+
+    def show_my_tickets(self):
+        from .dialogs import technical_info
+        from .tickets_ui import MyTicketsDialog
+        dlg = MyTicketsDialog(self, self.core.settings, technical_info, on_admin_change=self._build_menu)
+        dlg.ShowModal()
+        dlg.Destroy()
+
+    def show_support_admin(self):
+        from .. import tickets
+        from .tickets_ui import AdminTicketsDialog
+        if not tickets.is_admin(self.core.settings):
+            common.error(self, "Su questo PC non è attivo l'accesso dell'assistenza.")
+            return
+        dlg = AdminTicketsDialog(self, self.core.settings)
+        dlg.ShowModal()
+        dlg.Destroy()
+
+    # ------------------------------------------------------------------ controllo dei ticket
+    def check_tickets(self):
+        """In background: risposte dell'assistenza ai ticket di questo PC e, sul PC
+        dell'assistenza, ticket nuovi da rispondere."""
+        from .. import tickets
+        if not self or getattr(self, "_checking_tickets", False):
+            return
+        settings = self.core.settings
+        has_mine, admin = bool(tickets.saved(settings)), tickets.is_admin(settings)
+        if not has_mine and not admin:
+            return
+        self._checking_tickets = True
+
+        def work():
+            mine, todo = [], None
+            try:
+                if has_mine:
+                    mine = tickets.mine(settings)
+                if admin:
+                    todo = tickets.admin_list(settings, "da_rispondere")
+            except Exception as exc:
+                log.info("Controllo dei ticket non riuscito: %s", exc)
+            wx.CallAfter(self._after_tickets, mine, todo)
+
+        threading.Thread(target=work, name="ticket", daemon=True).start()
+
+    def _after_tickets(self, mine, todo):
+        from .. import tickets
+        self._checking_tickets = False
+        if not self:
+            return
+        settings = self.core.settings
+        fresh = tickets.unseen(settings, mine)
+        if fresh:
+            if len(fresh) == 1:
+                short = f"L'assistenza ha risposto al ticket {fresh[0].get('numero')}."
+            else:
+                short = f"L'assistenza ha risposto a {len(fresh)} tuoi ticket."
+            self._say_alert(short + " Lo trovi nel menu Killa Records, Le mie segnalazioni.", short)
+        if todo is not None:
+            news = tickets.admin_news(settings, todo)
+            if news:
+                t = news[0]
+                short = (f"Assistenza: ticket {t.get('numero')} da rispondere, {t.get('dove')}." if len(news) == 1
+                         else f"Assistenza: {len(news)} ticket da rispondere.")
+                self._say_alert(short + " Menu Killa Records, Assistenza: ticket degli utenti.", short)
 
     def on_activate_view(self, view):
         kind = view.get("kind")

@@ -60,6 +60,9 @@ jobs:
       - name: Prova di avvio dell'interfaccia (importazioni)
         run: python -c "import wx; import killanews.ui.main_window as m; import killanews.app_updates as u; print('ok', wx.version())"
 
+      - name: Prova delle finestre dei ticket
+        run: python tests/smoke_tickets.py
+
       - name: Libreria di NVDA (voce di NVDA e annunci)
         shell: pwsh
         env:

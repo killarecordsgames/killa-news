@@ -21,7 +21,7 @@ RADIO_ITEMS = [
 
 # Voci della sezione Killa Records: (azione, testo)
 KILLA_ITEMS = [
-    ("report", "Segnala un problema"), ("credits", "Chi ha creato KILLA NEWS"),
+    ("report", "Segnala un problema"), ("my_tickets", "Le mie segnalazioni"), ("credits", "Chi ha creato KILLA NEWS"),
     ("site", "Sito ufficiale Killa Records"), ("youtube", "Canale YouTube Killa Records"),
     ("facebook", "Gruppo Facebook Killa Records Games"), ("whatsapp", "Canale WhatsApp Killa Records"),
     ("donate", "Sostieni il progetto con una donazione"), ("settings", "Impostazioni"),

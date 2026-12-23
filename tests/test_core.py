@@ -1159,8 +1159,18 @@ class TestCondivisioneEStatistiche(unittest.TestCase):
         self.assertIn("killarecordsgames.com/killa-news", text)
 
 
-class TestSegnalazioni(unittest.TestCase):
-    """Segnalazioni inviate dal programma (2.3.0)."""
+class TestTicket(unittest.TestCase):
+    """Ticket di assistenza (2.4.0)."""
+
+    class FakeSettings:
+        def __init__(self):
+            self.data = {}
+
+        def get(self, key, default=None):
+            return self.data.get(key, default)
+
+        def set(self, key, value, notify=True):
+            self.data[key] = value
 
     class FakeResponse:
         def __init__(self, status, data=None):
@@ -1171,35 +1181,64 @@ class TestSegnalazioni(unittest.TestCase):
             return self._data
 
     class FakeSession:
-        def __init__(self, response=None, exc=None):
-            self.response, self.exc, self.sent = response, exc, None
+        def __init__(self, *responses, exc=None):
+            self.responses, self.exc, self.sent = list(responses), exc, []
 
         def post(self, url, json=None, timeout=None, headers=None):
-            self.sent = (url, json)
+            self.sent.append(json)
             if self.exc:
                 raise self.exc
-            return self.response
+            return self.responses.pop(0)
 
-    def test_payload_has_no_email_and_is_trimmed(self):
-        from killanews import report
-        data = report.payload("Altro", "  ciao  ", "", "")
-        self.assertEqual(data, {"tipo": "Altro", "testo": "ciao", "info_tecniche": "", "contatto": "",
-                                "versione": config.APP_VERSION})
-        long = report.payload("Altro", "x" * 9000, "y" * 9000, "z" * 900)
-        self.assertEqual(len(long["testo"]), report.MAX_TEXT)
-        self.assertEqual(len(long["contatto"]), report.MAX_CONTACT)
+    def test_create_and_remember(self):
+        from killanews import tickets
+        s = self.FakeSettings()
+        sess = self.FakeSession(self.FakeResponse(200, {"ok": True, "numero": 7, "segreto": "a" * 32}))
+        number, secret = tickets.create("Abdu", "Treni", "  non va  ", session=sess)
+        self.assertEqual((number, secret), (7, "a" * 32))
+        sent = sess.sent[0]
+        self.assertEqual(sent["azione"], "crea")
+        self.assertEqual(sent["testo"], "non va")
+        self.assertNotIn("email", sent)
+        tickets.remember(s, number, secret, "Abdu")
+        self.assertEqual(tickets.saved(s), [{"n": 7, "s": "a" * 32, "seen": 0}])
+        self.assertEqual(s.get("ticket_name"), "Abdu")
 
-    def test_send_ok_returns_number(self):
-        from killanews import report
-        s = self.FakeSession(self.FakeResponse(200, {"ok": True, "numero": 42}))
-        self.assertEqual(report.send("Altro", "prova", session=s), 42)
-        self.assertEqual(s.sent[0], report.ENDPOINT)
+    def test_unseen_replies_and_labels(self):
+        from killanews import tickets
+        s = self.FakeSettings()
+        tickets.remember(s, 7, "a" * 32)
+        t = {"numero": 7, "dove": "Treni", "stato": "risposto", "nome": "Abdu", "aggiornato_il": "",
+             "messaggi": [{"autore": "utente", "testo": "non va", "creato_il": ""},
+                          {"autore": "assistenza", "testo": "risolto", "creato_il": ""}]}
+        self.assertEqual(len(tickets.unseen(s, [t])), 1)
+        tickets.mark_seen(s, t)
+        self.assertEqual(tickets.unseen(s, [t]), [])
+        conv = tickets.conversation(t)
+        self.assertIn("Tu,", conv)
+        self.assertIn(tickets.SUPPORT_NAME, conv)
+        self.assertIn("Abdu,", tickets.conversation(t, admin=True))
+        self.assertIn("l'assistenza ha risposto", tickets.list_label(t))
 
-    def test_send_errors(self):
-        from killanews import report
-        with self.assertRaises(report.ReportError):
-            report.send("Altro", "prova", session=self.FakeSession(exc=OSError("rete")))
-        with self.assertRaisesRegex(report.ReportError, "troppe"):
-            report.send("Altro", "prova", session=self.FakeSession(self.FakeResponse(429)))
-        with self.assertRaises(report.ReportError):
-            report.send("Altro", "prova", session=self.FakeSession(self.FakeResponse(500)))
+    def test_reply_needs_own_ticket_and_errors(self):
+        from killanews import tickets
+        s = self.FakeSettings()
+        with self.assertRaises(tickets.TicketError):
+            tickets.reply(s, 99, "ciao", session=self.FakeSession())
+        with self.assertRaises(tickets.TicketError):
+            tickets.create("A", "Altro", "testo", session=self.FakeSession(exc=OSError("rete")))
+        with self.assertRaisesRegex(tickets.TicketError, "codice"):
+            tickets.admin_verify("x" * 20, session=self.FakeSession(self.FakeResponse(403)))
+
+    def test_admin_code_and_news(self):
+        from killanews import tickets
+        s = self.FakeSettings()
+        self.assertFalse(tickets.is_admin(s))
+        tickets.admin_save(s, "codice-segreto-di-prova")
+        self.assertTrue(tickets.is_admin(s))
+        self.assertNotIn("codice-segreto-di-prova", str(s.data))
+        t = {"numero": 3, "stato": "nuovo", "aggiornato_il": "2026-12-23T10:00:00Z"}
+        self.assertEqual(len(tickets.admin_news(s, [t])), 1)
+        self.assertEqual(tickets.admin_news(s, [t]), [])
+        tickets.admin_logout(s)
+        self.assertFalse(tickets.is_admin(s))
