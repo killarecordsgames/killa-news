@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Up Battle – prototipo</title>
+<meta name="claude:search" content="Prototype of an online music competition site where beatmakers and singers enter weekly battles, listen anonymously, vote and see leaderboards. Dark black and purple design, Italian and English, built to work with screen readers and keyboard. Similar to a beat battle or rap contest platform.">
+<style>
+:root{color-scheme:dark;--bg:#0b0710;--bg2:#160e22;--card:#1d1330;--ink:#f4effb;--mute:#b9aacd;--viola:#8b5cf6;--viola2:#c4b5fd;--acc:#f472b6;--ok:#4ade80;--err:#fca5a5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Anton","Impact",sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0 0 .4em}
+a{color:var(--viola2)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button,.btn{font:600 16px/1 "Inter",sans-serif;min-height:44px;padding:12px 20px;border-radius:10px;border:2px solid var(--viola);background:var(--viola);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.sec,.btn.sec{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:16px "Inter",sans-serif;min-height:44px;padding:10px 12px;border-radius:8px;border:2px solid #4b3a68;background:#120b1c;color:var(--ink);width:100%}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap">
+</head>
+<body>
+<style>
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:#000;padding:10px 14px;border-radius:8px;z-index:9}.skip:focus{left:8px}
+header{background:var(--bg2);border-bottom:1px solid #2c2042}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;padding:12px 18px;max-width:1100px;margin:0 auto}
+.logo{font-family:Anton,sans-serif;font-size:28px;color:#fff;text-decoration:none}.logo span{color:var(--acc)}
+nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0}
+nav a{display:inline-block;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--viola);color:#fff}
+.badge{background:var(--acc);color:#000;border-radius:99px;padding:1px 7px;font-size:13px;margin-left:4px}
+.demo{background:#2a1740;color:var(--viola2);text-align:center;font-size:14px;padding:6px 12px}
+</style>
+<a class="skip" href="#main" id="skip">Vai al contenuto</a>
+<header>
+ <p class="demo" id="demo-note">Prototipo con dati di esempio: niente viene salvato davvero.</p>
+ <div class="top">
+  <a class="logo" href="#home">NEXT UP <span>BATTLE</span></a>
+  <button class="sec" id="lang" type="button" aria-label="Switch to English">EN</button>
+ </div>
+ <nav aria-label="Menu principale" id="nav"><ul class="wrap" id="navlist"></ul></nav>
+</header>
+
+<style>
+main{padding:28px 0 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;background:linear-gradient(180deg,#1b0f2e,#0b0710);border-radius:18px;padding:28px}
+.hero h1{font-size:clamp(40px,7vw,72px)}
+.hero p{color:var(--mute);font-size:18px}
+.eq{display:flex;gap:6px;align-items:flex-end;height:180px}
+.eq i{flex:1;background:linear-gradient(var(--acc),var(--viola));border-radius:6px 6px 2px 2px;animation:eq 1.2s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.eq i{transform-origin:bottom}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.eq{height:100px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
+.card{background:var(--card);border:1px solid #33244d;border-radius:14px;padding:20px}
+.card h2,.card h3{font-size:28px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#33244d;color:var(--viola2);margin-bottom:8px}
+.timer{font-size:22px;font-weight:700;color:var(--acc);margin:6px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute)}
+.steps{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.steps li{background:#120b1c;border-radius:10px;padding:10px 12px;border-left:4px solid #4b3a68}
+.steps li.now{border-left-color:var(--acc)}
+.steps b{display:block}
+.entry{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:14px;padding:16px;margin:12px 0;border:1px solid #33244d}
+.stars{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:8px 0 0}
+.stars legend{font-weight:600;margin-bottom:6px}
+.stars label{margin:0;display:inline-flex}
+.stars input{position:absolute;opacity:0;width:1px}
+.stars span{display:inline-block;min-width:44px;min-height:44px;line-height:44px;text-align:center;border-radius:8px;border:2px solid #4b3a68;font-weight:700}
+.stars input:checked+span{background:var(--acc);color:#000;border-color:var(--acc)}
+.stars input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #2c2042}
+th{color:var(--mute);font-size:14px}
+.msg{background:var(--card);border-radius:12px;padding:14px 16px;margin:10px 0;border:1px solid #33244d}
+.msg.admin{border-left:4px solid var(--acc)}
+.msg .who{font-weight:700}
+.status{min-height:1.5em;margin-top:12px;font-weight:600}
+.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#000}
+.winner{border:2px solid var(--acc)}
+footer{border-top:1px solid #2c2042;padding:24px 0;color:var(--mute);font-size:14px}
+</style>
+<main id="main" tabindex="-1"><div class="wrap" id="view"></div></main>
+<div class="sr" aria-live="polite" id="live"></div>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const T={
+it:{skip:"Vai al contenuto",demo:"Prototipo con dati di esempio: niente viene salvato davvero.",langBtn:"EN",langLabel:"Switch to English",nav:"Menu principale",
+home:"Home",sfida:"Sfide",carica:"Partecipa",vota:"Vota",classifiche:"Classifiche",hall:"Hall of fame",messaggi:"Messaggi",account:"Account",regole:"Regole",
+heroT:"Il tuo nome, sulla prossima canzone.",heroP:"Ogni settimana una sfida per beatmaker e una per cantanti. Chi vince finisce su Spotify, con il suo nome nei crediti e il 33,33% dei guadagni.",
+partecipa:"Partecipa",votaOra:"Vota ora",beat:"Sfida beatmaker",voce:"Sfida cantanti",fase:"Fase",invii:"Invii aperti",voto:"Voto aperto",chiude:"Chiude tra",
+gg:"giorni",ore:"ore",come:"Come funziona",s1:"Lunedì",s1d:"esce il campione o la base",s2:"Mercoledì 23:59",s2d:"chiusura degli invii",s3:"Gio – Dom",s3d:"voto del pubblico",s4:"Domenica 21:00",s4d:"vincitori",
+ultime:"Ultime canzoni nate dalla sfida",ascolta:"Ascolta su Spotify",
+sfidaT:"Le sfide di questa settimana",campione:"Campione ufficiale",baseUff:"Base ufficiale (vincitrice della settimana scorsa)",ascoltaCamp:"Ascolta l'anteprima",ferma:"Ferma",
+regoleBreve:"Una sola proposta a settimana per sfida. MP3 o WAV, massimo 10 MB. Solo materiale originale.",
+caricaT:"Partecipa alla sfida",qualeSfida:"Sfida",titolo:"Titolo della tua proposta",file:"File audio (MP3 o WAV, massimo 10 MB)",accetto:"Ho letto e accetto il regolamento: se vinco, la mia proposta diventa una canzone con il mio nome d'arte nei crediti.",
+invia:"Invia la proposta",inviata:"Proposta inviata! Puoi sostituire il file fino a mercoledì alle 23:59.",gia:"Hai già mandato una proposta in questa sfida. Puoi solo sostituire il file prima della scadenza.",
+sostituisci:"Sostituisci il file",tua:"La tua proposta",errFile:"Scegli un file MP3 o WAV.",errSize:"Il file supera i 10 MB.",errTit:"Scrivi un titolo.",errAcc:"Devi accettare il regolamento.",chiuso:"Gli invii per questa sfida sono chiusi.",
+votaT:"Ascolta e vota",votaP:"Le proposte sono anonime e in ordine casuale. Il nome si scopre dopo il voto.",proposta:"Proposta",play:"Ascolta",stop:"Ferma",
+tuoVoto:"Il tuo voto",da1a5:"da 1 a 5",votato:"Voto salvato. Questa proposta è di",nessunVoto:"la sfida è ancora aperta agli invii, il voto apre giovedì.",voceL:"Voce",strofa:"Strofa",
+clasT:"Classifiche",settimana:"Settimana",mese:"Mese",sempre:"Di sempre",pos:"Pos.",artista:"Artista",punti:"Punti",media:"Media voti",
+hallT:"Hall of fame",hallP:"Le canzoni nate da Next Up Battle.",
+msgT:"Messaggi",msgP:"Qui ti scrive solo Killa Records. Per i minorenni i messaggi importanti arrivano anche al genitore.",scrivi:"Rispondi",inviaMsg:"Invia",nuovo:"nuovo",tu:"Tu",kr:"Killa Records",msgInviato:"Messaggio inviato.",msgVuoto:"Scrivi qualcosa prima di inviare.",
+accT:"Crea il tuo account",nomeArte:"Nome d'arte",email:"Email",pass:"Password (almeno 10 caratteri)",nascita:"Data di nascita",lingua:"Lingua",genitore:"Email del genitore o tutore",genitoreInfo:"Hai meno di 18 anni: il genitore riceverà un link per approvare. Senza approvazione puoi partecipare, ma vittoria e pubblicazione restano bloccate.",
+crea:"Crea account",creato:"Account creato! Ti abbiamo mandato un'email per verificarlo (in questo prototipo non parte nessuna email).",under14:"Per partecipare servono almeno 14 anni.",errCampi:"Compila tutti i campi obbligatori.",errPass:"La password deve avere almeno 10 caratteri.",
+regT:"Regolamento",foot:"Next Up Battle è un progetto di Killa Records · killarecordsgames.com",esempio:"Dati di esempio",
+r:["Ogni account manda una sola proposta a settimana per sfida (una base e una strofa).","Il file si può sostituire solo prima della scadenza del mercoledì.","MP3 o WAV, massimo 10 MB. Basi fino a 4 minuti, strofe fino a 1 minuto.","Solo materiale originale: niente campioni di altre canzoni, niente testi copiati.","Vietati odio, minacce e insulti verso persone reali.","Un voto da 1 a 5 per proposta, niente autovoto, solo con email verificata.","Si partecipa dai 14 anni; dai 14 ai 17 serve l'approvazione del genitore per vincere e pubblicare.","La canzone vincitrice è divisa in parti uguali (33,33%) tra beatmaker, cantante e Killa Records.","Il vincitore deve rispondere ai messaggi entro 7 giorni, altrimenti si passa al secondo classificato."]},
+en:{skip:"Skip to content",demo:"Prototype with sample data: nothing is really saved.",langBtn:"IT",langLabel:"Passa all'italiano",nav:"Main menu",
+home:"Home",sfida:"Battles",carica:"Enter",vota:"Vote",classifiche:"Leaderboards",hall:"Hall of fame",messaggi:"Messages",account:"Account",regole:"Rules",
+heroT:"Your name, on the next song.",heroP:"Every week one battle for beatmakers and one for singers. Winners land on Spotify, credited by name, with 33.33% of the earnings.",
+partecipa:"Enter",votaOra:"Vote now",beat:"Producer battle",voce:"Vocal battle",fase:"Phase",invii:"Entries open",voto:"Voting open",chiude:"Closes in",
+gg:"days",ore:"hours",come:"How it works",s1:"Monday",s1d:"sample or beat drops",s2:"Wednesday 23:59",s2d:"entries close",s3:"Thu – Sun",s3d:"public vote",s4:"Sunday 21:00",s4d:"winners",
+ultime:"Latest songs born from the battle",ascolta:"Listen on Spotify",
+sfidaT:"This week's battles",campione:"Official sample",baseUff:"Official beat (last week's winner)",ascoltaCamp:"Play preview",ferma:"Stop",
+regoleBreve:"One entry per week per battle. MP3 or WAV, max 10 MB. Original material only.",
+caricaT:"Enter the battle",qualeSfida:"Battle",titolo:"Title of your entry",file:"Audio file (MP3 or WAV, max 10 MB)",accetto:"I have read and accept the rules: if I win, my entry becomes a song with my artist name in the credits.",
+invia:"Send entry",inviata:"Entry sent! You can replace the file until Wednesday 23:59.",gia:"You have already entered this battle. You can only replace the file before the deadline.",
+sostituisci:"Replace file",tua:"Your entry",errFile:"Choose an MP3 or WAV file.",errSize:"The file is larger than 10 MB.",errTit:"Write a title.",errAcc:"You must accept the rules.",chiuso:"Entries for this battle are closed.",
+votaT:"Listen and vote",votaP:"Entries are anonymous and shuffled. You see who made it after you vote.",proposta:"Entry",play:"Play",stop:"Stop",
+tuoVoto:"Your vote",da1a5:"from 1 to 5",votato:"Vote saved. This entry is by",nessunVoto:"the battle is still open for entries, voting opens on Thursday.",voceL:"Vocals",strofa:"Verse",
+clasT:"Leaderboards",settimana:"Week",mese:"Month",sempre:"All time",pos:"Pos.",artista:"Artist",punti:"Points",media:"Average vote",
+hallT:"Hall of fame",hallP:"Songs born from Next Up Battle.",
+msgT:"Messages",msgP:"Only Killa Records writes to you here. For under-18s, important messages are copied to a parent.",scrivi:"Reply",inviaMsg:"Send",nuovo:"new",tu:"You",kr:"Killa Records",msgInviato:"Message sent.",msgVuoto:"Write something before sending.",
+accT:"Create your account",nomeArte:"Artist name",email:"Email",pass:"Password (at least 10 characters)",nascita:"Date of birth",lingua:"Language",genitore:"Parent or guardian email",genitoreInfo:"You are under 18: your parent will get a link to approve. Without approval you can take part, but winning and publishing stay locked.",
+crea:"Create account",creato:"Account created! We sent you an email to verify it (no email is sent in this prototype).",under14:"You must be at least 14 to take part.",errCampi:"Fill in all required fields.",errPass:"The password needs at least 10 characters.",
+regT:"Rules",foot:"Next Up Battle is a Killa Records project · killarecordsgames.com",esempio:"Sample data",
+r:["Each account sends one entry per week per battle (one beat and one verse).","You can replace the file only before the Wednesday deadline.","MP3 or WAV, max 10 MB. Beats up to 4 minutes, verses up to 1 minute.","Original material only: no samples from other songs, no copied lyrics.","No hate, threats or insults towards real people.","One 1–5 vote per entry, no self-voting, verified email only.","Minimum age 14; from 14 to 17 a parent must approve before winning and publishing.","The winning song is split equally (33.33%) between beatmaker, singer and Killa Records.","Winners must reply to messages within 7 days, otherwise the runner-up takes the place."]}
+};
+let L="it";try{L=localStorage.getItem("nub-lang")||"it"}catch(e){}
+const t=k=>T[L][k]??k;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say=m=>{$("live").textContent="";setTimeout(()=>$("live").textContent=m,50)};
+const VIEWS=["home","sfida","carica","vota","classifiche","hall","messaggi","account","regole"];
+
+// dati di esempio
+const now=Date.now(),D=864e5;
+const S={
+ beat:{tipo:"beat",titolo:{it:"Campione #3 – Notte a Verona",en:"Sample #3 – Night in Verona"},fase:"invii",fine:now+1.6*D,bpm:142,root:220},
+ voce:{tipo:"voce",titolo:{it:"Base di VYRAL (vincitrice #2)",en:"Beat by VYRAL (winner #2)"},fase:"voto",fine:now+3.2*D,bpm:140,root:196}
+};
+const PROP=[{id:"p1",autore:"Lune 17",bpm:136,root:247},{id:"p2",autore:"Sarah Blu",bpm:144,root:208},{id:"p3",autore:"Mister K",bpm:150,root:185},{id:"p4",autore:"Nadia Flow",bpm:132,root:262}];
+const st={mia:{beat:null,voce:null},voti:{},msgs:[
+ {da:"kr",testo:{it:"Benvenuto su Next Up Battle! Se vinci ti scriviamo qui. Rispondi entro 7 giorni.",en:"Welcome to Next Up Battle! If you win we will write to you here. Reply within 7 days."},letto:false},
+ {da:"kr",testo:{it:"Promemoria: la sfida beatmaker chiude mercoledì alle 23:59.",en:"Reminder: the producer battle closes Wednesday at 23:59."},letto:false}]};
+const CLAS={
+ settimana:[["VYRAL","4,6",38],["Lune 17","4,3",31],["Sarah Blu","4,1",27],["Mister K","3,8",22]],
+ mese:[["VYRAL","4,5",120],["Nadia Flow","4,2",96],["Lune 17","4,2",91],["Sarah Blu","4,0",80]],
+ sempre:[["VYRAL","4,5",210],["Nadia Flow","4,3",188],["Mister K","4,0",150],["Lune 17","4,2",141]]};
+const HALL=[{t:"Fino in cima",b:"VYRAL",v:"Nadia Flow"},{t:"Luci di notte",b:"Mister K",v:"Lune 17"}];
+
+// suono di anteprima generato nel browser
+let ctx=null,playing=null;
+function stopAudio(){if(playing){playing.forEach(o=>{try{o.stop()}catch(e){}});playing=null}document.querySelectorAll("[data-play][aria-pressed=true]").forEach(b=>{b.setAttribute("aria-pressed","false");b.textContent=t("play")})}
+function playBeat(bpm,root,btn){
+ const was=btn.getAttribute("aria-pressed")==="true";stopAudio();if(was)return;
+ try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ const nodes=[],beat=60/bpm,t0=ctx.currentTime+.05,g=ctx.createGain();g.gain.value=.25;g.connect(ctx.destination);
+ for(let i=0;i<16;i++){const tt=t0+i*beat/2;
+  if(i%4===0||i===10){const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.setValueAtTime(110,tt);o.frequency.exponentialRampToValueAtTime(40,tt+.3);e.gain.setValueAtTime(1,tt);e.gain.exponentialRampToValueAtTime(.001,tt+.35);o.connect(e).connect(g);o.start(tt);o.stop(tt+.4);nodes.push(o)}
+  const h=ctx.createOscillator(),he=ctx.createGain();h.type="square";h.frequency.value=8000;he.gain.setValueAtTime(.05,tt);he.gain.exponentialRampToValueAtTime(.001,tt+.05);h.connect(he).connect(g);h.start(tt);h.stop(tt+.06);nodes.push(h);
+  if(i%2===0){const m=ctx.createOscillator(),me=ctx.createGain();m.type="triangle";m.frequency.value=root*[1,1.2,1.5,1.2,1.33,1.2,1,0.75][(i/2)%8];me.gain.setValueAtTime(.18,tt);me.gain.exponentialRampToValueAtTime(.001,tt+beat*.9);m.connect(me).connect(g);m.start(tt);m.stop(tt+beat);nodes.push(m)}}
+ playing=nodes;btn.setAttribute("aria-pressed","true");btn.textContent=t("stop");
+ setTimeout(()=>{if(playing===nodes){playing=null;btn.setAttribute("aria-pressed","false");btn.textContent=t("play")}},(8*beat+.3)*1000);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-play]");if(b){const[bpm,root]=b.dataset.play.split(",").map(Number);playBeat(bpm,root,b)}});
+
+const left=ms=>{const d=Math.floor(ms/D),h=Math.floor(ms%D/36e5);return `${d} ${t("gg")} ${h} ${t("ore")}`};
+const unread=()=>st.msgs.filter(m=>m.da==="kr"&&!m.letto).length;
+
+function nav(cur){
+ $("navlist").innerHTML=VIEWS.map(v=>`<li><a href="#${v}"${v===cur?' aria-current="page"':""}>${t(v)}${v==="messaggi"&&unread()?`<span class="badge" aria-label="${unread()} ${t("nuovo")}">${unread()}</span>`:""}</a></li>`).join("");
+}
+function sfidaCard(s,full){
+ const aperta=s.fase==="invii";
+ return `<section class="card" aria-labelledby="c-${s.tipo}${full?"f":""}"><span class="tag">${t(s.tipo)}</span>
+ <h2 id="c-${s.tipo}${full?"f":""}">${esc(s.titolo[L])}</h2>
+ <p>${t("fase")}: <strong>${aperta?t("invii"):t("voto")}</strong></p>
+ <p class="timer">${t("chiude")} ${left(s.fine-now)}</p>
+ ${full?`<p class="mute">${s.tipo==="beat"?t("campione"):t("baseUff")}</p>`:""}
+ <div class="row"><button type="button" class="sec" data-play="${s.bpm},${s.root}" aria-pressed="false">${t("play")}</button>
+ ${aperta?`<a class="btn" href="#carica">${t("partecipa")}</a>`:`<a class="btn" href="#vota">${t("votaOra")}</a>`}</div></section>`;
+}
+const steps=now=>`<ol class="steps">${[["s1","s1d"],["s2","s2d"],["s3","s3d"],["s4","s4d"]].map(([a,b],i)=>`<li class="${i===now?"now":""}"><b>${t(a)}</b>${t(b)}</li>`).join("")}</ol>`;
+
+const R={
+home:()=>`<div class="hero"><div><h1>${t("heroT")}</h1><p>${t("heroP")}</p><div class="row"><a class="btn" href="#carica">${t("partecipa")}</a><a class="btn sec" href="#vota">${t("votaOra")}</a></div></div>
+ <div class="eq" aria-hidden="true">${[.6,.9,.4,1,.7,.5,.95,.65,.8,.45,.75].map((h,i)=>`<i style="height:${h*100}%;animation-delay:${i*.11}s"></i>`).join("")}</div></div>
+ <div class="grid">${sfidaCard(S.beat)}${sfidaCard(S.voce)}</div>
+ <h2 style="font-size:32px;margin-top:34px">${t("come")}</h2>${steps(1)}
+ <h2 style="font-size:32px;margin-top:28px">${t("ultime")}</h2><p class="mute">${t("esempio")}</p>
+ <ul class="grid" style="list-style:none;padding:0">${HALL.map(h=>`<li class="card"><h3>${esc(h.t)}</h3><p>Beat: ${esc(h.b)} · ${t("voceL")}: ${esc(h.v)} · Abdu Killa</p><a href="https://open.spotify.com/" rel="noopener">${t("ascolta")}</a></li>`).join("")}</ul>`,
+sfida:()=>`<h1>${t("sfidaT")}</h1><p class="mute">${t("regoleBreve")}</p><div class="grid">${sfidaCard(S.beat,1)}${sfidaCard(S.voce,1)}</div>${steps(1)}`,
+carica:()=>{const m=st.mia.beat;return `<h1>${t("caricaT")}</h1><p class="mute">${t("regoleBreve")}</p>
+ ${m?`<section class="card"><h2>${t("tua")}</h2><p><strong>${esc(m.titolo)}</strong> · ${esc(m.file)}</p><p>${t("gia")}</p>
+ <label for="f-sost">${t("file")}</label><input type="file" id="f-sost" accept=".mp3,.wav,audio/mpeg,audio/wav"><p><button type="button" id="b-sost">${t("sostituisci")}</button></p><p class="status" id="st-c" role="status"></p></section>`:
+ `<form class="card" id="f-carica" novalidate>
+ <label for="f-sfida">${t("qualeSfida")}</label><select id="f-sfida"><option value="beat">${t("beat")} – ${esc(S.beat.titolo[L])}</option><option value="voce" disabled>${t("voce")} – ${t("chiuso")}</option></select>
+ <label for="f-tit">${t("titolo")}</label><input id="f-tit" maxlength="60" autocomplete="off" required>
+ <label for="f-file">${t("file")}</label><input type="file" id="f-file" accept=".mp3,.wav,audio/mpeg,audio/wav" required>
+ <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="f-acc" style="width:24px;min-height:24px;margin-top:3px"> ${t("accetto")}</label>
+ <p><button>${t("invia")}</button></p><p class="status" id="st-c" role="status"></p></form>`}`},
+vota:()=>`<h1>${t("votaT")}</h1><p class="mute">${t("votaP")}</p><p class="mute">${t("esempio")}</p>
+ <h2 style="font-size:30px">${t("voce")}: ${esc(S.voce.titolo[L])}</h2>
+ ${PROP.map((p,i)=>{const v=st.voti[p.id];return `<section class="entry" aria-labelledby="h-${p.id}"><button type="button" class="sec" data-play="${p.bpm},${p.root}" aria-pressed="false">${t("play")}</button>
+ <div><h3 id="h-${p.id}" style="font-size:24px">${t("proposta")} ${i+1}</h3>
+ <fieldset class="stars"><legend>${t("tuoVoto")} ${t("da1a5")}</legend>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="v-${p.id}" value="${n}"${v===n?" checked":""}${v?" disabled":""}><span>${n}</span></label>`).join("")}</fieldset>
+ <p class="status ok" id="r-${p.id}">${v?`${t("votato")} ${esc(p.autore)}.`:""}</p></div></section>`}).join("")}
+ <p class="mute">${t("beat")}: ${t("nessunVoto")}</p>`,
+classifiche:()=>`<h1>${t("clasT")}</h1><p class="mute">${t("esempio")}</p><div class="tabs" role="group" aria-label="${t("clasT")}">${["settimana","mese","sempre"].map((k,i)=>`<button type="button" class="sec" data-tab="${k}" aria-pressed="${i===0}">${t(k)}</button>`).join("")}</div><div id="tab"></div>`,
+hall:()=>`<h1>${t("hallT")}</h1><p class="mute">${t("hallP")} ${t("esempio")}.</p><ul class="grid" style="list-style:none;padding:0">${HALL.map(h=>`<li class="card winner"><h2>${esc(h.t)}</h2><p>Beat: ${esc(h.b)}<br>${t("voceL")}: ${esc(h.v)}<br>${t("strofa")}: Abdu Killa</p><p class="mute">33,33% · 33,33% · 33,33%</p><a href="https://open.spotify.com/" rel="noopener">${t("ascolta")}</a></li>`).join("")}</ul>`,
+messaggi:()=>`<h1>${t("msgT")}</h1><p class="mute">${t("msgP")}</p><div id="lista">${st.msgs.map(m=>`<article class="msg ${m.da==="kr"?"admin":""}"><p class="who">${m.da==="kr"?t("kr"):t("tu")}${m.da==="kr"&&!m.letto?` <span class="badge">${t("nuovo")}</span>`:""}</p><p>${esc(typeof m.testo==="string"?m.testo:m.testo[L])}</p></article>`).join("")}</div>
+ <form class="card" id="f-msg"><label for="m-txt">${t("scrivi")}</label><textarea id="m-txt" rows="4" maxlength="4000"></textarea><p><button>${t("inviaMsg")}</button></p><p class="status" id="st-m" role="status"></p></form>`,
+account:()=>`<h1>${t("accT")}</h1><form class="card" id="f-acc2" novalidate>
+ <label for="a-nome">${t("nomeArte")}</label><input id="a-nome" maxlength="24" autocomplete="nickname">
+ <label for="a-mail">${t("email")}</label><input id="a-mail" type="email" autocomplete="email">
+ <label for="a-pw">${t("pass")}</label><input id="a-pw" type="password" autocomplete="new-password">
+ <label for="a-nasc">${t("nascita")}</label><input id="a-nasc" type="date" autocomplete="bday">
+ <div id="a-gen" hidden><p class="mute">${t("genitoreInfo")}</p><label for="a-gmail">${t("genitore")}</label><input id="a-gmail" type="email"></div>
+ <label for="a-ling">${t("lingua")}</label><select id="a-ling"><option value="it">Italiano</option><option value="en"${L==="en"?" selected":""}>English</option></select>
+ <p><button>${t("crea")}</button></p><p class="status" id="st-a" role="status"></p></form>`,
+regole:()=>`<h1>${t("regT")}</h1><ol class="card">${t("r").map(x=>`<li style="margin:8px 0">${x}</li>`).join("")}</ol>`
+};
+
+function eta(v){if(!v)return null;const b=new Date(v+"T12:00:00"),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a}
+function tabla(k){$("tab").innerHTML=`<table><caption class="sr">${t(k)}</caption><thead><tr><th scope="col">${t("pos")}</th><th scope="col">${t("artista")}</th><th scope="col">${t("media")}</th><th scope="col">${t("punti")}</th></tr></thead><tbody>${CLAS[k].map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table>`}
+
+function bind(v){
+ if(v==="carica"){
+  const f=$("f-carica");
+  if(f)f.addEventListener("submit",e=>{e.preventDefault();const s=$("st-c"),tit=$("f-tit").value.trim(),fi=$("f-file").files[0];s.className="status err";
+   if(!tit){s.textContent=t("errTit");$("f-tit").focus();return}
+   if(!fi||!/\.(mp3|wav)$/i.test(fi.name)){s.textContent=t("errFile");$("f-file").focus();return}
+   if(fi.size>10*1024*1024){s.textContent=t("errSize");$("f-file").focus();return}
+   if(!$("f-acc").checked){s.textContent=t("errAcc");$("f-acc").focus();return}
+   st.mia.beat={titolo:tit,file:fi.name};render("carica");const s2=$("st-c");s2.className="status ok";s2.textContent=t("inviata");s2.focus?.()});
+  const b=$("b-sost");if(b)b.addEventListener("click",()=>{const fi=$("f-sost").files[0],s=$("st-c");s.className="status err";
+   if(!fi||!/\.(mp3|wav)$/i.test(fi.name)){s.textContent=t("errFile");return}if(fi.size>10*1024*1024){s.textContent=t("errSize");return}
+   st.mia.beat.file=fi.name;s.className="status ok";s.textContent=t("inviata")});
+ }
+ if(v==="vota")document.querySelectorAll(".stars input").forEach(r=>r.addEventListener("change",()=>{const id=r.name.slice(2),p=PROP.find(x=>x.id===id);st.voti[id]=+r.value;
+  document.querySelectorAll(`input[name="v-${id}"]`).forEach(x=>x.disabled=x!==r);const m=`${t("votato")} ${p.autore}.`;$("r-"+id).textContent=m;say(m)}));
+ if(v==="classifiche"){tabla("settimana");document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x===b));tabla(b.dataset.tab);say(t(b.dataset.tab))}))}
+ if(v==="messaggi"){st.msgs.forEach(m=>m.letto=true);nav("messaggi");
+  $("f-msg").addEventListener("submit",e=>{e.preventDefault();const x=$("m-txt").value.trim(),s=$("st-m");if(!x){s.className="status err";s.textContent=t("msgVuoto");return}
+   st.msgs.push({da:"tu",testo:x,letto:true});render("messaggi");const s2=$("st-m");s2.className="status ok";s2.textContent=t("msgInviato")})}
+ if(v==="account"){
+  $("a-nasc").addEventListener("change",()=>{const a=eta($("a-nasc").value);$("a-gen").hidden=!(a!==null&&a>=14&&a<18)});
+  $("f-acc2").addEventListener("submit",e=>{e.preventDefault();const s=$("st-a"),a=eta($("a-nasc").value);s.className="status err";
+   if(!$("a-nome").value.trim()||!$("a-mail").value.includes("@")||a===null){s.textContent=t("errCampi");return}
+   if($("a-pw").value.length<10){s.textContent=t("errPass");$("a-pw").focus();return}
+   if(a<14){s.textContent=t("under14");return}
+   if(a<18&&!$("a-gmail").value.includes("@")){s.textContent=t("errCampi");$("a-gmail").focus();return}
+   s.className="status ok";s.textContent=t("creato");$("a-pw").value=""})}
+}
+function render(v){
+ stopAudio();if(!VIEWS.includes(v))v="home";
+ document.documentElement.lang=L;$("skip").textContent=t("skip");$("demo-note").textContent=t("demo");$("nav").setAttribute("aria-label",t("nav"));
+ $("lang").textContent=t("langBtn");$("lang").setAttribute("aria-label",t("langLabel"));$("foot").textContent=t("foot");
+ nav(v);$("view").innerHTML=R[v]();document.title=`${t(v)} – Next Up Battle`;bind(v);
+}
+function go(){const v=(location.hash||"#home").slice(1);render(v);$("main").focus({preventScroll:false})}
+$("lang").addEventListener("click",()=>{L=L==="it"?"en":"it";try{localStorage.setItem("nub-lang",L)}catch(e){}render((location.hash||"#home").slice(1));say(L==="it"?"Italiano":"English")});
+addEventListener("hashchange",go);
+render((location.hash||"#home").slice(1));
+}
+</script>
+</body>
+</html>
