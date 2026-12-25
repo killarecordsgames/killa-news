@@ -312,12 +312,26 @@
       '<form class="nub-card" id="f-gen" data-token="' + esc(token) + '" novalidate><label for="g-nome">' + t("genNome") + '</label><input id="g-nome" maxlength="80" autocomplete="name">' +
       '<p class="nub-check"><input type="checkbox" id="g-acc"> <label for="g-acc">' + t("genAccetto") + '</label></p><p><button class="button button-primary">' + t("genApprova") + '</button></p><p class="nub-stato" id="st-g" role="status"></p></form>';
   };
+  var due = function (n) { return String(n).padStart(2, "0"); };
+  var dataIt = function (d) { return due(d.getDate()) + "/" + due(d.getMonth() + 1) + "/" + d.getFullYear(); };
+  var oraIt = function (d) { return due(d.getHours()) + ":" + due(d.getMinutes()); };
+  function leggiData(k) {
+    var g = ($("ns-" + k + "-g").value || "").trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+    var o = ($("ns-" + k + "-o").value || "").trim().match(/^(\d{1,2})[:.](\d{2})$/);
+    if (!g || !o) return null;
+    var d = new Date(+g[3], +g[2] - 1, +g[1], +o[1], +o[2], 0, 0);
+    if (d.getDate() !== +g[1] || d.getMonth() !== +g[2] - 1 || +o[1] > 23 || +o[2] > 59 || +g[3] < 2026 || +g[3] > 2100) return null;
+    return d;
+  }
   V.admin = async function () {
     if (!S.admin) return "<h1>" + t("admin") + "</h1><p>—</p>";
     var lun = new Date(); lun.setDate(lun.getDate() + ((8 - lun.getDay()) % 7 || 7)); lun.setHours(0, 0, 0, 0);
     var mer = new Date(lun); mer.setDate(lun.getDate() + 2); mer.setHours(23, 59, 0, 0);
     var dom = new Date(lun); dom.setDate(lun.getDate() + 6); dom.setHours(21, 0, 0, 0);
     var loc = function (d) { var p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); };
+    var campoData = function (k, nome, d) {
+      return '<fieldset><legend>' + nome + '</legend><label for="ns-' + k + '-g">Data (giorno/mese/anno)</label><input id="ns-' + k + '-g" inputmode="numeric" maxlength="10" value="' + dataIt(d) + '"><label for="ns-' + k + '-o">Ora (ore:minuti)</label><input id="ns-' + k + '-o" inputmode="numeric" maxlength="5" value="' + oraIt(d) + '"></fieldset>';
+    };
     var art = (await client.from("nub_artisti").select("user_id, nome_arte, minorenne, creato_il").order("creato_il", { ascending: false }).limit(500)).data || [];
     var msgs = (await client.from("nub_messaggi").select("user_id, da_admin, letto_il, creato_il").order("creato_il", { ascending: false }).limit(1000)).data || [];
     var gen = (await client.from("nub_genitori").select("user_id, approvato_il")).data || [];
@@ -326,13 +340,16 @@
       return '<option value="' + a.user_id + '">' + esc(a.nome_arte) + (a.minorenne ? " (minorenne" + (gen.some(function (g) { return g.user_id === a.user_id && g.approvato_il; }) ? ", approvato" : ", non approvato") + ")" : "") + (daLeggere ? " · " + daLeggere + " suoi messaggi" : "") + "</option>";
     }).join("");
     return "<h1>Gestione Next Up Battle</h1>" +
-      '<form class="nub-card" id="f-sfida" novalidate><h2>Nuova sfida</h2><label for="ns-tipo">Tipo</label><select id="ns-tipo"><option value="beat">Sfida beatmaker</option><option value="voce">Sfida cantanti</option></select>' +
+      '<form class="nub-card" id="f-sfida" novalidate><h2 id="ns-titolo">Nuova sfida</h2>' +
+      (S.sfide.length ? '<label for="ns-scegli">Vuoi creare una sfida nuova o modificarne una?</label><select id="ns-scegli"><option value="">Crea una sfida nuova</option>' + S.sfide.map(function (s) { return '<option value="' + s.id + '">Modifica: ' + esc(s.titolo_it) + "</option>"; }).join("") + "</select>" : "") +
+      '<label for="ns-tipo">Tipo</label><select id="ns-tipo"><option value="beat">Sfida beatmaker</option><option value="voce">Sfida cantanti</option></select>' +
       '<label for="ns-it">Titolo in italiano</label><input id="ns-it" maxlength="80"><label for="ns-en">Titolo in inglese</label><input id="ns-en" maxlength="80">' +
-      '<label for="ns-dit">Descrizione in italiano (facoltativa)</label><textarea id="ns-dit" rows="2"></textarea><label for="ns-den">Descrizione in inglese (facoltativa)</label><textarea id="ns-den" rows="2"></textarea>' +
-      '<label for="ns-apre">Apre</label><input id="ns-apre" type="datetime-local" value="' + loc(lun) + '"><label for="ns-inv">Chiusura invii</label><input id="ns-inv" type="datetime-local" value="' + loc(mer) + '"><label for="ns-voto">Chiusura voto e annuncio</label><input id="ns-voto" type="datetime-local" value="' + loc(dom) + '">' +
-      '<label for="ns-file">Campione o base (MP3 o WAV, massimo 10 MB)</label><input id="ns-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav">' +
-      '<p class="nub-check"><input type="checkbox" id="ns-pub"> <label for="ns-pub">Pubblica subito (se non la spunti resta una bozza visibile solo a te)</label></p>' +
-      '<p><button class="button button-primary">Crea la sfida</button></p><p class="nub-stato" id="st-ns" role="status"></p></form>' +
+      '<label for="ns-dit">Descrizione in italiano (facoltativa)</label><textarea id="ns-dit" rows="3"></textarea><label for="ns-den">Descrizione in inglese (facoltativa)</label><textarea id="ns-den" rows="3"></textarea>' +
+      '<p class="nub-muto">Scrivi le date come giorno/mese/anno, per esempio 28/12/2026, e le ore come ore:minuti, per esempio 23:59. Ora italiana.</p>' +
+      campoData("apre", "Apertura", lun) + campoData("inv", "Chiusura degli invii", mer) + campoData("voto", "Chiusura del voto e annuncio", dom) +
+      '<label for="ns-file">Campione (sfida beatmaker) o base ufficiale (sfida cantanti): MP3 o WAV, massimo 10 MB</label><input id="ns-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"><p class="nub-muto" id="ns-filenota"></p>' +
+      '<p class="nub-check"><input type="checkbox" id="ns-pub"> <label for="ns-pub">Pubblicata (se non la spunti resta una bozza visibile solo a te)</label></p>' +
+      '<p class="nub-riga"><button class="button button-primary" id="ns-salva">Crea la sfida</button><button type="button" class="button button-secondary" id="ns-elimina" hidden>Elimina questa sfida</button></p><p class="nub-stato" id="st-ns" role="status"></p></form>' +
       '<section class="nub-card"><h2>Sfide e classifiche</h2>' + (S.sfide.length ? '<label for="ad-sfida">Sfida</label><select id="ad-sfida">' + S.sfide.map(function (s) { return '<option value="' + s.id + '">' + (s.tipo === "beat" ? "Beat" : "Voce") + " – " + esc(s.titolo_it) + " (" + { invii: "invii aperti", voto: "voto aperto", presto: "non ancora aperta", chiusa: "chiusa" }[fase(s)] + (s.pubblicata ? "" : ", bozza") + ")</option>"; }).join("") + '</select><p class="nub-riga"><button type="button" class="button button-secondary" id="ad-pub">Pubblica o nascondi</button></p><div id="ad-clas" aria-live="polite"></div>' : "<p>Ancora nessuna sfida.</p>") + "</section>" +
       '<form class="nub-card" id="f-admsg" novalidate><h2>Messaggi ai partecipanti</h2><p class="nub-muto">' + art.length + ' iscritti.</p><label for="am-chi">Partecipante</label><select id="am-chi">' + opz + '</select><div id="am-filo" aria-live="polite"></div>' +
       '<label for="am-txt">Messaggio</label><textarea id="am-txt" rows="4" maxlength="4000"></textarea><p class="nub-check"><input type="checkbox" id="am-imp"> <label for="am-imp">Importante (per i minorenni arriva anche al genitore)</label></p>' +
@@ -481,22 +498,54 @@
     });
   }
   function collegaAdmin() {
+    var nomiData = { apre: "Apertura", inv: "Chiusura degli invii", voto: "Chiusura del voto" };
+    function riempi(id) {
+      var x = S.sfide.find(function (y) { return y.id === id; });
+      $("ns-titolo").textContent = x ? "Modifica la sfida" : "Nuova sfida";
+      $("ns-salva").textContent = x ? "Salva le modifiche" : "Crea la sfida";
+      $("ns-elimina").hidden = !x;
+      $("ns-tipo").value = x ? x.tipo : "beat";
+      $("ns-it").value = x ? x.titolo_it : ""; $("ns-en").value = x ? x.titolo_en : "";
+      $("ns-dit").value = x ? x.descrizione_it : ""; $("ns-den").value = x ? x.descrizione_en : "";
+      if (x) [["apre", x.apre], ["inv", x.chiude_invii], ["voto", x.chiude_voto]].forEach(function (p) { var d = new Date(p[1]); $("ns-" + p[0] + "-g").value = dataIt(d); $("ns-" + p[0] + "-o").value = oraIt(d); });
+      $("ns-pub").checked = x ? x.pubblicata : false;
+      $("ns-filenota").textContent = x ? (x.file_path ? "File già caricato. Scegli un file solo se vuoi sostituirlo." : "Nessun file caricato ancora.") : "";
+      $("ns-file").value = "";
+      stato($("st-ns"), "", true);
+    }
+    if ($("ns-scegli")) $("ns-scegli").addEventListener("change", function () { riempi($("ns-scegli").value); annuncia($("ns-titolo").textContent); });
+    $("ns-elimina").addEventListener("click", async function () {
+      var id = $("ns-scegli").value, st = $("st-ns"), b = $("ns-elimina");
+      if (b.dataset.conferma !== id) { b.dataset.conferma = id; b.textContent = "Conferma: elimina davvero la sfida e le sue proposte"; stato(st, "Premi di nuovo il pulsante per confermare. Le proposte e i voti di questa sfida verranno cancellati."); b.focus(); return; }
+      var r = await client.from("nub_sfide").delete().eq("id", id);
+      if (r.error) { stato(st, "Non riesco a eliminarla."); return; }
+      await caricaSfide(); await mostra("admin"); stato($("st-ns"), "Sfida eliminata.", true); annuncia("Sfida eliminata.");
+    });
     $("f-sfida").addEventListener("submit", async function (e) {
-      e.preventDefault(); var st = $("st-ns"), f = $("ns-file").files[0];
-      if (!$("ns-it").value.trim() || !$("ns-en").value.trim()) { stato(st, "Scrivi il titolo in italiano e in inglese."); return; }
+      e.preventDefault(); var st = $("st-ns"), f = $("ns-file").files[0], id = $("ns-scegli") ? $("ns-scegli").value : "";
+      if (!$("ns-it").value.trim()) { stato(st, "Scrivi il titolo in italiano."); $("ns-it").focus(); return; }
+      if (!$("ns-en").value.trim()) { stato(st, "Scrivi il titolo in inglese."); $("ns-en").focus(); return; }
+      var date = {};
+      for (var k in nomiData) { date[k] = leggiData(k); if (!date[k]) { stato(st, nomiData[k] + ": data o ora non valida. Esempio: 28/12/2026 e 23:59."); $("ns-" + k + "-g").focus(); return; } }
+      if (!(date.apre < date.inv)) { stato(st, "La chiusura degli invii deve venire dopo l'apertura."); $("ns-inv-g").focus(); return; }
+      if (!(date.inv < date.voto)) { stato(st, "La chiusura del voto deve venire dopo la chiusura degli invii."); $("ns-voto-g").focus(); return; }
       if (f && !fileOk(f, st)) return;
       var riga = { tipo: $("ns-tipo").value, titolo_it: $("ns-it").value.trim(), titolo_en: $("ns-en").value.trim(), descrizione_it: $("ns-dit").value.trim(), descrizione_en: $("ns-den").value.trim(),
-        apre: new Date($("ns-apre").value).toISOString(), chiude_invii: new Date($("ns-inv").value).toISOString(), chiude_voto: new Date($("ns-voto").value).toISOString(), pubblicata: $("ns-pub").checked };
-      stato(st, "Creo la sfida…", true);
-      var ins = await client.from("nub_sfide").insert(riga).select("id").single();
-      if (ins.error) { stato(st, "Errore: controlla le date (apertura prima della chiusura invii, prima della chiusura voto)."); return; }
+        apre: date.apre.toISOString(), chiude_invii: date.inv.toISOString(), chiude_voto: date.voto.toISOString(), pubblicata: $("ns-pub").checked };
+      var vecchia = S.sfide.find(function (y) { return y.id === id; });
+      if (riga.pubblicata && riga.tipo === "voce" && !f && !(vecchia && vecchia.file_path)) { stato(st, "Per pubblicare una sfida cantanti serve la base ufficiale: scegli il file, oppure togli la spunta Pubblicata e salvala come bozza."); $("ns-file").focus(); return; }
+      stato(st, "Salvo…", true);
+      var res = id ? await client.from("nub_sfide").update(riga).eq("id", id).select("id").single() : await client.from("nub_sfide").insert(riga).select("id").single();
+      if (res.error) { stato(st, "Non riesco a salvare la sfida. Riprova."); return; }
+      var sid = res.data.id;
       if (f) {
-        var percorso = "sfide/" + ins.data.id + "." + est(f);
+        var percorso = "sfide/" + sid + "." + est(f);
         var up = await client.storage.from(BUCKET).upload(percorso, f, { upsert: true, contentType: tipoFile(f) });
-        if (up.error) { stato(st, "Sfida creata, ma il file non si è caricato. Riprova dalla lista."); return; }
-        await client.from("nub_sfide").update({ file_path: percorso }).eq("id", ins.data.id);
+        if (up.error) { stato(st, "Sfida salvata, ma il file non si è caricato. Riprova scegliendo la sfida in Modifica."); return; }
+        await client.from("nub_sfide").update({ file_path: percorso }).eq("id", sid);
       }
-      await caricaSfide(); await mostra("admin"); stato($("st-ns"), "Sfida creata.", true); annuncia("Sfida creata.");
+      var msg = (id ? "Modifiche salvate. " : "Sfida creata. ") + "Apre " + data(riga.apre) + ", invii fino a " + data(riga.chiude_invii) + ", voto fino a " + data(riga.chiude_voto) + (riga.pubblicata ? ". È pubblicata." : ". È una bozza.");
+      await caricaSfide(); await mostra("admin"); stato($("st-ns"), msg, true); annuncia(msg);
     });
     if ($("ad-sfida")) {
       var sel = $("ad-sfida");
