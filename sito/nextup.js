@@ -14,7 +14,7 @@
       votaOra: "Vota ora", beat: "Sfida beatmaker", voce: "Sfida cantanti", fInvii: "Invii aperti", fVoto: "Voto aperto", fPresto: "Apre presto", fChiusa: "Chiusa",
       chiudeInvii: "Invii fino a", chiudeVoto: "Voto fino a", apre: "Apre il", nessunaSfida: "Nessuna sfida aperta in questo momento. Torna lunedì!",
       come: "Come funziona", s1: "Lunedì", s1d: "esce il campione o la base", s2: "Mercoledì 23:59", s2d: "chiusura degli invii", s3: "Gio – Dom", s3d: "voto del pubblico", s4: "Domenica 21:00", s4d: "vincitori",
-      play: "Ascolta", stop: "Ferma", campione: "Campione ufficiale", baseUff: "Base ufficiale", soloIscritti: "Per ascoltare entra con il tuo account.", scarica: "Scarica il file",
+      play: "Ascolta", stop: "Ferma", campione: "Campione ufficiale", baseUff: "Base ufficiale", soloIscritti: "Per ascoltare e scaricare la base entra con il tuo account.", scarica: "Scarica il file",
       caricaT: "Partecipa alla sfida", regoleBreve: "Una sola proposta a settimana per sfida. MP3 o WAV, massimo 10 MB. Solo materiale originale.",
       qualeSfida: "Sfida", titolo: "Titolo della tua proposta", file: "File audio (MP3 o WAV, massimo 10 MB)", accettoProp: "Confermo che la proposta è originale e accetto il regolamento: se vinco, diventa una canzone con il mio nome d'arte nei crediti.",
       invia: "Invia la proposta", invio: "Carico il file… non chiudere la pagina.", inviata: "Proposta inviata! Puoi sostituire il file fino alla chiusura degli invii.", tua: "La tua proposta", sostituisci: "Sostituisci il file",
@@ -42,7 +42,7 @@
       votaOra: "Vote now", beat: "Producer battle", voce: "Vocal battle", fInvii: "Entries open", fVoto: "Voting open", fPresto: "Opening soon", fChiusa: "Closed",
       chiudeInvii: "Entries until", chiudeVoto: "Voting until", apre: "Opens on", nessunaSfida: "No battle open right now. Come back on Monday!",
       come: "How it works", s1: "Monday", s1d: "sample or beat drops", s2: "Wednesday 23:59", s2d: "entries close", s3: "Thu – Sun", s3d: "public vote", s4: "Sunday 21:00", s4d: "winners",
-      play: "Play", stop: "Stop", campione: "Official sample", baseUff: "Official beat", soloIscritti: "Sign in to listen.", scarica: "Download the file",
+      play: "Play", stop: "Stop", campione: "Official sample", baseUff: "Official beat", soloIscritti: "Sign in to listen and download the beat.", scarica: "Download the file",
       caricaT: "Enter the battle", regoleBreve: "One entry per week per battle. MP3 or WAV, max 10 MB. Original material only.",
       qualeSfida: "Battle", titolo: "Title of your entry", file: "Audio file (MP3 or WAV, max 10 MB)", accettoProp: "I confirm my entry is original and accept the rules: if I win, it becomes a song with my artist name in the credits.",
       invia: "Send entry", invio: "Uploading… don't close the page.", inviata: "Entry sent! You can replace the file until entries close.", tua: "Your entry", sostituisci: "Replace file",
@@ -126,6 +126,13 @@
     try { await audio.play(); btn.setAttribute("aria-pressed", "true"); btn.textContent = t("stop"); } catch (e) { annuncia(t("errore")); }
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-ascolta]"); if (b) ascolta(b); });
+  document.addEventListener("click", async function (e) {
+    var b = e.target.closest("[data-scarica]"); if (!b) return;
+    var est2 = (b.dataset.scarica.split(".").pop() || "mp3");
+    var r = await client.storage.from(BUCKET).createSignedUrl(b.dataset.scarica, 3600, { download: b.dataset.nome + "." + est2 });
+    if (r.error) { annuncia(t("errore")); return; }
+    location.href = r.data.signedUrl;
+  });
 
   // ---------- dati ----------
   async function caricaSessione() {
@@ -163,7 +170,7 @@
     var f = fase(s);
     var etichetta = { invii: t("fInvii"), voto: t("fVoto"), presto: t("fPresto"), chiusa: t("fChiusa") }[f];
     var quando = f === "invii" ? t("chiudeInvii") + " " + data(s.chiude_invii) : f === "voto" ? t("chiudeVoto") + " " + data(s.chiude_voto) : f === "presto" ? t("apre") + " " + data(s.apre) : "";
-    var audioBtn = s.file_path ? (S.sessione ? '<button type="button" class="button button-secondary" data-ascolta="' + esc(s.file_path) + '" aria-pressed="false">' + t("play") + "</button>" : '<p class="nub-muto">' + t("soloIscritti") + "</p>") : "";
+    var audioBtn = s.file_path ? (S.sessione ? '<button type="button" class="button button-secondary" data-ascolta="' + esc(s.file_path) + '" aria-pressed="false">' + t("play") + '</button><button type="button" class="button button-secondary" data-scarica="' + esc(s.file_path) + '" data-nome="' + esc((s.tipo === "beat" ? "NextUp-campione-" : "NextUp-base-") + titoloSfida(s).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")) + '">' + t("scarica") + "</button>" : '<p class="nub-muto">' + t("soloIscritti") + "</p>") : "";
     var azione = f === "invii" ? '<a class="button button-primary" href="#partecipa">' + t("partecipa") + "</a>" : f === "voto" ? '<a class="button button-primary" href="#vota">' + t("votaOra") + "</a>" : "";
     return '<section class="nub-card" aria-labelledby="sf-' + s.id + '"><p class="nub-tag">' + (s.tipo === "beat" ? t("beat") : t("voce")) + " · " + etichetta + "</p>" +
       '<h2 id="sf-' + s.id + '">' + esc(titoloSfida(s)) + "</h2>" + (descrSfida(s) ? "<p>" + esc(descrSfida(s)) + "</p>" : "") +
