@@ -237,7 +237,7 @@
       .replace(/\b0\d{1,3}[\s.-]?\d{5,8}\b/g, '[telefono nascosto]')
       .replace(/\b[A-Z]{2}\s?\d{3}\s?[A-Z]{2}\b/g, '[targa nascosta]')
       .replace(/((?:dipendente|nome|cognome|intestatario|intestato a|destinatario|cliente|titolare|nominativo)\s*:\s*)([^\n,;\d]{2,60})/gi, '$1[nome nascosto]')
-      .replace(/((?:sig\.r?a?|signor[ae]?|spett\.?le|gentile|egregio|gent\.mo|gent\.ma)\s+)([A-ZÀ-Ü][^\n,;\d]{1,50})/g, '$1[nome nascosto]')
+      .replace(/((?:[Ss]ig\.r?a?|[Ss]ignor[ae]?|[Ss]pett\.?le|[Gg]entile|[Ee]gregio|[Gg]ent\.m[oa]|SIG\.R?A?|GENTILE|SPETT\.?LE)\s+)([A-ZÀ-Ü][^\n,;\d]{1,50})/g, '$1[nome nascosto]')
       .replace(/\b(via|viale|piazza|corso|vicolo|strada|largo)\s+[^\n,]{2,40}(,?\s*\d+\w?)?/gi, '[indirizzo nascosto]');
   }
   async function spiegaOnline() {
