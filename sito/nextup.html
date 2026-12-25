@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Next Up Battle: la sfida musicale online di Killa Records per beatmaker e cantanti. Ogni settimana una sfida, chi vince finisce su Spotify con il suo nome nei crediti.">
+  <title>Next Up Battle | Killa Records</title>
+  <link rel="canonical" href="https://www.killarecordsgames.com/nextup">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Killa Records">
+  <meta property="og:title" content="Next Up Battle | Killa Records">
+  <meta property="og:description" content="Sfide settimanali per beatmaker e cantanti: chi vince finisce su Spotify con il suo nome nei crediti.">
+  <meta property="og:url" content="https://www.killarecordsgames.com/nextup">
+  <meta property="og:image" content="https://www.killarecordsgames.com/og-image.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <style>
+    .nub-top { background: var(--background-light); border-bottom: 1px solid var(--border); }
+    .nub-top .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+    .nub-marchio { font-weight: 800; letter-spacing: 1px; font-size: 1.2rem; }
+    .nub-marchio span { color: var(--purple-light); }
+    #nub-navlist { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; }
+    #nub-navlist a { display: inline-block; padding: 10px 12px; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 600; }
+    #nub-navlist a[aria-current="page"] { background: var(--purple); color: #fff; }
+    #nub-lang { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 2px solid var(--purple); background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+    .nub-badge { background: #f472b6; color: #000; border-radius: 99px; padding: 1px 8px; font-size: .85rem; }
+    #nub-vista { padding: 32px 0 60px; }
+    #nub-vista h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .4em; }
+    #nub-vista h1:focus { outline: none; }
+    .nub-hero { background: linear-gradient(160deg, #2a1640, var(--background)); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+    .nub-hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 60ch; }
+    .nub-griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 22px 0; padding: 0; }
+    .nub-lista { list-style: none; }
+    .nub-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 12px 0; }
+    .nub-card h2 { margin-top: 0; }
+    .nub-tag { display: inline-block; font-size: .85rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--background-light); color: var(--purple-light); margin: 0 0 8px; }
+    .nub-quando { color: #f9a8d4; font-weight: 700; }
+    .nub-muto { color: var(--text-muted); }
+    .nub-riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .nub-passi { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; }
+    .nub-passi li { background: var(--surface); border-left: 4px solid var(--purple); border-radius: 10px; padding: 10px 12px; }
+    .nub-passi strong { display: block; }
+    #nub-vista label { display: block; font-weight: 600; margin: 14px 0 6px; }
+    #nub-vista input:not([type=checkbox]):not([type=radio]), #nub-vista select, #nub-vista textarea { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 8px; border: 2px solid var(--border); background: var(--background); color: var(--text); font: inherit; font-size: 16px; }
+    #nub-vista fieldset { border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; padding: 4px 14px 12px; }
+    #nub-vista legend { font-weight: 600; padding: 0 6px; }
+    .nub-check { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; }
+    .nub-check input { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+    #nub-vista .nub-check label { margin: 0; font-weight: 400; }
+    .nub-stato { min-height: 1.4em; font-weight: 600; }
+    .nub-stato.ok { color: #86efac; }
+    .nub-stato.err { color: #fca5a5; }
+    .nub-voce { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin: 12px 0; }
+    .nub-voce h3 { margin: 0; }
+    .nub-stelle { display: flex; flex-wrap: wrap; gap: 6px; }
+    #nub-vista .nub-stelle label { margin: 0; }
+    .nub-stelle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .nub-stelle span { display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; text-align: center; border-radius: 8px; border: 2px solid var(--border); font-weight: 700; }
+    .nub-stelle input:checked + span { background: #f472b6; color: #000; border-color: #f472b6; }
+    .nub-stelle input:focus-visible + span { outline: 3px solid #f472b6; outline-offset: 2px; }
+    .nub-msg { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 10px 0; }
+    .nub-msg.admin { border-left: 4px solid #f472b6; }
+    .nub-chi { font-size: 1rem; margin: 0 0 4px; }
+    .nub-testo { white-space: pre-wrap; margin: 0; }
+    .nub-tabella { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .nub-tabella th, .nub-tabella td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .nub-regole li { margin: 8px 0; }
+    .nub-vincitore { border: 2px solid #f472b6; }
+    .nub-link { background: none; border: 0; color: var(--purple-light); text-decoration: underline; font: inherit; cursor: pointer; min-height: 44px; }
+    .nub-trappola { position: absolute; left: -9999px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 600px) { .nub-voce { grid-template-columns: 1fr; } .nub-tabella { font-size: .9rem; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Salta al contenuto principale</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="Killa Records, homepage">
+        KILLA <span>RECORDS</span>
+      </a>
+
+      <nav aria-label="Navigazione principale">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/music">Music</a></li>
+          <li><a href="/games">Games</a></li>
+          <li><a href="/app">App</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="/about">Chi siamo</a></li>
+          <li><a href="/contact">Contatti</a></li>
+          <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <div class="nub-top">
+      <div class="container">
+        <p class="nub-marchio">NEXT UP <span>BATTLE</span></p>
+        <button type="button" id="nub-lang" lang="en">English</button>
+      </div>
+      <div class="container">
+        <nav id="nub-nav" aria-label="Menu di Next Up Battle"><ul id="nub-navlist"></ul></nav>
+      </div>
+    </div>
+    <div class="container" id="nub-vista" aria-live="off"><p>Carico…</p></div>
+    <div class="sr-only" aria-live="polite" id="nub-live"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="/">
+        KILLA <span>RECORDS</span>
+      </a>
+      <p>Diamo voce alla musica. Diamo vita alle idee.</p>
+      <p>© 2026 Killa Records. Tutti i diritti riservati.</p>
+      <a href="/contact">Contattaci</a>
+    </div>
+    <p><a href="/privacy">Privacy e cookie</a></p>
+    <p><a href="/termini">Termini d'uso e licenza</a></p>
+    <p><a href="https://whatsapp.com/channel/0029VbD8ArhJJhzdFghGyT3F" target="_blank" rel="noopener noreferrer">Canale WhatsApp<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
+    <nav class="social-footer" aria-label="Seguici sui social">
+      <p><strong>Seguici:</strong></p>
+      <ul>
+        <li><a href="https://www.facebook.com/profile.php?id=61596730835776" target="_blank" rel="noopener noreferrer">Facebook<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.instagram.com/killarecordsgames/" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.tiktok.com/@killarecordsgames" target="_blank" rel="noopener noreferrer">TikTok<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.youtube.com/@KillaRecordsGamesOfficial" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="/share.js" defer></script>
+  <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script src="/nextup.js" defer></script>
+</body>
+</html>
