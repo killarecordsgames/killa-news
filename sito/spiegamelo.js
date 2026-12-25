@@ -1,0 +1,298 @@
+/* Spiegamelo – interfaccia. Il documento resta nel browser: niente viene inviato a server. */
+(function () {
+  'use strict';
+  var S = window.Spiegamelo;
+  var $ = function (id) { return document.getElementById(id); };
+  var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+  var TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var WEBLLM = 'https://esm.run/@mlc-ai/web-llm@0.2.84';
+  var stato = { testo: '', tipo: null, busta: null, lettera: null };
+
+  function annuncia(msg) { $('sp-stato').textContent = msg; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---------- Lettura dei file ----------
+  var pdfjsLib = null;
+  async function caricaPdfjs() {
+    if (pdfjsLib) return pdfjsLib;
+    pdfjsLib = await import(PDFJS + 'pdf.min.mjs');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+    return pdfjsLib;
+  }
+  function caricaScript(src) {
+    return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('Impossibile caricare ' + src)); }; document.head.appendChild(s); });
+  }
+  async function ocr(immagine) {
+    if (!window.Tesseract) await caricaScript(TESSERACT);
+    var r = await window.Tesseract.recognize(immagine, 'ita', {
+      logger: function (m) { if (m.status === 'recognizing text') annuncia('Leggo il testo dalla foto: ' + Math.round(m.progress * 100) + ' per cento…'); }
+    });
+    return r.data.text || '';
+  }
+  async function leggiPdf(file) {
+    var lib = await caricaPdfjs();
+    var doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    var righe = [], caratteri = 0;
+    for (var p = 1; p <= doc.numPages; p++) {
+      annuncia('Leggo la pagina ' + p + ' di ' + doc.numPages + '…');
+      var page = await doc.getPage(p), vp = page.getViewport({ scale: 1 });
+      var tc = await page.getTextContent();
+      var items = tc.items.map(function (i) { caratteri += (i.str || '').trim().length; return { str: i.str, x: i.transform[4], y: i.transform[5], w: i.width }; });
+      righe = righe.concat(S.righeDaItems(items, vp.width));
+    }
+    if (caratteri > 40) return { righe: righe, testo: righe.map(function (r) { return r.testo; }).join('\n') };
+    // PDF scansionato: lo trasformo in immagini e leggo il testo
+    var testo = '';
+    for (var q = 1; q <= Math.min(doc.numPages, 6); q++) {
+      annuncia('Il PDF è una scansione: leggo la pagina ' + q + ' come foto…');
+      var pg = await doc.getPage(q), v2 = pg.getViewport({ scale: 2 });
+      var c = document.createElement('canvas'); c.width = v2.width; c.height = v2.height;
+      await pg.render({ canvasContext: c.getContext('2d'), viewport: v2 }).promise;
+      testo += (await ocr(c)) + '\n';
+    }
+    return { righe: S.righeDaTesto(testo), testo: testo };
+  }
+
+  async function daFile(file) {
+    if (!file) return;
+    nascondiRisultati();
+    annuncia('Apro ' + file.name + '…');
+    try {
+      var r;
+      if (/pdf$/i.test(file.type) || /\.pdf$/i.test(file.name)) r = await leggiPdf(file);
+      else if (/^image\//.test(file.type)) { var t = await ocr(file); r = { righe: S.righeDaTesto(t), testo: t }; }
+      else { var tt = await file.text(); r = { righe: S.righeDaTesto(tt), testo: tt }; }
+      if (!r.testo || r.testo.replace(/\s/g, '').length < 20) { annuncia('Non sono riuscito a leggere testo in questo file. Prova con una foto più nitida, oppure incolla il testo.'); return; }
+      analizza(r.righe, r.testo);
+    } catch (e) {
+      console.error(e);
+      annuncia('Errore nella lettura del file: ' + e.message + '. Prova a incollare il testo.');
+    }
+  }
+
+  // ---------- Analisi e risultato ----------
+  var NOMI_SEZIONI = {
+    competenze: 'Soldi che ti spettano (competenze)',
+    contributi: 'Contributi per la pensione',
+    tasse: 'Tasse sul reddito (IRPEF) e altre trattenute',
+    addizionali: 'Tasse locali (addizionali regionale e comunale)',
+    progressivi: "Riepiloghi dell'anno (solo informativi)",
+    rate: 'Rate'
+  };
+
+  function analizza(righe, testo) {
+    stato.testo = testo;
+    stato.tipo = S.tipoDocumento(testo);
+    stato.busta = null; stato.lettera = null;
+    var out = $('sp-risultato');
+    var h = '';
+    if (stato.tipo.id === 'busta') {
+      var a = S.analizzaBusta(righe);
+      stato.busta = a;
+      h += mostraBusta(a);
+    } else {
+      var l = S.analizzaLettera(testo, stato.tipo.id);
+      stato.lettera = l;
+      h += mostraLettera(l);
+    }
+    h += '<section class="sp-card" aria-labelledby="sp-h-letto"><h2 id="sp-h-letto">Il testo che ho letto</h2>' +
+      '<details><summary>Mostra il testo letto dal documento</summary><pre class="sp-letto">' + esc(testo) + '</pre></details></section>';
+    out.innerHTML = h;
+    out.hidden = false; $('sp-ia').hidden = false; $('sp-azioni').hidden = false;
+    $('sp-ia-out').textContent = ''; $('sp-ia-stato').textContent = '';
+    annuncia('Fatto. Ho riconosciuto: ' + stato.tipo.nome + '. Il risultato è qui sotto.');
+    var t = $('sp-h-cosa'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
+  }
+
+  function mostraBusta(a) {
+    var r = a.riepilogo, h = '<section class="sp-card" aria-labelledby="sp-h-cosa"><h2 id="sp-h-cosa">Che cos\'è: una busta paga' + (a.periodo ? ' di ' + esc(a.periodo) : '') + '</h2>';
+    if (r.netto != null) h += '<p>Questo mese ricevi sul conto:</p><p class="sp-netto">' + esc(S.euro(r.netto)) + '</p>';
+    else h += '<p>Non sono riuscito a trovare con sicurezza il netto: controllalo in fondo al cedolino.</p>';
+    h += '<ul>';
+    if (r.lordo != null) h += '<li>Totale lordo (prima di tasse e contributi): <strong>' + esc(S.euro(r.lordo)) + '</strong></li>';
+    if (r.trattenute != null) h += '<li>Totale tolto (tasse, contributi e altre trattenute): <strong>' + esc(S.euro(r.trattenute)) + '</strong></li>';
+    if (r.lordo != null && r.trattenute != null && r.netto != null) {
+      var ok = Math.abs(r.lordo - r.trattenute - r.netto) < 0.02;
+      h += '<li>Controllo dei conti: ' + (ok ? 'lordo meno trattenute fa proprio il netto. I conti tornano.' : 'lordo meno trattenute non dà il netto: potrebbe esserci un errore di lettura, controlla l\'originale.') + '</li>';
+    }
+    if (a.iban) h += '<li>Accredito sul conto che finisce con <strong>' + esc(a.iban.replace('…', '')) + '</strong>.</li>';
+    h += '</ul>';
+    if (a.assenze && a.assenze.length) {
+      var gg = a.assenze.reduce(function (s, x) { return s + x.giorni; }, 0);
+      h += '<p>Nel cedolino c\'è anche l\'elenco delle assenze dell\'anno: ' + a.assenze.length + ' periodi, ' + gg + ' giorni in tutto. Servono come promemoria, non cambiano il netto di questo mese.</p>';
+    }
+    h += '</section>';
+
+    // Voci raggruppate per sezione
+    h += '<section class="sp-card" aria-labelledby="sp-h-voci"><h2 id="sp-h-voci">Le voci, una per una</h2>';
+    h += '<p class="sp-muto">Per ogni voce trovi cosa vuol dire e quanto vale. In verde i soldi a tuo favore, in rosa quelli tolti.</p>';
+    var ordine = ['competenze', 'contributi', 'tasse', 'addizionali', 'rate', 'progressivi'];
+    ordine.forEach(function (sez) {
+      var voci = a.voci.filter(function (v) { return v.sezione === sez && v.tipo !== 'netto'; });
+      if (!voci.length) return;
+      h += '<h3>' + esc(NOMI_SEZIONI[sez] || sez) + '</h3><ul class="sp-voci">';
+      voci.forEach(function (v) {
+        var f = S.fraseVoce(v);
+        var favore = (v.tipo === 'competenza' && v.importo > 0) || ((v.tipo === 'trattenuta') && v.importo < 0) || ((v.tipo === 'credito' || v.tipo === 'detrazione') && v.importo != null);
+        var contro = (v.tipo === 'trattenuta' && v.importo > 0) || (v.tipo === 'competenza' && v.importo < 0);
+        h += '<li class="sp-voce"><h4>' + esc(f.titolo) + '</h4>' +
+          (f.importoFrase ? '<p class="sp-importo ' + (favore ? 'sp-piu' : contro ? 'sp-meno' : '') + '">' + esc(f.importoFrase) + '</p>' : '') +
+          '<p>' + esc(f.spiega) + esc(f.calcolo) + '</p>' +
+          '<p class="sp-orig">Nel cedolino: ' + esc((v.codice ? v.codice + ' ' : '') + v.descrizione) + '</p></li>';
+      });
+      h += '</ul>';
+    });
+    h += '</section>';
+    h += consigliHtml(S.CONSIGLI.busta);
+    return h;
+  }
+
+  function mostraLettera(l) {
+    var h = '<section class="sp-card" aria-labelledby="sp-h-cosa"><h2 id="sp-h-cosa">Che cos\'è: ' + esc(stato.tipo.nome) + '</h2>';
+    var imp = l.importi.filter(function (x) { return x.importante; });
+    if (imp.length) {
+      h += '<p>Importo più importante che ho trovato:</p><p class="sp-netto">' + esc(S.euro(imp[0].valore)) + '</p><p class="sp-orig">Nel documento: ' + esc(imp[0].riga) + '</p>';
+    }
+    h += '</section>';
+    h += '<section class="sp-card" aria-labelledby="sp-h-imp"><h2 id="sp-h-imp">Importi trovati</h2>';
+    if (l.importi.length) {
+      h += '<ul class="sp-voci">';
+      l.importi.forEach(function (x) { h += '<li class="sp-voce"><h4>' + esc(S.euro(x.valore)) + (x.importante ? ' (da guardare bene)' : '') + '</h4><p class="sp-orig">Nel documento: ' + esc(x.riga) + '</p></li>'; });
+      h += '</ul>';
+    } else h += '<p>Non ho trovato importi in euro.</p>';
+    h += '</section><section class="sp-card" aria-labelledby="sp-h-sca"><h2 id="sp-h-sca">Scadenze e date importanti</h2>';
+    if (l.scadenze.length) {
+      h += '<ul class="sp-voci">';
+      l.scadenze.forEach(function (x) { h += '<li class="sp-voce"><h4>' + esc(x.data) + '</h4><p class="sp-orig">Nel documento: ' + esc(x.riga) + '</p></li>'; });
+      h += '</ul>';
+    } else h += '<p>Non ho trovato scadenze scritte in modo chiaro. Controlla comunque l\'originale.</p>';
+    h += '</section>';
+    h += consigliHtml(l.consigli);
+    return h;
+  }
+  function consigliHtml(lista) {
+    return '<section class="sp-card" aria-labelledby="sp-h-cons"><h2 id="sp-h-cons">Cosa fare</h2><ul>' +
+      lista.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></section>';
+  }
+  function nascondiRisultati() { $('sp-risultato').hidden = true; $('sp-ia').hidden = true; $('sp-azioni').hidden = true; }
+
+  // ---------- Intelligenza artificiale nel browser ----------
+  var motore = null, inCorso = false;
+  async function preparaMotore() {
+    if (motore) return motore;
+    if (!navigator.gpu) throw new Error('Questo browser non supporta WebGPU. Prova con Chrome o Edge aggiornati su un computer.');
+    var adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) throw new Error('Il dispositivo non ha una scheda grafica compatibile.');
+    var f16 = adapter.features && adapter.features.has('shader-f16');
+    var modello = f16 ? 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC' : 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC';
+    var webllm = await import(WEBLLM);
+    motore = await webllm.CreateMLCEngine(modello, {
+      initProgressCallback: function (p) {
+        var perc = Math.round((p.progress || 0) * 100);
+        $('sp-ia-stato').textContent = 'Preparo l\'intelligenza artificiale: ' + perc + ' per cento…';
+      }
+    });
+    return motore;
+  }
+  function contestoPerIA() {
+    if (stato.busta) {
+      var a = stato.busta, r = a.riepilogo, righe = [];
+      righe.push('Tipo: busta paga' + (a.periodo ? ' di ' + a.periodo : ''));
+      if (r.lordo != null) righe.push('Totale lordo: ' + S.euro(r.lordo));
+      if (r.trattenute != null) righe.push('Totale trattenute: ' + S.euro(r.trattenute));
+      if (r.netto != null) righe.push('Netto: ' + S.euro(r.netto));
+      righe.push('Voci (codice, descrizione, sezione, importo):');
+      a.voci.slice(0, 45).forEach(function (v) {
+        righe.push('- ' + (v.codice || '') + ' ' + v.descrizione + ' [' + v.sezione + '] ' + (v.importo != null ? S.euro(v.importo) : (v.valoreInfo != null ? 'valore ' + v.valoreInfo : '')));
+      });
+      return righe.join('\n');
+    }
+    var l = stato.lettera, t = stato.testo.replace(/[ \t]{2,}/g, ' ').slice(0, 3500);
+    return 'Tipo riconosciuto: ' + stato.tipo.nome + '\nImporti trovati: ' + l.importi.slice(0, 6).map(function (x) { return S.euro(x.valore); }).join('; ') +
+      '\nScadenze trovate: ' + l.scadenze.slice(0, 5).map(function (x) { return x.data; }).join('; ') + '\n\nTesto del documento:\n' + t;
+  }
+  async function spiegaConIA() {
+    if (inCorso) return;
+    inCorso = true;
+    var lingua = $('sp-lingua').value, out = $('sp-ia-out');
+    out.textContent = '';
+    try {
+      var m = await preparaMotore();
+      $('sp-ia-stato').textContent = 'Sto scrivendo la spiegazione…';
+      var sistema = 'Sei Spiegamelo, un assistente che spiega documenti italiani (buste paga, bollette, multe, lettere) a persone comuni. ' +
+        'Rispondi SOLO in ' + lingua + ', con frasi brevi e parole semplici, senza tabelle. ' +
+        'Usa solo i dati forniti: non inventare importi, date o nomi. Se un dato manca, dillo. ' +
+        'Struttura: 1) cos\'è il documento, 2) le cose più importanti con gli importi, 3) cosa deve fare la persona e entro quando. ' +
+        'Non dare consigli legali definitivi: per i dubbi suggerisci un CAF, un patronato o lo sportello del Comune.';
+      var stream = await m.chat.completions.create({
+        messages: [{ role: 'system', content: sistema }, { role: 'user', content: 'Spiegami questo documento.\n\n' + contestoPerIA() }],
+        stream: true, temperature: 0.3, max_tokens: 900
+      });
+      for await (var pezzo of stream) {
+        var d = pezzo.choices && pezzo.choices[0] && pezzo.choices[0].delta && pezzo.choices[0].delta.content;
+        if (d) out.textContent += d;
+      }
+      $('sp-ia-stato').textContent = 'Spiegazione pronta, qui sotto.';
+      out.setAttribute('tabindex', '-1'); out.focus();
+    } catch (e) {
+      console.error(e);
+      $('sp-ia-stato').textContent = 'Non riesco ad avviare l\'intelligenza artificiale: ' + e.message;
+    } finally { inCorso = false; }
+  }
+
+  // ---------- Lettura ad alta voce ----------
+  function leggi() {
+    if (!('speechSynthesis' in window)) { annuncia('Il browser non supporta la lettura ad alta voce.'); return; }
+    speechSynthesis.cancel();
+    var testo = $('sp-risultato').innerText.replace(/Mostra il testo letto dal documento[\s\S]*$/, '');
+    if ($('sp-ia-out').textContent) testo += '\n' + $('sp-ia-out').textContent;
+    var pezzi = testo.match(/[^.\n]+[.\n]?/g) || [];
+    var voce = speechSynthesis.getVoices().filter(function (v) { return /^it/i.test(v.lang); })[0];
+    pezzi.forEach(function (p) { if (!p.trim()) return; var u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'it-IT'; if (voce) u.voice = voce; speechSynthesis.speak(u); });
+  }
+
+  // ---------- Esempio inventato ----------
+  var ESEMPIO = [
+    'CEDOLINO PAGA - ESEMPIO INVENTATO                         NOVEMBRE 2026',
+    'Azienda: Pasticceria Dolce Arena srl (esempio)       Dipendente: ROSSI MARIO (esempio)',
+    '',
+    'Cod.  Descrizione                                   Base        Quantità        Competenze     Trattenute',
+    '0010  Paga base                                      1.650,00000   26,00          1.650,00',
+    '0020  Contingenza                                      524,00000   26,00            524,00',
+    '0030  Scatti di anzianità                               20,66000   26,00             20,66',
+    '0150  Straordinario 25%                                 15,32000    6,00             91,92',
+    '0300  Buoni pasto                                        8,00000   20,00            160,00',
+    '       ---------- Contributi previdenziali ----------',
+    '1000  Contributi INPS IVS                             2.286,58000    9,19                            210,14',
+    '1010  Contributo CIGS                                 2.286,58000    0,30                              6,86',
+    '       ---------- I.R.PE.F. ----------',
+    '2000  Imponibile fiscale                              2.069,58000',
+    '2010  IRPEF lorda                                                                                    510,01',
+    '2020  Detrazioni lavoro dipendente                                                    -138,40',
+    '2030  IRPEF netta                                                                                    371,61',
+    '2100  Addizionale regionale                                                                           22,80',
+    '2110  Addizionale comunale                                                                             9,10',
+    '2120  Acconto addizionale comunale                                                                     3,15',
+    '3000  Quota sindacale                                                                                 12,00',
+    '4000  TFR maturato nel mese                           2.286,58000                    169,38',
+    '                                                    Totale competenze   Totale trattenute    Netto in busta',
+    '                                                        2.446,58             635,66              1.810,92',
+    'IBAN accredito: IT60 X054 2811 1010 0000 0123 456 (esempio)'
+  ].join('\n');
+
+  // ---------- Eventi ----------
+  $('sp-file').addEventListener('change', function (e) { daFile(e.target.files[0]); });
+  $('sp-vai-testo').addEventListener('click', function () {
+    var t = $('sp-testo').value;
+    if (t.replace(/\s/g, '').length < 20) { annuncia('Incolla prima il testo del documento.'); $('sp-testo').focus(); return; }
+    analizza(S.righeDaTesto(t), t);
+  });
+  $('sp-esempio').addEventListener('click', function () { $('sp-testo').value = ESEMPIO; analizza(S.righeDaTesto(ESEMPIO), ESEMPIO); });
+  $('sp-ia-vai').addEventListener('click', spiegaConIA);
+  $('sp-leggi').addEventListener('click', leggi);
+  $('sp-ferma').addEventListener('click', function () { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+  $('sp-nuovo').addEventListener('click', function () {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    nascondiRisultati(); $('sp-file').value = ''; $('sp-testo').value = ''; annuncia(''); $('sp-titolo').focus();
+  });
+})();

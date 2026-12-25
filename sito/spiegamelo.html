@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Spiegamelo: carica una busta paga, una bolletta, una multa o una lettera e te la spiego voce per voce, con gli importi. Gratis, e il file resta sul tuo dispositivo.">
+  <title>Spiegamelo: la busta paga e le lettere spiegate semplici | Killa Records</title>
+  <link rel="canonical" href="https://www.killarecordsgames.com/spiegamelo">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Killa Records">
+  <meta property="og:title" content="Spiegamelo: busta paga e lettere spiegate semplici">
+  <meta property="og:description" content="Carica il documento: te lo spiego voce per voce, con importi e scadenze. Gratis, accessibile, e il file non lascia il tuo dispositivo.">
+  <meta property="og:url" content="https://www.killarecordsgames.com/spiegamelo">
+  <meta property="og:image" content="https://www.killarecordsgames.com/og-image.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #sp { padding: 32px 0 60px; }
+    #sp h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+    .sp-hero { background: linear-gradient(160deg, #10302a, var(--background)); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+    .sp-hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 64ch; }
+    .sp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 16px 0; }
+    .sp-card h2 { margin-top: 0; }
+    .sp-riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .sp-btn { min-height: 48px; padding: 10px 18px; border-radius: 10px; border: 2px solid #34d399; background: #34d399; color: #04130e; font: inherit; font-weight: 700; cursor: pointer; }
+    .sp-btn.sec { background: transparent; color: var(--text); }
+    .sp-btn:focus-visible, #sp-file:focus-visible, #sp-testo:focus-visible, #sp-lingua:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    #sp-testo { width: 100%; min-height: 140px; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--text); font: inherit; padding: 12px; }
+    #sp-file { font: inherit; color: var(--text); }
+    .sp-muto { color: var(--text-muted); }
+    .sp-netto { font-size: 1.6rem; font-weight: 800; color: #34d399; margin: .2em 0; }
+    .sp-voci { list-style: none; padding: 0; margin: 0; }
+    .sp-voce { border-top: 1px solid var(--border); padding: 14px 0; }
+    .sp-voce h4 { margin: 0 0 4px; font-size: 1.1rem; }
+    .sp-importo { font-weight: 700; margin: 2px 0; }
+    .sp-piu { color: #34d399; } .sp-meno { color: #f9a8d4; }
+    .sp-orig { font-size: .9rem; color: var(--text-muted); }
+    #sp-ia-out { white-space: pre-wrap; line-height: 1.6; }
+    .sp-avviso { border-left: 4px solid #fbbf24; padding: 8px 14px; background: var(--background-light); border-radius: 6px; }
+    details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+    pre.sp-letto { white-space: pre-wrap; font-size: .9rem; max-height: 50vh; overflow: auto; }
+  </style>
+</head>
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Salta al contenuto principale</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="Killa Records, homepage">
+        KILLA <span>RECORDS</span>
+      </a>
+
+      <nav aria-label="Navigazione principale">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/music">Music</a></li>
+          <li><a href="/games">Games</a></li>
+          <li><a href="/app">App</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="/about">Chi siamo</a></li>
+          <li><a href="/contact">Contatti</a></li>
+          <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <div class="container" id="sp">
+      <section class="sp-hero" aria-labelledby="sp-titolo">
+        <h1 id="sp-titolo" tabindex="-1">Spiegamelo</h1>
+        <p>Hai ricevuto una <strong>busta paga</strong>, una <strong>bolletta</strong>, una <strong>multa</strong> o una lettera che non capisci? Caricala qui: te la spiego <strong>voce per voce</strong>, con gli importi e le scadenze, in parole semplici.</p>
+        <p><strong>Il tuo documento non viene mandato a nessuno:</strong> lo legge il tuo telefono o il tuo computer, qui, nella pagina. È gratis.</p>
+      </section>
+
+      <section class="sp-card" aria-labelledby="sp-h-carica">
+        <h2 id="sp-h-carica">1. Scegli il documento</h2>
+        <p><label for="sp-file">Carica un file PDF, una foto (JPG o PNG) o un file di testo:</label></p>
+        <p><input type="file" id="sp-file" accept=".pdf,application/pdf,image/*,.txt,text/plain"></p>
+        <p><label for="sp-testo">Oppure incolla qui il testo del documento:</label></p>
+        <textarea id="sp-testo" placeholder="Incolla qui il testo della lettera, della bolletta o della busta paga"></textarea>
+        <div class="sp-riga">
+          <button type="button" class="sp-btn" id="sp-vai-testo">Spiega il testo incollato</button>
+          <button type="button" class="sp-btn sec" id="sp-esempio">Prova con una busta paga di esempio</button>
+        </div>
+        <p id="sp-stato" class="sp-muto" role="status" aria-live="polite"></p>
+      </section>
+
+      <div id="sp-risultato" hidden></div>
+
+      <section class="sp-card" id="sp-ia" hidden aria-labelledby="sp-h-ia">
+        <h2 id="sp-h-ia">Vuoi una spiegazione più completa?</h2>
+        <p>L'intelligenza artificiale gira qui nel tuo dispositivo: il documento resta tuo. La prima volta scarica il "cervello" (circa 1 GB), poi resta salvato. Funziona meglio su computer recenti con Chrome o Edge.</p>
+        <div class="sp-riga">
+          <label for="sp-lingua">Lingua della spiegazione:</label>
+          <select id="sp-lingua">
+            <option value="italiano">Italiano</option>
+            <option value="inglese">English</option>
+            <option value="arabo">العربية (arabo)</option>
+            <option value="francese">Français</option>
+            <option value="spagnolo">Español</option>
+            <option value="rumeno">Română</option>
+            <option value="albanese">Shqip</option>
+            <option value="ucraino">Українська</option>
+            <option value="cinese">中文</option>
+          </select>
+          <button type="button" class="sp-btn" id="sp-ia-vai">Spiegamelo con l'intelligenza artificiale</button>
+        </div>
+        <p id="sp-ia-stato" class="sp-muto" role="status" aria-live="polite"></p>
+        <div id="sp-ia-out" aria-live="off"></div>
+      </section>
+
+      <section class="sp-card" id="sp-azioni" hidden aria-label="Azioni">
+        <div class="sp-riga">
+          <button type="button" class="sp-btn sec" id="sp-leggi">Leggi ad alta voce</button>
+          <button type="button" class="sp-btn sec" id="sp-ferma">Ferma la lettura</button>
+          <button type="button" class="sp-btn sec" id="sp-nuovo">Spiega un altro documento</button>
+        </div>
+      </section>
+
+      <p class="sp-avviso">Spiegamelo ti aiuta a capire, ma può sbagliare a leggere un documento. Per decisioni importanti (pagare, fare ricorso, firmare) controlla sempre l'originale e, se hai dubbi, chiedi gratis a un CAF, a un patronato o allo sportello del tuo Comune.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="/">
+        KILLA <span>RECORDS</span>
+      </a>
+      <p>Diamo voce alla musica. Diamo vita alle idee.</p>
+      <p>© 2026 Killa Records. Tutti i diritti riservati.</p>
+      <a href="/contact">Contattaci</a>
+    </div>
+    <p><a href="/privacy">Privacy e cookie</a></p>
+    <p><a href="/termini">Termini d'uso e licenza</a></p>
+    <p><a href="https://whatsapp.com/channel/0029VbD8ArhJJhzdFghGyT3F" target="_blank" rel="noopener noreferrer">Canale WhatsApp<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
+    <nav class="social-footer" aria-label="Seguici sui social">
+      <p><strong>Seguici:</strong></p>
+      <ul>
+        <li><a href="https://www.facebook.com/profile.php?id=61596730835776" target="_blank" rel="noopener noreferrer">Facebook<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.instagram.com/killarecordsgames/" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.tiktok.com/@killarecordsgames" target="_blank" rel="noopener noreferrer">TikTok<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.youtube.com/@KillaRecordsGamesOfficial" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+      </ul>
+    </nav>
+  </footer>
+  <script src="/share.js" defer></script>
+  <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script src="/spiegamelo-core.js?v=1" defer></script>
+  <script src="/spiegamelo.js?v=1" defer></script>
+</body>
+</html>
