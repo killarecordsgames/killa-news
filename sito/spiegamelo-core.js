@@ -95,7 +95,7 @@
     [/(differenz|diff\.?)\s*(stipend|retrib)|livello\s+diff/i, 'competenza', 'Differenza di stipendio', 'Una quota di paga in più legata alla tua fascia o al tuo livello economico.'],
     [/indennit\w*\s+(parte\s+)?comune|ind\.?\s+comune/i, 'competenza', 'Indennità comune', 'Una somma fissa che il contratto dà a tutti i lavoratori del tuo settore.'],
     [/(ind\.?|indennit\w*)\s+profession/i, 'competenza', 'Indennità professionale', 'Una somma in più legata al tipo di lavoro o alla qualifica che hai.'],
-    [/central\w*\s*non\s*ved|centralinist/i, 'competenza', 'Indennità per centralinisti non vedenti', 'Una somma in più prevista dalla legge per i centralinisti non vedenti, calcolata sui giorni di servizio.'],
+    [/central\w*\.?\s*non\s*ved|centralinist/i, 'competenza', 'Indennità per centralinisti non vedenti', 'Una somma in più prevista dalla legge per i centralinisti non vedenti, calcolata sui giorni di servizio.'],
     [/(ind\.?|indennit\w*)\s+(di\s+)?(turno|turn)/i, 'competenza', 'Indennità di turno', 'Soldi in più per aver lavorato a turni.'],
     [/(ind\.?|indennit\w*)\s+(di\s+)?(rischio|disagio|reperibil)/i, 'competenza', 'Indennità di rischio, disagio o reperibilità', 'Soldi in più per lavori pesanti, rischiosi o per essere stato reperibile.'],
     [/(ind\.?|indennit\w*)\s+(di\s+)?(funzione|posizione|coordinamento|responsabil)/i, 'competenza', 'Indennità di funzione o responsabilità', 'Soldi in più per un incarico o una responsabilità particolare.'],
@@ -119,16 +119,16 @@
     [/rettifica\s+imponibile/i, 'info', 'Correzione dell\'imponibile', 'Una correzione della base su cui si calcolano le tasse, per esempio per sistemare un mese precedente. Non è un importo pagato o tolto.'],
     [/tfr\s+(in\s+busta|liquidat|anticip)|liquidazione/i, 'competenza', 'TFR pagato in busta', 'Una parte del TFR (la liquidazione) che ti viene pagata subito.'],
     [/tfr|trattamento\s+di\s+fine\s+rapporto/i, 'info', 'TFR (liquidazione)', 'Soldi che si accumulano ogni mese e ricevi quando finisce il lavoro. Di solito non cambiano il netto del mese.'],
+    [/totale\s+ritenute\s+previd|totale\s+contribut/i, 'trattenuta', 'Totale contributi', 'La somma di tutti i contributi per la pensione tolti questo mese.'],
     [/cpdel|inpdap|ex\s*inpdap|cassa\s+pension/i, 'trattenuta', 'Contributo per la pensione (dipendenti pubblici)', 'Soldi tolti per la tua futura pensione, versati alla cassa dei dipendenti pubblici (oggi gestita dall\'INPS).'],
     [/cassa\s+credit|fondo\s+credit|gestione\s+(unitaria\s+)?credit/i, 'trattenuta', 'Fondo credito INPS', 'Un piccolo contributo che ti permette di chiedere all\'INPS prestiti agevolati e altri aiuti.'],
     [/(contribut\w*|ritenut\w*)\s+(inps|ivs|previdenz)|\bivs\b|inps\s+(a\s+carico|dipendente)/i, 'trattenuta', 'Contributi per la pensione', 'Soldi tolti dallo stipendio per la tua futura pensione, versati all\'INPS.'],
-    [/totale\s+ritenute\s+previd|totale\s+contribut/i, 'trattenuta', 'Totale contributi', 'La somma di tutti i contributi per la pensione tolti questo mese.'],
     [/cigs|cassa\s+integraz|\bfis\b|fondo\s+(di\s+)?integrazione/i, 'trattenuta', 'Contributo cassa integrazione', 'Un piccolo contributo che serve a pagare la cassa integrazione quando serve.'],
     [/fondo\s+pension|previdenza\s+complementar|fondo\s+(perseo|espero|cometa|fonchim|fondapi)/i, 'trattenuta', 'Fondo pensione', 'Soldi che metti da parte in un fondo pensione privato, oltre alla pensione normale.'],
     [/sindacal|quota\s+(associativa|sindac)/i, 'trattenuta', 'Quota sindacale', 'La quota per l\'iscrizione al sindacato.'],
     [/cession\w*\s+(del\s+)?quinto|prestito|finanziament|delegazione\s+di\s+pagamento/i, 'trattenuta', 'Rata di un prestito', 'La rata di un prestito che viene pagata direttamente dallo stipendio.'],
     [/pignorament/i, 'trattenuta', 'Pignoramento', 'Una parte dello stipendio trattenuta per ordine di un giudice per pagare un debito.'],
-    [/imposta\s+(fiscale\s+)?(ord\w*\.?\s*)?lorda|irpef\s+lorda/i, 'trattenuta', 'IRPEF lorda', 'Le tasse sul reddito del mese, prima degli sconti (detrazioni).'],
+    [/imposta\s+(fiscale\s+)?(ord\w*\.?\s*)?lorda|irpef\s+lorda/i, 'calcolo', 'IRPEF lorda', 'Le tasse sul reddito del mese calcolate prima degli sconti (detrazioni). Non è quello che paghi davvero: quello è l\'IRPEF netta, più sotto.'],
     [/imposta\s+sost/i, 'trattenuta', 'Imposta sostitutiva', 'Una tassa agevolata (più bassa) su alcune somme, per esempio premi o lavoro straordinario, notturno o festivo.'],
     [/acconto\s+detraz/i, 'correzione', 'Recupero di un anticipo sulle detrazioni', 'Una correzione: a inizio anno ti avevano dato uno sconto sulle tasse in anticipo, e qui viene sistemato.'],
     [/ulteriore\s+detraz/i, 'detrazione', 'Ulteriore detrazione', 'Uno sconto extra sulle tasse introdotto dalle ultime leggi di bilancio per i redditi medi.'],
@@ -282,6 +282,7 @@
       else if (v.tipo === 'trattenuta') s = v.importo < 0 ? 'Ti vengono restituiti ' + assoluto + '.' : 'Ti vengono tolti ' + assoluto + '.';
       else if (v.tipo === 'detrazione') s = 'Sconto sulle tasse di ' + assoluto + '.';
       else if (v.tipo === 'credito') s = v.importo < 0 ? 'A tuo favore: ' + assoluto + '.' : 'Importo: ' + assoluto + ' (nel cedolino non ha il segno meno: controlla se è a tuo favore o a tuo carico).';
+      else if (v.tipo === 'calcolo') s = 'Prima degli sconti: ' + assoluto + '.';
       else if (v.tipo === 'correzione') s = 'Importo indicato: ' + euro(v.importo) + '.';
       else if (v.tipo === 'netto') s = 'Ricevi ' + assoluto + '.';
       else s = 'Valore: ' + (/giorn|ore\b/i.test(nome) ? assoluto.replace(' euro', '') : assoluto) + '.';

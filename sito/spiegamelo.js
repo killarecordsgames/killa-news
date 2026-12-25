@@ -183,16 +183,33 @@
     if (!navigator.gpu) throw new Error('Questo browser non supporta WebGPU. Prova con Chrome o Edge aggiornati su un computer.');
     var adapter = await navigator.gpu.requestAdapter();
     if (!adapter) throw new Error('Il dispositivo non ha una scheda grafica compatibile.');
-    var f16 = adapter.features && adapter.features.has('shader-f16');
-    var modello = f16 ? 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC' : 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC';
+    var f16 = adapter.features && adapter.features.has('shader-f16'), q = f16 ? 'q4f16_1' : 'q4f32_1';
     var webllm = await import(WEBLLM);
-    motore = await webllm.CreateMLCEngine(modello, {
-      initProgressCallback: function (p) {
-        var perc = Math.round((p.progress || 0) * 100);
-        $('sp-ia-stato').textContent = 'Preparo l\'intelligenza artificiale: ' + perc + ' per cento…';
+    var disp = new Set(webllm.prebuiltAppConfig.model_list.map(function (m) { return m.model_id; }));
+    // Prima il modello usato anche da Killa AI (già scaricato), poi modelli più leggeri per computer meno potenti
+    var lista = ['Qwen2.5-1.5B-Instruct-' + q + '-MLC', 'Llama-3.2-1B-Instruct-' + q + '-MLC', 'Qwen2.5-0.5B-Instruct-' + q + '-MLC']
+      .filter(function (id) { return disp.has(id); });
+    var ultimoErrore = null;
+    for (var i = 0; i < lista.length; i++) {
+      try {
+        if (i > 0) $('sp-ia-stato').textContent = 'Il primo modello non è partito su questo computer: provo con uno più leggero…';
+        var m = await webllm.CreateMLCEngine(lista[i], {
+          initProgressCallback: function (p) {
+            $('sp-ia-stato').textContent = 'Preparo l\'intelligenza artificiale: ' + Math.round((p.progress || 0) * 100) + ' per cento…';
+          }
+        });
+        // prova veloce: se il modello non è davvero caricato, passa al successivo
+        await m.chat.completions.create({ messages: [{ role: 'user', content: 'ok' }], max_tokens: 1 });
+        motore = m;
+        return motore;
+      } catch (e) {
+        console.error(e); ultimoErrore = e;
+        try { if (m) await m.unload(); } catch (x) {}
+        m = null;
       }
-    });
-    return motore;
+    }
+    throw new Error((ultimoErrore && /memory|device|lost|OOM/i.test(String(ultimoErrore.message)) ? 'la scheda grafica non ha abbastanza memoria. ' : '') +
+      'Su questo dispositivo l\'intelligenza artificiale non riesce a partire. Le spiegazioni qui sopra restano valide.');
   }
   function contestoPerIA() {
     if (stato.busta) {
@@ -236,6 +253,7 @@
       out.setAttribute('tabindex', '-1'); out.focus();
     } catch (e) {
       console.error(e);
+      if (/not loaded|reload/i.test(String(e.message))) motore = null;
       $('sp-ia-stato').textContent = 'Non riesco ad avviare l\'intelligenza artificiale: ' + e.message;
     } finally { inCorso = false; }
   }
