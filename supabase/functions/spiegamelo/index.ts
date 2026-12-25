@@ -6,11 +6,13 @@ const GROQ = "https://api.groq.com/openai/v1/chat/completions";
 const ORIGINI = ["https://www.killarecordsgames.com", "https://killarecordsgames.com"];
 // Ordine dei servizi: se uno ha finito i limiti o non risponde, si passa al successivo
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-const SERVIZI: { url: string; chiave: string; modello: string }[] = [
+const SERVIZI: { url: string; chiave: string; modello: string; extra?: Record<string, unknown> }[] = [
   { url: GROQ, chiave: "GROQ_API_KEY", modello: "llama-3.3-70b-versatile" },
-  { url: GEMINI, chiave: "GEMINI_API_KEY", modello: "gemini-flash-latest" },
-  { url: GEMINI, chiave: "GEMINI_API_KEY", modello: "gemini-2.5-flash" },
   { url: GROQ, chiave: "GROQ_API_KEY", modello: "openai/gpt-oss-20b" },
+  { url: GEMINI, chiave: "GEMINI_API_KEY", modello: "gemini-2.5-flash-lite" },
+  { url: GEMINI, chiave: "GEMINI_API_KEY", modello: "gemini-2.5-flash", extra: { reasoning_effort: "low" } },
+  { url: GROQ, chiave: "GROQ_API_KEY", modello: "llama-3.1-8b-instant" },
+  { url: GEMINI, chiave: "GEMINI_API_KEY", modello: "gemini-flash-latest" },
 ];
 const LINGUE = ["italiano", "inglese", "arabo", "francese", "spagnolo", "rumeno", "albanese", "ucraino", "cinese"];
 const MAX_ORA = 40, MAX_GIORNO = 120, MAX_TESTO = 9000;
@@ -104,9 +106,10 @@ Deno.serve(async (req) => {
         method: "POST",
         headers: { "Authorization": `Bearer ${chiave}`, "content-type": "application/json" },
         // i modelli Gemini "pensano" prima di rispondere: serve più spazio, altrimenti la risposta si tronca
-        body: JSON.stringify({ model: sv.modello, messages, temperature: 0.3, max_tokens: sv.url === GEMINI ? 6000 : (lettera ? 1400 : (domanda ? 500 : 1400)) }),
+        body: JSON.stringify({ model: sv.modello, messages, temperature: 0.3, max_tokens: sv.url === GEMINI ? 6000 : (lettera ? 1400 : (domanda ? 500 : 1400)), ...(sv.extra || {}) }),
+        signal: AbortSignal.timeout(25000),
       });
-      if (!r.ok) { ultimoErrore = sv.modello + ": " + r.status; continue; }
+      if (!r.ok) { ultimoErrore = sv.modello + ": " + r.status; console.warn("servizio non disponibile", sv.modello, r.status, (await r.text()).slice(0, 200)); continue; }
       const d = await r.json();
       const risposta = d?.choices?.[0]?.message?.content;
       if (risposta) return new Response(JSON.stringify({ testo: risposta, servizio: sv.modello }), { headers: h });
