@@ -93,7 +93,8 @@ Deno.serve(async (req) => {
       const r = await fetch(sv.url, {
         method: "POST",
         headers: { "Authorization": `Bearer ${chiave}`, "content-type": "application/json" },
-        body: JSON.stringify({ model: sv.modello, messages, temperature: 0.3, max_tokens: domanda ? 500 : 1400 }),
+        // i modelli Gemini "pensano" prima di rispondere: serve più spazio, altrimenti la risposta si tronca
+        body: JSON.stringify({ model: sv.modello, messages, temperature: 0.3, max_tokens: sv.url === GEMINI ? 6000 : (domanda ? 500 : 1400) }),
       });
       if (!r.ok) { ultimoErrore = sv.modello + ": " + r.status; continue; }
       const d = await r.json();
