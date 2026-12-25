@@ -99,7 +99,7 @@
       '<details><summary>Mostra il testo letto dal documento</summary><pre class="sp-letto">' + esc(testo) + '</pre></details></section>';
     out.innerHTML = h;
     out.hidden = false; $('sp-ia').hidden = false; $('sp-azioni').hidden = false;
-    $('sp-ia-out').textContent = ''; $('sp-ia-stato').textContent = '';
+    $('sp-ia-out').textContent = ''; $('sp-ia-stato').textContent = ''; $('sp-consenso').hidden = true;
     annuncia('Fatto. Ho riconosciuto: ' + stato.tipo.nome + '. Il risultato è qui sotto.');
     var t = $('sp-h-cosa'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
@@ -219,7 +219,7 @@
       if (r.trattenute != null) righe.push('Totale trattenute: ' + S.euro(r.trattenute));
       if (r.netto != null) righe.push('Netto: ' + S.euro(r.netto));
       righe.push('Voci (codice, descrizione, sezione, importo):');
-      a.voci.slice(0, 45).forEach(function (v) {
+      a.voci.slice(0, 70).forEach(function (v) {
         righe.push('- ' + (v.codice || '') + ' ' + v.descrizione + ' [' + v.sezione + '] ' + (v.importo != null ? S.euro(v.importo) : (v.valoreInfo != null ? 'valore ' + v.valoreInfo : '')));
       });
       return righe.join('\n');
@@ -228,7 +228,36 @@
     return 'Tipo riconosciuto: ' + stato.tipo.nome + '\nImporti trovati: ' + l.importi.slice(0, 6).map(function (x) { return S.euro(x.valore); }).join('; ') +
       '\nScadenze trovate: ' + l.scadenze.slice(0, 5).map(function (x) { return x.data; }).join('; ') + '\n\nTesto del documento:\n' + t;
   }
+  function anonimizza(t) {
+    return String(t)
+      .replace(/\bIT\s?\d{2}\s?[A-Z](?:\s?[0-9A-Z]){22}\b/g, '[conto nascosto]')
+      .replace(/\b[A-Z]{6}\s?\d{2}[A-Z]\d{2}\s?[A-Z]\d{3}[A-Z]\b/gi, '[codice fiscale nascosto]')
+      .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email nascosta]')
+      .replace(/(\+39\s?)?\b3\d{2}[\s.-]?\d{3}[\s.-]?\d{3,4}\b/g, '[telefono nascosto]')
+      .replace(/\b0\d{1,3}[\s.-]?\d{5,8}\b/g, '[telefono nascosto]')
+      .replace(/\b[A-Z]{2}\s?\d{3}\s?[A-Z]{2}\b/g, '[targa nascosta]')
+      .replace(/((?:dipendente|nome|cognome|intestatario|intestato a|sig\.?r?a?|spett\.?le|gentile|egregio|destinatario|cliente|titolare)\s*:?\s+)([^\n,;]{2,60})/gi, '$1[nome nascosto]')
+      .replace(/\b(via|viale|piazza|corso|vicolo|strada|largo)\s+[^\n,]{2,40}(,?\s*\d+\w?)?/gi, '[indirizzo nascosto]');
+  }
+  async function spiegaOnline() {
+    var lingua = $('sp-lingua').value, out = $('sp-ia-out');
+    $('sp-consenso').hidden = true;
+    $('sp-ia-stato').textContent = 'Chiedo la spiegazione online…';
+    var url = (window.KILLA_SUPABASE_URL || 'https://srkepkkkwrmutzcecrdw.supabase.co') + '/functions/v1/spiegamelo';
+    var r = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'apikey': window.KILLA_SUPABASE_KEY || '' },
+      body: JSON.stringify({ testo: anonimizza(contestoPerIA()), lingua: lingua, tipo: stato.tipo ? stato.tipo.nome : 'documento' })
+    });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.testo) throw new Error(j.errore || 'il servizio non ha risposto');
+    out.textContent = j.testo;
+    $('sp-ia-stato').textContent = 'Spiegazione pronta, qui sotto.';
+    out.setAttribute('tabindex', '-1'); out.focus();
+  }
+  var localeImpossibile = false;
   async function spiegaConIA() {
+    if (localeImpossibile) { $('sp-consenso').hidden = false; $('sp-ia-stato').textContent = 'L\'intelligenza artificiale locale non funziona su questo dispositivo.'; $('sp-online-si').focus(); return; }
     if (inCorso) return;
     inCorso = true;
     var lingua = $('sp-lingua').value, out = $('sp-ia-out');
@@ -253,8 +282,9 @@
       out.setAttribute('tabindex', '-1'); out.focus();
     } catch (e) {
       console.error(e);
-      if (/not loaded|reload/i.test(String(e.message))) motore = null;
-      $('sp-ia-stato').textContent = 'Non riesco ad avviare l\'intelligenza artificiale: ' + e.message;
+      motore = null; localeImpossibile = true;
+      $('sp-ia-stato').textContent = 'L\'intelligenza artificiale locale non funziona su questo dispositivo.';
+      $('sp-consenso').hidden = false; $('sp-online-si').focus();
     } finally { inCorso = false; }
   }
 
@@ -307,6 +337,11 @@
   });
   $('sp-esempio').addEventListener('click', function () { $('sp-testo').value = ESEMPIO; analizza(S.righeDaTesto(ESEMPIO), ESEMPIO); });
   $('sp-ia-vai').addEventListener('click', spiegaConIA);
+  $('sp-online-si').addEventListener('click', async function () {
+    if (inCorso) return; inCorso = true;
+    try { await spiegaOnline(); } catch (e) { $('sp-ia-stato').textContent = 'Spiegazione online non riuscita: ' + e.message; }
+    finally { inCorso = false; }
+  });
   $('sp-leggi').addEventListener('click', leggi);
   $('sp-ferma').addEventListener('click', function () { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
   $('sp-nuovo').addEventListener('click', function () {

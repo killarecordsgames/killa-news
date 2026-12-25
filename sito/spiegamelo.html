@@ -69,7 +69,7 @@
       <section class="sp-hero" aria-labelledby="sp-titolo">
         <h1 id="sp-titolo" tabindex="-1">Spiegamelo</h1>
         <p>Hai ricevuto una <strong>busta paga</strong>, una <strong>bolletta</strong>, una <strong>multa</strong> o una lettera che non capisci? Caricala qui: te la spiego <strong>voce per voce</strong>, con gli importi e le scadenze, in parole semplici.</p>
-        <p><strong>Il tuo documento non viene mandato a nessuno:</strong> lo legge il tuo telefono o il tuo computer, qui, nella pagina. È gratis.</p>
+        <p><strong>Il tuo documento lo legge il tuo telefono o il tuo computer, qui nella pagina:</strong> non viene caricato su nessun server. È gratis.</p>
       </section>
 
       <section class="sp-card" aria-labelledby="sp-h-carica">
@@ -89,7 +89,7 @@
 
       <section class="sp-card" id="sp-ia" hidden aria-labelledby="sp-h-ia">
         <h2 id="sp-h-ia">Vuoi una spiegazione più completa?</h2>
-        <p>L'intelligenza artificiale gira qui nel tuo dispositivo: il documento resta tuo. La prima volta scarica il "cervello" (circa 1 GB), poi resta salvato. Funziona meglio su computer recenti con Chrome o Edge.</p>
+        <p>Se il tuo computer è abbastanza potente, l'intelligenza artificiale gira qui nel dispositivo e il documento resta tuo (la prima volta scarica circa 1 GB). Se il dispositivo non ce la fa, puoi usare la spiegazione online: in quel caso mandiamo solo le voci e gli importi, senza nome, codice fiscale, conto, telefono ed email, e il testo non viene salvato.</p>
         <div class="sp-riga">
           <label for="sp-lingua">Lingua della spiegazione:</label>
           <select id="sp-lingua">
@@ -106,6 +106,10 @@
           <button type="button" class="sp-btn" id="sp-ia-vai">Spiegamelo con l'intelligenza artificiale</button>
         </div>
         <p id="sp-ia-stato" class="sp-muto" role="status" aria-live="polite"></p>
+        <div id="sp-consenso" hidden>
+          <p>Su questo dispositivo l'intelligenza artificiale non può girare in locale. Vuoi la spiegazione online? Mandiamo solo il contenuto del documento <strong>senza i tuoi dati personali</strong> (nome, codice fiscale, conto, telefono, email, targa) e non salviamo niente.</p>
+          <div class="sp-riga"><button type="button" class="sp-btn" id="sp-online-si">Sì, spiegamelo online</button></div>
+        </div>
         <div id="sp-ia-out" aria-live="off"></div>
       </section>
 
@@ -145,7 +149,8 @@
   </footer>
   <script src="/share.js" defer></script>
   <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-  <script src="/spiegamelo-core.js?v=2" defer></script>
-  <script src="/spiegamelo.js?v=2" defer></script>
+  <script src="supabase-config.js"></script>
+  <script src="/spiegamelo-core.js?v=3" defer></script>
+  <script src="/spiegamelo.js?v=3" defer></script>
 </body>
 </html>
