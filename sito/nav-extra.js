@@ -1,8 +1,9 @@
 
-/* Voci "Shop" e "Next Up" nel menu principale di tutte le pagine (incollato in fondo a share.js). */
+/* Voci "Shop", "Next Up" e "Spiegamelo" nel menu principale di tutte le pagine (incollato in fondo a share.js). */
 (function () {
   var VOCI = [{ href: "/shop", testo: "Shop", dopo: ['a[href="/news"]', 'a[href="/en/news"]'] },
-              { href: "/nextup", testo: "Next Up", dopo: ['a[href="/shop"]'] }];
+              { href: "/nextup", testo: "Next Up", dopo: ['a[href="/shop"]'] },
+              { href: "/spiegamelo", testo: "Spiegamelo", dopo: ['a[href="/nextup"]'] }];
   function aggiungi() {
     document.querySelectorAll("nav .nav-list").forEach(function (ul) {
       VOCI.forEach(function (v) {
