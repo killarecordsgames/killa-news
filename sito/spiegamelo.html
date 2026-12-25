@@ -34,7 +34,9 @@
     .sp-importo { font-weight: 700; margin: 2px 0; }
     .sp-piu { color: #34d399; } .sp-meno { color: #f9a8d4; }
     .sp-orig { font-size: .9rem; color: var(--text-muted); }
-    #sp-ia-out { white-space: pre-wrap; line-height: 1.6; }
+    #sp-ia-out, .sp-risposta { white-space: pre-wrap; line-height: 1.6; }
+    .sp-risposta:not(:empty) { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--background-light); }
+    .sp-chiedi { min-height: 40px; padding: 6px 14px; font-size: .95rem; margin-top: 6px; }
     .sp-avviso { border-left: 4px solid #fbbf24; padding: 8px 14px; background: var(--background-light); border-radius: 6px; }
     details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
     pre.sp-letto { white-space: pre-wrap; font-size: .9rem; max-height: 50vh; overflow: auto; }
@@ -151,6 +153,6 @@
   <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <script src="supabase-config.js"></script>
   <script src="/spiegamelo-core.js?v=3" defer></script>
-  <script src="/spiegamelo.js?v=4" defer></script>
+  <script src="/spiegamelo.js?v=5" defer></script>
 </body>
 </html>

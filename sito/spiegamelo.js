@@ -95,6 +95,11 @@
       stato.lettera = l;
       h += mostraLettera(l);
     }
+    h += '<section class="sp-card" aria-labelledby="sp-h-domanda"><h2 id="sp-h-domanda">Fai una domanda sul documento</h2>' +
+      '<p class="sp-muto">Scrivi con parole tue cosa non ti è chiaro. Per esempio: "perché questo mese ho preso meno?", "cosa succede se pago in ritardo?", "cos\'è l\'addizionale?".</p>' +
+      '<p><label for="sp-domanda">La tua domanda:</label></p><textarea id="sp-domanda" rows="3" style="width:100%;border-radius:10px;border:1px solid var(--border);background:var(--background);color:var(--text);font:inherit;padding:12px"></textarea>' +
+      '<div class="sp-riga"><button type="button" class="sp-btn" id="sp-domanda-vai">Chiedi all\'IA</button></div>' +
+      '<div class="sp-risposta" id="sp-r-domanda" aria-live="polite" dir="auto"></div></section>';
     h += '<section class="sp-card" aria-labelledby="sp-h-letto"><h2 id="sp-h-letto">Il testo che ho letto</h2>' +
       '<details><summary>Mostra il testo letto dal documento</summary><pre class="sp-letto">' + esc(testo) + '</pre></details></section>';
     out.innerHTML = h;
@@ -132,13 +137,15 @@
       if (!voci.length) return;
       h += '<h3>' + esc(NOMI_SEZIONI[sez] || sez) + '</h3><ul class="sp-voci">';
       voci.forEach(function (v) {
-        var f = S.fraseVoce(v);
+        var f = S.fraseVoce(v), idx = a.voci.indexOf(v);
         var favore = (v.tipo === 'competenza' && v.importo > 0) || ((v.tipo === 'trattenuta') && v.importo < 0) || ((v.tipo === 'credito' || v.tipo === 'detrazione') && v.importo != null);
         var contro = (v.tipo === 'trattenuta' && v.importo > 0) || (v.tipo === 'competenza' && v.importo < 0);
         h += '<li class="sp-voce"><h4>' + esc(f.titolo) + '</h4>' +
           (f.importoFrase ? '<p class="sp-importo ' + (favore ? 'sp-piu' : contro ? 'sp-meno' : '') + '">' + esc(f.importoFrase) + '</p>' : '') +
           '<p>' + esc(f.spiega) + esc(f.calcolo) + '</p>' +
-          '<p class="sp-orig">Nel cedolino: ' + esc((v.codice ? v.codice + ' ' : '') + v.descrizione) + '</p></li>';
+          '<p class="sp-orig">Nel cedolino: ' + esc((v.codice ? v.codice + ' ' : '') + v.descrizione) + '</p>' +
+          '<button type="button" class="sp-btn sec sp-chiedi" data-voce="' + idx + '">Cosa vuol dire? Chiedilo all\'IA<span class="sr-only">: ' + esc(f.titolo) + '</span></button>' +
+          '<div class="sp-risposta" id="sp-r-' + idx + '" aria-live="polite" dir="auto"></div></li>';
       });
       h += '</ul>';
     });
@@ -289,6 +296,64 @@
     } finally { inCorso = false; }
   }
 
+  // ---------- Domande all'IA (una voce o una domanda libera) ----------
+  var onlineOk = false;
+  function contestoVoce(v) {
+    var r = stato.busta ? stato.busta.riepilogo : {};
+    return 'Voce: ' + (v.codice ? v.codice + ' ' : '') + v.descrizione + '\nSezione: ' + v.sezione +
+      '\nImporto: ' + (v.importo != null ? S.euro(v.importo) : (v.valoreInfo != null ? String(v.valoreInfo) : 'non indicato')) +
+      (v.base ? '\nBase: ' + S.euro(v.base) : '') + (v.perc ? '\nPercentuale: ' + v.perc : '') + (v.quantita ? '\nQuantità: ' + v.quantita : '') +
+      (r.netto != null ? '\nNetto del mese: ' + S.euro(r.netto) : '') + (r.lordo != null ? '\nLordo del mese: ' + S.euro(r.lordo) : '');
+  }
+  async function chiediLocale(domanda, contesto, out) {
+    var lingua = $('sp-lingua').value;
+    var stream = await motore.chat.completions.create({
+      messages: [
+        { role: 'system', content: 'Sei Spiegamelo. Rispondi SOLO in ' + lingua + ', in massimo 120 parole, con parole semplicissime, a una persona che non conosce buste paga, tasse e bollette. Spiega cosa vuol dire, perché c\'è, se sono soldi in più o in meno, con un piccolo esempio se aiuta. Non inventare importi. Se non sei sicuro, suggerisci un CAF o un patronato.' },
+        { role: 'user', content: 'Dati del documento:\n' + contesto + '\n\nDomanda: ' + domanda }
+      ], stream: true, temperature: 0.3, max_tokens: 400
+    });
+    out.textContent = '';
+    for await (var pezzo of stream) { var d = pezzo.choices && pezzo.choices[0] && pezzo.choices[0].delta && pezzo.choices[0].delta.content; if (d) out.textContent += d; }
+  }
+  async function chiediOnline(domanda, contesto, out) {
+    var url = (window.KILLA_SUPABASE_URL || 'https://srkepkkkwrmutzcecrdw.supabase.co') + '/functions/v1/spiegamelo';
+    var r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'apikey': window.KILLA_SUPABASE_KEY || '' },
+      body: JSON.stringify({ testo: anonimizza(contesto), domanda: anonimizza(domanda), lingua: $('sp-lingua').value, tipo: stato.tipo ? stato.tipo.nome : 'documento' }) });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.testo) throw new Error(j.errore || 'il servizio non ha risposto');
+    out.textContent = j.testo;
+  }
+  async function chiedi(domanda, contesto, out) {
+    if (motore) { out.textContent = 'Ci penso…'; try { await chiediLocale(domanda, contesto, out); return; } catch (e) { console.error(e); motore = null; localeImpossibile = true; } }
+    if (onlineOk) { out.textContent = 'Ci penso…'; try { await chiediOnline(domanda, contesto, out); } catch (e) { out.textContent = 'Non sono riuscito a rispondere: ' + e.message; } return; }
+    // chiedo il permesso una sola volta
+    out.innerHTML = '<p>Per rispondere uso l\'intelligenza artificiale online. Mando solo la domanda e i dati di questa voce, <strong>senza i tuoi dati personali</strong>, e non salviamo niente.</p>' +
+      '<div class="sp-riga"><button type="button" class="sp-btn sp-ok-online">Va bene, chiedi online</button>' +
+      (navigator.gpu && !localeImpossibile ? '<button type="button" class="sp-btn sec sp-ok-locale">Usa l\'IA sul mio dispositivo (scarica circa 1 GB)</button>' : '') + '</div>';
+    var b = out.querySelector('.sp-ok-online'); b.focus();
+    b.addEventListener('click', function () { onlineOk = true; chiedi(domanda, contesto, out); });
+    var bl = out.querySelector('.sp-ok-locale');
+    if (bl) bl.addEventListener('click', async function () {
+      out.textContent = 'Preparo l\'intelligenza artificiale sul dispositivo…';
+      try { await preparaMotore(); chiedi(domanda, contesto, out); }
+      catch (e) { localeImpossibile = true; chiedi(domanda, contesto, out); }
+    });
+  }
+  $('sp-risultato').addEventListener('click', function (e) {
+    var b = e.target.closest('.sp-chiedi');
+    if (b && stato.busta) {
+      var v = stato.busta.voci[+b.getAttribute('data-voce')];
+      chiedi('Cosa vuol dire la voce "' + v.descrizione + '" nella mia busta paga? Spiegamelo in modo semplice.', contestoVoce(v), $('sp-r-' + b.getAttribute('data-voce')));
+      return;
+    }
+    if (e.target.id === 'sp-domanda-vai') {
+      var q = $('sp-domanda').value.trim();
+      if (q.length < 3) { $('sp-r-domanda').textContent = 'Scrivi prima la tua domanda.'; $('sp-domanda').focus(); return; }
+      chiedi(q, contestoPerIA(), $('sp-r-domanda'));
+    }
+  });
+
   // ---------- Lettura ad alta voce ----------
   function leggi() {
     if (!('speechSynthesis' in window)) { annuncia('Il browser non supporta la lettura ad alta voce.'); return; }
@@ -339,7 +404,7 @@
   $('sp-esempio').addEventListener('click', function () { $('sp-testo').value = ESEMPIO; analizza(S.righeDaTesto(ESEMPIO), ESEMPIO); });
   $('sp-ia-vai').addEventListener('click', spiegaConIA);
   $('sp-online-si').addEventListener('click', async function () {
-    if (inCorso) return; inCorso = true;
+    if (inCorso) return; inCorso = true; onlineOk = true;
     try { await spiegaOnline(); } catch (e) { $('sp-ia-stato').textContent = 'Spiegazione online non riuscita: ' + e.message; }
     finally { inCorso = false; }
   });
