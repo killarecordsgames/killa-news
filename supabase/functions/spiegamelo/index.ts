@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response(JSON.stringify({ errore: "Metodo non permesso" }), { status: 405, headers: h });
   if (origin && !ORIGINI.includes(origin)) return new Response(JSON.stringify({ errore: "Origine non permessa" }), { status: 403, headers: h });
 
-  let corpo: { testo?: string; lingua?: string; tipo?: string; domanda?: string } = {};
+  let corpo: { testo?: string; lingua?: string; tipo?: string; domanda?: string; servizio?: string } = {};
   try { corpo = await req.json(); } catch { /* vuoto */ }
   const testo = String(corpo.testo || "").slice(0, MAX_TESTO);
   const lingua = LINGUE.includes(String(corpo.lingua)) ? String(corpo.lingua) : "italiano";
@@ -83,7 +83,10 @@ Deno.serve(async (req) => {
       { role: "system", content: sistema },
       { role: "user", content: `Tipo riconosciuto: ${tipo}\n\nSpiegami questo documento:\n\n${testo}` },
     ];
-  for (const sv of SERVIZI) {
+  // "servizio": "gemini" serve solo per provare la riserva
+  const elenco = corpo.servizio === "gemini" ? SERVIZI.filter((s) => s.chiave === "GEMINI_API_KEY") : SERVIZI;
+  let ultimoErrore = "";
+  for (const sv of elenco) {
     const chiave = Deno.env.get(sv.chiave);
     if (!chiave) continue;
     try {
@@ -92,11 +95,12 @@ Deno.serve(async (req) => {
         headers: { "Authorization": `Bearer ${chiave}`, "content-type": "application/json" },
         body: JSON.stringify({ model: sv.modello, messages, temperature: 0.3, max_tokens: domanda ? 500 : 1400 }),
       });
-      if (!r.ok) continue;
+      if (!r.ok) { ultimoErrore = sv.modello + ": " + r.status; continue; }
       const d = await r.json();
       const risposta = d?.choices?.[0]?.message?.content;
       if (risposta) return new Response(JSON.stringify({ testo: risposta, servizio: sv.modello }), { headers: h });
     } catch { /* prova il modello successivo */ }
   }
-  return new Response(JSON.stringify({ errore: "Il servizio di spiegazione non risponde: riprova tra poco." }), { status: 502, headers: h });
+  console.error("Nessun servizio ha risposto", ultimoErrore);
+  return new Response(JSON.stringify({ errore: "Il servizio di spiegazione non risponde: riprova tra poco.", dettaglio: ultimoErrore }), { status: 502, headers: h });
 });
