@@ -227,7 +227,7 @@
       if (r.netto != null) righe.push('Netto: ' + S.euro(r.netto));
       righe.push('Voci (codice, descrizione, sezione, importo):');
       a.voci.slice(0, 70).forEach(function (v) {
-        righe.push('- ' + (v.codice || '') + ' ' + v.descrizione + ' [' + v.sezione + '] ' + (v.importo != null ? S.euro(v.importo) : (v.valoreInfo != null ? 'valore ' + v.valoreInfo : '')));
+        righe.push('- ' + (v.codice || '') + ' ' + v.descrizione + ' [' + v.sezione + '] ' + (v.importo != null ? S.euro(v.importo) : (v.valoreInfo != null ? 'valore ' + v.valoreInfo : '')) + (v.nome ? ' — significato: ' + v.nome : ''));
       });
       return righe.join('\n');
     }
@@ -299,8 +299,10 @@
   // ---------- Domande all'IA (una voce o una domanda libera) ----------
   var onlineOk = false;
   function contestoVoce(v) {
-    var r = stato.busta ? stato.busta.riepilogo : {};
-    return 'Voce: ' + (v.codice ? v.codice + ' ' : '') + v.descrizione + '\nSezione: ' + v.sezione +
+    var r = stato.busta ? stato.busta.riepilogo : {}, f = S.fraseVoce(v);
+    return (v.spiega ? 'SIGNIFICATO CORRETTO DELLA VOCE (basati su questo, non contraddirlo e non inventare altri significati): ' + v.nome + '. ' + v.spiega + '\n' : 'Questa voce non è nel nostro dizionario: se non conosci con sicurezza il suo significato, dillo chiaramente.\n') +
+      'Come la leggiamo noi: ' + f.importoFrase + '\n' +
+      'Voce: ' + (v.codice ? v.codice + ' ' : '') + v.descrizione + '\nSezione: ' + v.sezione +
       '\nImporto: ' + (v.importo != null ? S.euro(v.importo) : (v.valoreInfo != null ? String(v.valoreInfo) : 'non indicato')) +
       (v.base ? '\nBase: ' + S.euro(v.base) : '') + (v.perc ? '\nPercentuale: ' + v.perc : '') + (v.quantita ? '\nQuantità: ' + v.quantita : '') +
       (r.netto != null ? '\nNetto del mese: ' + S.euro(r.netto) : '') + (r.lordo != null ? '\nLordo del mese: ' + S.euro(r.lordo) : '');
