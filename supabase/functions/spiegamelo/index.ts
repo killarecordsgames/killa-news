@@ -53,6 +53,17 @@ Deno.serve(async (req) => {
   const lettera = corpo.compito === "lettera";
   const segnala = corpo.compito === "segnala";
 
+  // Amministratore: annunci delle aziende da approvare (serve l'accesso con un account della tabella admins)
+  if (corpo.compito === "annunci_admin_lista" || corpo.compito === "annunci_admin_decidi") {
+    const sbs = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
+    const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: u } = jwt ? await sbs.auth.getUser(jwt) : { data: null };
+    const uid = u?.user?.id;
+    const { data: adm } = uid ? await sbs.from("admins").select("user_id").eq("user_id", uid).maybeSingle() : { data: null };
+    if (!adm) return new Response(JSON.stringify({ errore: "Solo per l'amministratore." }), { status: 403, headers: h });
+    return await adminAnnunci(sbs, corpo as Record<string, unknown>, h);
+  }
+
   // Statistiche anonime: solo tipo di documento, lingua della pagina e modo di caricamento. Niente testo, niente IP.
   if (corpo.compito === "stat" || corpo.compito === "numeri" || corpo.compito === "contratti") {
     const sbs = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
@@ -249,5 +260,63 @@ async function pubblicaAnnuncio(sb: any, c: Record<string, unknown>, h: Record<s
   if ((count ?? 0) >= 5) return no("Hai già inviato molti annunci oggi: riprova domani.");
   const { error } = await sb.from("spiegamelo_annunci").insert({ ...a, minimo, ip_hash: ipHash });
   if (error) { console.error("annuncio", error.message); return new Response(JSON.stringify({ errore: "Annuncio non salvato, riprova." }), { status: 500, headers: h }); }
+  try {
+    await inviaEmail(EMAIL_ADMIN, `Spiegamelo Lavoro: nuovo annuncio da approvare (${a.azienda})`,
+      paginaEmail("Nuovo annuncio da approvare", `<p><strong>${esc(a.titolo)}</strong><br>${esc(a.azienda)} – ${esc(a.citta)}</p>
+<p>Contratto: ${esc(a.contratto_id)}, livello ${esc(a.livello)}, ${esc(a.tipo)}, ${a.ore} ore a settimana.<br>Paga: ${a.paga.toFixed(2).replace(".", ",")} euro lordi al mese (minimo ${minimo.toFixed(2).replace(".", ",")}).</p>
+<p style="white-space:pre-wrap">${esc(a.descrizione)}</p>` + pulsante(SITO + "/admin-lavoro", "Approva o rifiuta")));
+  } catch (e) { console.warn("email admin", String(e)); }
   return new Response(JSON.stringify({ ok: true }), { headers: h });
+}
+
+
+// ---------- Email (Brevo) e gestione degli annunci ----------
+const SITO = "https://www.killarecordsgames.com";
+const EMAIL_ADMIN = { email: Deno.env.get("SPIEGAMELO_ADMIN_EMAIL") || "info@killarecordsgames.com" };
+const MITTENTE = { name: "Spiegamelo Lavoro · Killa Records", email: "info@killarecordsgames.com" };
+const esc = (x: unknown) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+const pulsante = (href: string, testo: string) =>
+  `<p><a href="${href}" style="display:inline-block;background:#a855f7;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${esc(testo)}</a></p>`;
+const paginaEmail = (titolo: string, corpo: string) => `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>${esc(titolo)}</title></head>
+<body style="margin:0;background:#0f0a17;font-family:Arial,sans-serif;color:#f4eefc"><div style="max-width:600px;margin:0 auto;padding:28px 20px">
+<h1 style="color:#c084fc;font-size:22px">${esc(titolo)}</h1>${corpo}
+<p style="color:#d0c5dc;font-size:13px;margin-top:32px">Spiegamelo Lavoro · Killa Records · <a href="${SITO}/spiegamelo-lavoro" style="color:#c084fc">killarecordsgames.com/spiegamelo-lavoro</a></p>
+</div></body></html>`;
+async function inviaEmail(a: { email: string; name?: string }, oggetto: string, html: string) {
+  const chiave = Deno.env.get("BREVO_API_KEY");
+  if (!chiave) throw new Error("manca BREVO_API_KEY");
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST", headers: { "api-key": chiave, "Content-Type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ sender: MITTENTE, to: [a], subject: oggetto, htmlContent: html }),
+  });
+  if (!r.ok) throw new Error("Brevo " + r.status + " " + (await r.text()).slice(0, 200));
+}
+
+// deno-lint-ignore no-explicit-any
+async function adminAnnunci(sb: any, c: Record<string, unknown>, h: Record<string, string>) {
+  if (c.compito === "annunci_admin_lista") {
+    const { data, error } = await sb.from("spiegamelo_annunci").select("id, creato, scadenza, stato, azienda, piva, email, telefono, citta, titolo, descrizione, contratto_id, livello, tipo, ore, paga, minimo")
+      .or(`stato.eq.in_attesa,creato.gte.${new Date(Date.now() - 90 * 86400_000).toISOString()}`).order("creato", { ascending: false }).limit(100);
+    if (error) return new Response(JSON.stringify({ errore: error.message }), { status: 500, headers: h });
+    return new Response(JSON.stringify({ annunci: data }), { headers: h });
+  }
+  const id = Number(c.id), stato = String(c.stato || ""), motivo = String(c.motivo || "").trim().slice(0, 600);
+  if (!id || !["pubblicato", "rifiutato", "ritirato"].includes(stato)) return new Response(JSON.stringify({ errore: "Richiesta non valida." }), { status: 400, headers: h });
+  const agg: Record<string, unknown> = { stato };
+  if (stato === "pubblicato") agg.scadenza = new Date(Date.now() + 60 * 86400_000).toISOString();
+  const { data: a, error } = await sb.from("spiegamelo_annunci").update(agg).eq("id", id).select("azienda, email, titolo, citta").maybeSingle();
+  if (error || !a) return new Response(JSON.stringify({ errore: error?.message || "Annuncio non trovato." }), { status: 400, headers: h });
+  let avviso = "";
+  try {
+    if (stato === "pubblicato") {
+      await inviaEmail({ email: a.email, name: a.azienda }, `Il tuo annuncio è online: ${a.titolo}`, paginaEmail("Il tuo annuncio è online",
+        `<p>Buongiorno ${esc(a.azienda)},</p><p>abbiamo controllato il vostro annuncio <strong>${esc(a.titolo)}</strong> (${esc(a.citta)}): è in regola ed è ora visibile su Spiegamelo Lavoro con il bollino "Annuncio controllato da Spiegamelo". Resterà online 60 giorni.</p><p>Per toglierlo prima, rispondete a questa email.</p>` + pulsante(SITO + "/spiegamelo-lavoro", "Vedi Spiegamelo Lavoro")));
+    } else if (stato === "rifiutato") {
+      await inviaEmail({ email: a.email, name: a.azienda }, `Il tuo annuncio non è stato pubblicato: ${a.titolo}`, paginaEmail("Annuncio non pubblicato",
+        `<p>Buongiorno ${esc(a.azienda)},</p><p>il vostro annuncio <strong>${esc(a.titolo)}</strong> (${esc(a.citta)}) non è stato pubblicato su Spiegamelo Lavoro.</p>` +
+        (motivo ? `<p><strong>Motivo:</strong> ${esc(motivo)}</p>` : "") + `<p>Potete correggerlo e inviarlo di nuovo. Per domande rispondete a questa email.</p>` + pulsante(SITO + "/spiegamelo-lavoro#lv-h-aziende", "Invia di nuovo l'annuncio")));
+    }
+  } catch (e) { avviso = " (email all'azienda non inviata: " + String(e).slice(0, 80) + ")"; }
+  const msg = { pubblicato: "Annuncio pubblicato", rifiutato: "Annuncio rifiutato", ritirato: "Annuncio ritirato" }[stato];
+  return new Response(JSON.stringify({ ok: true, messaggio: msg + avviso + "." }), { headers: h });
 }

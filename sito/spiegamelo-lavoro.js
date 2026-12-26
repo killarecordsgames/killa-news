@@ -186,12 +186,25 @@
   var iaOk = false;
 
   // ---------- 2. Cerca lavoro ----------
-  var ultimi = [], paginaCorrente = 1;
+  var ultimi = [], mostrati = [], paginaCorrente = 1;
   function prepCerca() {
     $('lv-cerca-form').addEventListener('submit', function (e) { e.preventDefault(); paginaCorrente = 1; cerca(); });
     $('lv-solo-verdi').addEventListener('change', mostraRisultati);
     $('lv-annunci').addEventListener('click', function (e) {
       if (e.target.id === 'lv-altri') { paginaCorrente++; cerca(true); }
+      var bi = e.target.closest('[data-intero]');
+      if (bi) {
+        var an = mostrati[+bi.getAttribute('data-intero')];
+        if (an) {
+          var ta = $('lv-annuncio');
+          ta.value = [an.titolo, an.azienda, an.luogo, an.paga_testo, an.descrizione].filter(Boolean).join('\n') + '\n\n';
+          var st = indovinaSettore(an.titolo || ''); if (st) { $('lv-settore').value = st; $('lv-settore').dispatchEvent(new Event('change')); }
+          if (an.url) window.open(an.url, '_blank', 'noopener');
+          ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+          annuncia('Ho aperto l\'annuncio originale in una nuova scheda e messo quello che so nel controllo qui sopra. Copia il testo completo dall\'originale, incollalo in fondo al riquadro "Testo dell\'annuncio" e premi "Controlla l\'annuncio".');
+        }
+        return;
+      }
       var b = e.target.closest('[data-dett]'); if (b) { var d = $('lv-d-' + b.getAttribute('data-dett')); d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); }
     });
   }
@@ -217,6 +230,7 @@
   function mostraRisultati() {
     var out = $('lv-annunci'), solo = $('lv-solo-verdi').checked;
     var lista = ultimi.filter(function (a) { return !solo || a.analisi.colore === 'verde'; });
+    mostrati = lista;
     if (!ultimi.length) { out.innerHTML = '<p>' + esc(tr('Nessun annuncio trovato. Prova con parole diverse o un\'altra città.')) + '</p>'; return; }
     var h = '<p id="lv-n-ris" tabindex="-1">' + esc(tr('Annunci trovati:')) + ' ' + lista.length + (solo ? ' ' + esc(tr('(solo verdi)')) : '') + '</p><ul class="lv-lista">';
     lista.forEach(function (a, i) {
@@ -229,7 +243,9 @@
         '<button type="button" class="sp-btn sec sp-chiedi" data-dett="' + key + '" aria-expanded="false" aria-controls="lv-d-' + key + '">' + esc(tr('Mostra descrizione e contatti')) + '<span class="sr-only">: ' + esc(a.titolo) + '</span></button>' +
         '<div id="lv-d-' + key + '" hidden><p translate="no" class="lv-descr">' + esc(a.descrizione) + '</p>' +
         (a.fonte === 'spiegamelo' ? '<p>' + esc(tr('Contatti dell\'azienda:')) + ' <span translate="no">' + (a.email ? '<a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' : '') + (a.telefono ? ' · <a href="tel:' + esc(a.telefono.replace(/\s/g, '')) + '">' + esc(a.telefono) + '</a>' : '') + '</span></p>'
-          : '<p><a href="' + esc(a.url) + '" target="_blank" rel="noopener nofollow">' + esc(tr('Apri l\'annuncio originale e candidati')) + '<span class="sr-only"> ' + esc(tr('(si apre in una nuova scheda)')) + '</span></a></p>') +
+          : '<p><a href="' + esc(a.url) + '" target="_blank" rel="noopener nofollow">' + esc(tr('Apri l\'annuncio originale e candidati')) + '<span class="sr-only"> ' + esc(tr('(si apre in una nuova scheda)')) + '</span></a></p>' +
+            '<p class="sp-muto">' + esc(tr('Qui vedi solo un pezzo dell\'annuncio. Per un controllo completo: apri l\'originale, copia tutto il testo e incollalo nel controllo qui sopra.')) + '</p>' +
+            '<button type="button" class="sp-btn sec" data-intero="' + i + '">' + esc(tr('Controlla l\'annuncio completo')) + '<span class="sr-only">: ' + esc(a.titolo) + '</span></button>') +
         '</div></li>';
     });
     h += '</ul>';

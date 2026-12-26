@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Annunci di lavoro | Area redazione | Killa Records</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-wrap{max-width:960px;margin:0 auto;padding:55px 20px 90px}
+    .admin-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin:24px 0}
+    .admin-panel h2,.admin-panel h3{margin:0 0 12px}
+    .muted{color:var(--text-muted)}
+    .status{padding:12px 16px;border-left:4px solid var(--purple);background:var(--background-light);margin:16px 0}
+    .ann{list-style:none;padding:0;margin:0}
+    .ann>li{background:var(--background-light);border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 16px}
+    .ann p{margin:.4em 0}
+    .descr{white-space:pre-wrap}
+    .azioni{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+    .azioni button{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--purple);background:var(--purple);color:#fff;font:inherit;cursor:pointer}
+    .azioni button.sec{background:transparent;color:var(--text)}
+    .azioni textarea{width:100%;min-height:70px;font:inherit;border-radius:8px;background:#100b18;color:#fff;border:2px solid var(--border);padding:8px}
+    button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+    .ok{color:#34d399}.no{color:#f9a8d4}
+    select{padding:8px;border-radius:7px;background:#100b18;color:#fff;border:2px solid var(--border);font:inherit}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Salta al contenuto principale</a>
+  <header class="site-header"><div class="container header-inner">
+    <a class="logo" href="/">KILLA <span>RECORDS</span></a>
+    <nav aria-label="Navigazione principale"><ul class="nav-list">
+      <li><a href="/">Home</a></li><li><a href="/admin">Gestione notizie</a></li><li><a href="/admin-statistiche">Statistiche</a></li><li><a href="/admin-lavoro" aria-current="page">Annunci di lavoro</a></li>
+    </ul></nav>
+  </div></header>
+  <main id="contenuto" class="admin-wrap">
+    <p class="eyebrow">KILLA RECORDS · AREA PRIVATA</p>
+    <h1>Annunci di lavoro da approvare</h1>
+    <p class="muted">Annunci inviati dalle aziende su <a href="/spiegamelo-lavoro">Spiegamelo Lavoro</a>. Il sistema ha già controllato partita IVA, paga minima del contratto e parole discriminatorie: tu controlli che l'annuncio sia serio e chiaro. Quando pubblichi o rifiuti, l'azienda riceve un'email.</p>
+    <div id="messaggio" class="status" role="status" aria-live="polite">Caricamento in corso…</div>
+    <div id="pannello" hidden>
+      <p><label for="filtro">Mostra: </label>
+        <select id="filtro"><option value="in_attesa" selected>Da approvare</option><option value="pubblicato">Pubblicati</option><option value="rifiutato">Rifiutati</option><option value="tutti">Tutti</option></select></p>
+      <section class="admin-panel" aria-labelledby="t-lista">
+        <h2 id="t-lista" tabindex="-1">Annunci</h2>
+        <div id="lista"></div>
+      </section>
+    </div>
+  </main>
+  <script src="/admin-lavoro.js?v=1"></script>
+</body>
+</html>
