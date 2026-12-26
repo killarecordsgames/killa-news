@@ -167,8 +167,9 @@ Deno.serve(async (req) => {
 });
 
 // ---------- Spiegamelo Lavoro ----------
-type Annuncio = { fonte: string; id: string; titolo: string; azienda: string; luogo: string; descrizione: string; paga_min: number | null; paga_max: number | null; periodo: string; contratto: string; orario: string; url: string; data: string; email?: string; telefono?: string };
-const pulisci = (x: unknown, n: number) => String(x ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+type Annuncio = { fonte: string; id: string; titolo: string; azienda: string; luogo: string; descrizione: string; paga_min: number | null; paga_max: number | null; periodo: string; contratto: string; orario: string; url: string; data: string; email?: string; telefono?: string; paga_testo?: string };
+const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", euro: "€", egrave: "è", eacute: "é", agrave: "à", ograve: "ò", ugrave: "ù", igrave: "ì" };
+const pulisci = (x: unknown, n: number) => String(x ?? "").replace(/<[^>]*>/g, " ").replace(/&(#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCharCode(+e.slice(1)) : (ENT[e.toLowerCase()] ?? m)).replace(/\s+/g, " ").trim().slice(0, n);
 
 // deno-lint-ignore no-explicit-any
 async function cercaLavoro(sb: any, c: Record<string, unknown>, h: Record<string, string>) {
@@ -186,30 +187,38 @@ async function cercaLavoro(sb: any, c: Record<string, unknown>, h: Record<string
       risultati.push({ fonte: "spiegamelo", id: "s" + a.id, titolo: a.titolo, azienda: a.azienda, luogo: a.citta, descrizione: a.descrizione, paga_min: a.paga, paga_max: a.paga, periodo: "mese", contratto: a.tipo, orario: a.ore ? a.ore + " ore a settimana" : "", url: "", data: a.creato, email: a.email, telefono: a.telefono });
     }
   }
-  // 2) annunci da Adzuna (servizio ufficiale, se le chiavi sono configurate)
-  const id = Deno.env.get("ADZUNA_APP_ID"), key = Deno.env.get("ADZUNA_APP_KEY");
-  if (id && key) {
-    const u = new URL(`https://api.adzuna.com/v1/api/jobs/it/search/${pagina}`);
-    u.searchParams.set("app_id", id); u.searchParams.set("app_key", key);
-    u.searchParams.set("results_per_page", "20"); u.searchParams.set("content-type", "application/json");
-    if (cosa) u.searchParams.set("what", cosa);
-    if (dove) u.searchParams.set("where", dove);
-    u.searchParams.set("sort_by", "date");
-    try {
-      const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
-      if (r.ok) {
-        const d = await r.json();
-        adzuna = "ok"; totale = d.count || 0;
-        for (const j of d.results || []) {
-          risultati.push({
-            fonte: "adzuna", id: "a" + j.id, titolo: pulisci(j.title, 160), azienda: pulisci(j.company?.display_name, 120), luogo: pulisci(j.location?.display_name, 120),
-            descrizione: pulisci(j.description, 1200), paga_min: j.salary_min ?? null, paga_max: j.salary_max ?? null, periodo: j.salary_is_predicted === "1" ? "stimato" : "anno",
-            contratto: j.contract_type === "permanent" ? "indeterminato" : j.contract_type === "contract" ? "determinato" : "", orario: j.contract_time === "part_time" ? "part-time" : j.contract_time === "full_time" ? "tempo pieno" : "",
-            url: j.redirect_url, data: j.created,
-          });
-        }
-      } else { adzuna = "errore " + r.status; console.warn("adzuna", r.status, (await r.text()).slice(0, 200)); }
-    } catch (e) { adzuna = "errore"; console.warn("adzuna", String(e)); }
+  // 2) annunci da Jooble (servizio ufficiale; limite di richieste al giorno, quindi teniamo i risultati in cache per 6 ore)
+  const jk = Deno.env.get("JOOBLE_API_KEY");
+  if (jk) {
+    const chiaveCache = ["jooble", cosa.toLowerCase(), dove.toLowerCase(), pagina].join("|");
+    const limite = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
+    // deno-lint-ignore no-explicit-any
+    let lista: any[] | null = null;
+    const { data: cache } = await sb.from("spiegamelo_lavoro_cache").select("dati, creato").eq("chiave", chiaveCache).gt("creato", limite).maybeSingle();
+    if (cache) { lista = cache.dati.jobs || []; totale = cache.dati.totale || 0; adzuna = "ok"; }
+    else {
+      try {
+        const r = await fetch(`https://it.jooble.org/api/${encodeURIComponent(jk)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({ keywords: cosa, location: dove, page: String(pagina), ResultOnPage: "20" }),
+        });
+        if (r.ok) {
+          const d = await r.json();
+          lista = d.jobs || []; totale = d.totalCount || 0; adzuna = "ok";
+          await sb.from("spiegamelo_lavoro_cache").upsert({ chiave: chiaveCache, dati: { jobs: lista, totale }, creato: new Date().toISOString() });
+        } else { adzuna = "errore " + r.status; console.warn("jooble", r.status, (await r.text()).slice(0, 200)); }
+      } catch (e) { adzuna = "errore"; console.warn("jooble", String(e)); }
+    }
+    for (const j of lista || []) {
+      const tipo = String(j.type || "").toLowerCase();
+      risultati.push({
+        fonte: "jooble", id: "j" + j.id, titolo: pulisci(j.title, 160), azienda: pulisci(j.company, 120), luogo: pulisci(j.location, 120),
+        descrizione: pulisci(j.snippet, 1200), paga_min: null, paga_max: null, periodo: "", paga_testo: pulisci(j.salary, 80),
+        contratto: /indeterminat|permanent/.test(tipo) ? "indeterminato" : /determinat|temporar|contract/.test(tipo) ? "determinato" : "",
+        orario: /part/.test(tipo) ? "part-time" : /full|tempo pieno/.test(tipo) ? "tempo pieno" : pulisci(j.type, 40),
+        url: String(j.link || ""), data: String(j.updated || ""),
+      });
+    }
   }
   return new Response(JSON.stringify({ risultati, adzuna, totale }), { headers: h });
 }

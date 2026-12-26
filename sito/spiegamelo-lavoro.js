@@ -192,7 +192,7 @@
     try {
       var d = await chiama({ compito: 'lavoro_cerca', cosa: $('lv-cosa').value, dove: $('lv-dove').value, pagina: paginaCorrente });
       var nuovi = (d.risultati || []).map(function (a) {
-        var testo = [a.titolo, a.descrizione, a.contratto, a.orario].join('. ');
+        var testo = [a.titolo, a.descrizione, a.paga_testo, a.contratto ? 'contratto a tempo ' + a.contratto : '', a.orario].filter(Boolean).join('. ');
         if (a.paga_min && a.periodo === 'anno') testo += '. RAL ' + Math.round(a.paga_min) + ' euro all\'anno';
         if (a.fonte === 'spiegamelo') testo += '. ' + Math.round(a.paga_min) + ' euro lordi al mese. Contratto a tempo ' + a.contratto;
         a.analisi = analizza(testo, a.fonte === 'spiegamelo' ? '' : '', '');
@@ -202,7 +202,7 @@
       ultimi = aggiungi ? ultimi.concat(nuovi) : nuovi;
       mostraRisultati(d);
       if (d.adzuna === 'assente') $('lv-fonte').textContent = tr('Per ora vedi solo gli annunci pubblicati dalle aziende su Spiegamelo: gli annunci da altri siti arriveranno presto.');
-      else $('lv-fonte').innerHTML = esc(tr('Annunci dalle aziende su Spiegamelo e da')) + ' <a href="https://www.adzuna.it" target="_blank" rel="noopener">Adzuna<span class="sr-only"> ' + esc(tr('(si apre in una nuova scheda)')) + '</span></a>.';
+      else $('lv-fonte').innerHTML = esc(tr('Annunci dalle aziende su Spiegamelo e da')) + ' <a href="https://it.jooble.org" target="_blank" rel="noopener">Jooble<span class="sr-only"> ' + esc(tr('(si apre in una nuova scheda)')) + '</span></a>.';
     } catch (x) { out.innerHTML = '<p>' + esc(tr('Non sono riuscito a cercare gli annunci: ') + x.message) + '</p>'; }
   }
   function mostraRisultati() {
@@ -212,7 +212,7 @@
     var h = '<p id="lv-n-ris" tabindex="-1">' + esc(tr('Annunci trovati:')) + ' ' + lista.length + (solo ? ' ' + esc(tr('(solo verdi)')) : '') + '</p><ul class="lv-lista">';
     lista.forEach(function (a, i) {
       var key = a.id.replace(/[^a-z0-9]/gi, '');
-      var paga = a.paga_min ? (a.periodo === 'anno' || a.periodo === 'stimato' ? euro(a.paga_min) + (a.paga_max && a.paga_max !== a.paga_min ? ' – ' + euro(a.paga_max) : '') + ' ' + tr('all\'anno') + (a.periodo === 'stimato' ? ' ' + tr('(stima del sito, non scritta dall\'azienda)') : '') : euro(a.paga_min) + ' ' + tr('lordi al mese')) : tr('paga non indicata');
+      var paga = a.paga_testo ? a.paga_testo : a.paga_min ? (a.periodo === 'anno' || a.periodo === 'stimato' ? euro(a.paga_min) + (a.paga_max && a.paga_max !== a.paga_min ? ' – ' + euro(a.paga_max) : '') + ' ' + tr('all\'anno') + (a.periodo === 'stimato' ? ' ' + tr('(stima del sito, non scritta dall\'azienda)') : '') : euro(a.paga_min) + ' ' + tr('lordi al mese')) : tr('paga non indicata');
       h += '<li class="sp-card lv-ann"><h3 translate="no">' + esc(a.titolo) + '</h3>' +
         '<p><span translate="no">' + esc(a.azienda || '') + (a.luogo ? ' – ' + esc(a.luogo) : '') + '</span>' + (a.fonte === 'spiegamelo' ? ' <strong class="lv-verde">' + esc(tr('Annuncio controllato da Spiegamelo')) + '</strong>' : '') + '</p>' +
         '<p>' + esc(paga) + (a.contratto ? ' · ' + esc(tr(a.contratto === 'indeterminato' ? 'tempo indeterminato' : a.contratto === 'determinato' ? 'tempo determinato' : a.contratto)) : '') + (a.orario ? ' · <span translate="no">' + esc(a.orario) + '</span>' : '') + '</p>' +
@@ -224,7 +224,7 @@
         '</div></li>';
     });
     h += '</ul>';
-    if (ultimi.some(function (a) { return a.fonte === 'adzuna'; }) && paginaCorrente < 10) h += '<button type="button" class="sp-btn sec" id="lv-altri">' + esc(tr('Mostra altri annunci')) + '</button>';
+    if (ultimi.some(function (a) { return a.fonte !== 'spiegamelo'; }) && paginaCorrente < 10) h += '<button type="button" class="sp-btn sec" id="lv-altri">' + esc(tr('Mostra altri annunci')) + '</button>';
     out.innerHTML = h;
     var n = $('lv-n-ris'); if (n) n.focus();
   }

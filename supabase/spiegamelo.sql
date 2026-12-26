@@ -62,3 +62,12 @@ create table if not exists public.spiegamelo_annunci (
 alter table public.spiegamelo_annunci enable row level security;
 grant select, insert, update, delete on public.spiegamelo_annunci to service_role;
 grant usage, select on sequence public.spiegamelo_annunci_id_seq to service_role;
+
+-- Spiegamelo Lavoro: cache delle ricerche su Jooble (6 ore), per restare nel limite giornaliero
+create table if not exists public.spiegamelo_lavoro_cache (
+  chiave text primary key,
+  dati jsonb not null,
+  creato timestamptz not null default now()
+);
+alter table public.spiegamelo_lavoro_cache enable row level security;
+grant select, insert, update, delete on public.spiegamelo_lavoro_cache to service_role;
