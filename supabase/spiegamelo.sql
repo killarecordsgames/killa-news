@@ -46,3 +46,19 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.spiegamelo_numeri() from public;
 grant execute on function public.spiegamelo_numeri() to service_role;
+
+-- Spiegamelo Lavoro: annunci pubblicati dalle aziende (visibili solo dopo approvazione: stato = 'pubblicato')
+create table if not exists public.spiegamelo_annunci (
+  id bigserial primary key,
+  creato timestamptz not null default now(),
+  scadenza timestamptz not null default (now() + interval '60 days'),
+  stato text not null default 'in_attesa',
+  azienda text not null, piva text not null, email text not null, telefono text,
+  citta text not null, titolo text not null, descrizione text not null,
+  contratto_id text not null, livello text not null, tipo text not null,
+  ore numeric not null, paga numeric not null, minimo numeric not null,
+  ip_hash text
+);
+alter table public.spiegamelo_annunci enable row level security;
+grant select, insert, update, delete on public.spiegamelo_annunci to service_role;
+grant usage, select on sequence public.spiegamelo_annunci_id_seq to service_role;

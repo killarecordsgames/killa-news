@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Spiegamelo Lavoro: controlla se un annuncio di lavoro rispetta i tuoi diritti, cerca lavoro con annunci controllati e, se sei un'azienda, pubblica annunci in regola. Gratis.">
+  <title>Spiegamelo Lavoro: annunci di lavoro controllati | Killa Records</title>
+  <link rel="canonical" href="https://www.killarecordsgames.com/spiegamelo-lavoro">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Killa Records">
+  <meta property="og:title" content="Spiegamelo Lavoro: l'annuncio rispetta i tuoi diritti?">
+  <meta property="og:description" content="Incolla un annuncio di lavoro: ti dico se la paga rispetta il contratto, se ci sono discriminazioni o truffe. Cerca lavoro tra annunci controllati.">
+  <meta property="og:url" content="https://www.killarecordsgames.com/spiegamelo-lavoro">
+  <meta property="og:image" content="https://www.killarecordsgames.com/og-image.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #sp { padding: 32px 0 60px; }
+    #sp h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+    .sp-hero { background: linear-gradient(160deg, #10302a, var(--background)); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+    .sp-hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 64ch; }
+    .sp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 16px 0; }
+    .sp-card h2 { margin-top: 0; }
+    .sp-riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .sp-btn { min-height: 48px; padding: 10px 18px; border-radius: 10px; border: 2px solid #34d399; background: #34d399; color: #04130e; font: inherit; font-weight: 700; cursor: pointer; }
+    .sp-btn.sec { background: transparent; color: var(--text); }
+    .sp-btn:focus-visible, #sp-file:focus-visible, #sp-testo:focus-visible, #sp-lingua:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    #sp-testo { width: 100%; min-height: 140px; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--text); font: inherit; padding: 12px; }
+    #sp-file { font: inherit; color: var(--text); }
+    .sp-muto { color: var(--text-muted); }
+    .sp-netto { font-size: 1.6rem; font-weight: 800; color: #34d399; margin: .2em 0; }
+    .sp-voci { list-style: none; padding: 0; margin: 0; }
+    .sp-voce { border-top: 1px solid var(--border); padding: 14px 0; }
+    .sp-voce h4 { margin: 0 0 4px; font-size: 1.1rem; }
+    .sp-importo { font-weight: 700; margin: 2px 0; }
+    .sp-piu { color: #34d399; } .sp-meno { color: #f9a8d4; }
+    .sp-orig { font-size: .9rem; color: var(--text-muted); }
+    .sp-tab { border-collapse: collapse; width: 100%; margin: .5em 0; }
+    .sp-tab th, .sp-tab td { border: 1px solid currentColor; padding: .4em; text-align: start; vertical-align: top; }
+    .sp-tab caption { text-align: start; font-weight: bold; padding-bottom: .3em; }
+    .sp-guida { margin: .4em 0; }
+    .sp-guida summary { cursor: pointer; font-weight: bold; padding: .5em 0; min-height: 44px; }
+    #sp-ia-out, .sp-risposta, #sp-lett-out { white-space: pre-wrap; line-height: 1.6; }
+    #sp-lett-out:not(:empty) { margin-top: 10px; padding: 14px; border-radius: 10px; background: var(--background-light); }
+    .sp-risposta:not(:empty) { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--background-light); }
+    .sp-chiedi { min-height: 40px; padding: 6px 14px; font-size: .95rem; margin-top: 6px; }
+    .sp-avviso { border-left: 4px solid #fbbf24; padding: 8px 14px; background: var(--background-light); border-radius: 6px; }
+    details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+    pre.sp-letto { white-space: pre-wrap; font-size: .9rem; max-height: 50vh; overflow: auto; }
+
+    #lv { padding: 32px 0 60px; }
+    #lv h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+    .lv-sem { font-size: 1.25rem; margin: .4em 0; }
+    .lv-verde { color: #34d399; } .lv-giallo { color: #fbbf24; } .lv-rosso { color: #f9a8d4; }
+    .lv-motivi li { margin: .35em 0; color: var(--text); }
+    .lv-motivi li.lv-verde::marker { color: #34d399; } .lv-motivi li.lv-giallo::marker { color: #fbbf24; } .lv-motivi li.lv-rosso::marker { color: #f9a8d4; }
+    .lv-lista { list-style: none; padding: 0; }
+    .lv-ann h3 { margin: 0 0 .3em; }
+    .lv-descr { white-space: pre-wrap; }
+    .lv-campo { width: 100%; min-height: 44px; font: inherit; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--text); padding: 8px 12px; box-sizing: border-box; }
+    textarea.lv-campo { min-height: 160px; }
+    .lv-campo:focus-visible, #lv select:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    .lv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Salta al contenuto principale</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="Killa Records, homepage">
+        KILLA <span>RECORDS</span>
+      </a>
+
+      <nav aria-label="Navigazione principale">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/music">Music</a></li>
+          <li><a href="/games">Games</a></li>
+          <li><a href="/app">App</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="/about">Chi siamo</a></li>
+          <li><a href="/contact">Contatti</a></li>
+          <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <div class="container" id="lv">
+      <section class="sp-hero" aria-labelledby="lv-titolo">
+        <h1 id="lv-titolo" tabindex="-1">Spiegamelo Lavoro</h1>
+        <p><label for="lv-lingua">Lingua della pagina:</label>
+          <select id="lv-lingua" style="min-height:44px;font:inherit">
+            <option value="it" lang="it">Italiano</option>
+            <option value="ar" lang="ar">العربية</option>
+            <option value="en" lang="en">English</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="ro" lang="ro">Română</option>
+          </select></p>
+        <p>Cerchi lavoro? Incolla un annuncio e ti dico se rispetta i tuoi diritti: paga minima del contratto, tipo di contratto, orari, discriminazioni vietate e possibili truffe. Puoi anche cercare lavoro tra annunci controllati. Gratis.</p>
+        <p><a href="/spiegamelo">Torna a Spiegamelo (buste paga, bollette, multe e lettere)</a></p>
+        <p id="lv-stato" class="sp-muto" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="sp-card" aria-labelledby="lv-h-controlla">
+        <h2 id="lv-h-controlla">1. Controlla un annuncio</h2>
+        <p class="sp-muto">Copia il testo di un annuncio trovato ovunque (siti di lavoro, Facebook, WhatsApp, un volantino) e incollalo qui.</p>
+        <p><label for="lv-annuncio">Testo dell'annuncio:</label></p>
+        <textarea id="lv-annuncio" class="lv-campo" spellcheck="false"></textarea>
+        <p><label for="lv-settore">Settore (se lo sai):</label><br><select id="lv-settore" class="lv-campo"></select></p>
+        <p><label for="lv-livello">Livello (se lo sai):</label><br><select id="lv-livello" class="lv-campo"><option value="">Il più basso (se non lo sai)</option></select></p>
+        <button type="button" class="sp-btn" id="lv-controlla">Controlla l'annuncio</button>
+        <div id="lv-risultato" class="sp-card" hidden aria-live="polite"></div>
+      </section>
+
+      <section class="sp-card" aria-labelledby="lv-h-cerca">
+        <h2 id="lv-h-cerca">2. Cerca lavoro tra annunci controllati</h2>
+        <p class="sp-muto">Ogni annuncio ha il suo semaforo: verde se sembra in regola, giallo se ci sono cose da chiarire, rosso se ci sono segnali di pericolo.</p>
+        <form id="lv-cerca-form">
+          <p><label for="lv-cosa">Che lavoro cerchi?</label><br><input id="lv-cosa" class="lv-campo" type="text" autocomplete="off" placeholder="per esempio: cameriere, magazziniere, OSS"></p>
+          <p><label for="lv-dove">Dove?</label><br><input id="lv-dove" class="lv-campo" type="text" autocomplete="address-level2" placeholder="per esempio: Verona"></p>
+          <p><label><input type="checkbox" id="lv-solo-verdi"> Mostra solo gli annunci verdi</label></p>
+          <button type="submit" class="sp-btn">Cerca</button>
+        </form>
+        <p id="lv-fonte" class="sp-muto"></p>
+        <div id="lv-annunci" aria-live="polite"></div>
+      </section>
+
+      <section class="sp-card" aria-labelledby="lv-h-aziende">
+        <h2 id="lv-h-aziende">3. Sei un'azienda? Pubblica un annuncio in regola</h2>
+        <p class="sp-muto">Pubblicare è gratis. Accettiamo solo annunci con contratto regolare e paga almeno pari al minimo del contratto collettivo, senza requisiti discriminatori. Ogni annuncio viene controllato prima di andare online e resta pubblico 60 giorni con il bollino "Annuncio controllato da Spiegamelo".</p>
+        <form id="az-form" novalidate>
+          <p><label for="az-nome">Nome dell'azienda:</label><br><input id="az-nome" class="lv-campo" type="text" autocomplete="organization" required></p>
+          <p><label for="az-piva">Partita IVA (11 cifre):</label><br><input id="az-piva" class="lv-campo" type="text" inputmode="numeric" maxlength="13" required></p>
+          <p><label for="az-email">Email per le candidature (sarà pubblica):</label><br><input id="az-email" class="lv-campo" type="email" autocomplete="email" required></p>
+          <p><label for="az-tel">Telefono per le candidature (facoltativo, sarà pubblico):</label><br><input id="az-tel" class="lv-campo" type="tel" autocomplete="tel"></p>
+          <p><label for="az-citta">Città del posto di lavoro:</label><br><input id="az-citta" class="lv-campo" type="text" autocomplete="address-level2" required></p>
+          <p><label for="az-titolo">Titolo dell'annuncio (il lavoro):</label><br><input id="az-titolo" class="lv-campo" type="text" maxlength="120" required></p>
+          <p><label for="az-descr">Descrizione: mansioni, orari, requisiti (almeno 40 caratteri):</label></p>
+          <textarea id="az-descr" class="lv-campo" maxlength="3000" required></textarea>
+          <p><label for="az-ccnl">Contratto collettivo:</label><br><select id="az-ccnl" class="lv-campo"></select></p>
+          <p><label for="az-liv">Livello:</label><br><select id="az-liv" class="lv-campo"><option value="">Scegli il livello…</option></select></p>
+          <p><label for="az-tipo">Tipo di contratto:</label><br><select id="az-tipo" class="lv-campo"><option value="indeterminato">Tempo indeterminato</option><option value="determinato">Tempo determinato</option><option value="apprendistato">Apprendistato</option></select></p>
+          <p><label for="az-ore">Ore a settimana:</label><br><input id="az-ore" class="lv-campo" type="number" min="8" max="48" step="1" value="40" inputmode="numeric" required></p>
+          <p><label for="az-paga">Paga lorda al mese (euro):</label><br><input id="az-paga" class="lv-campo" type="text" inputmode="decimal" required></p>
+          <p id="az-minimo" class="sp-muto" aria-live="polite"></p>
+          <div class="lv-hp" aria-hidden="true"><label for="az-hp">Non compilare</label><input id="az-hp" type="text" tabindex="-1" autocomplete="off"></div>
+          <p><label><input type="checkbox" id="az-ok"> Confermo che l'annuncio è vero, che il contratto sarà regolare e che la paga indicata è quella reale. Accetto che nome, città, annuncio e contatti siano pubblicati e trattati come indicato nella <a href="/privacy#spiegamelo">privacy</a>.</label></p>
+          <button type="submit" class="sp-btn">Invia l'annuncio</button>
+        </form>
+        <div id="az-out" aria-live="polite"></div>
+      </section>
+
+      <p class="sp-avviso">Spiegamelo Lavoro controlla il testo degli annunci in automatico e può sbagliare: non garantisce le aziende. Prima di firmare leggi sempre il contratto e, se hai dubbi, chiedi gratis a un sindacato o a un patronato. Non dare mai soldi o documenti per ottenere un lavoro.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="/">
+        KILLA <span>RECORDS</span>
+      </a>
+      <p>Diamo voce alla musica. Diamo vita alle idee.</p>
+      <p>© 2026 Killa Records. Tutti i diritti riservati.</p>
+      <a href="/contact">Contattaci</a>
+    </div>
+    <p><a href="/privacy">Privacy e cookie</a></p>
+    <p><a href="/termini">Termini d'uso e licenza</a></p>
+    <p><a href="https://whatsapp.com/channel/0029VbD8ArhJJhzdFghGyT3F" target="_blank" rel="noopener noreferrer">Canale WhatsApp<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
+    <nav class="social-footer" aria-label="Seguici sui social">
+      <p><strong>Seguici:</strong></p>
+      <ul>
+        <li><a href="https://www.facebook.com/profile.php?id=61596730835776" target="_blank" rel="noopener noreferrer">Facebook<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.instagram.com/killarecordsgames/" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.tiktok.com/@killarecordsgames" target="_blank" rel="noopener noreferrer">TikTok<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.youtube.com/@KillaRecordsGamesOfficial" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+      </ul>
+    </nav>
+  </footer>
+  <script src="/share.js" defer></script>
+  <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="/spiegamelo-extra.js?v=3" defer></script>
+  <script src="/spiegamelo-lingue.js?v=6" defer></script>
+  <script src="/spiegamelo-lavoro-lingue.js?v=1" defer></script>
+  <script src="/spiegamelo-lavoro.js?v=1" defer></script>
+</body>
+</html>
