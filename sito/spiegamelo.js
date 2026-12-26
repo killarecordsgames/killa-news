@@ -283,10 +283,10 @@
         var f = S.fraseVoce(v), idx = a.voci.indexOf(v);
         var favore = (v.tipo === 'competenza' && v.importo > 0) || ((v.tipo === 'trattenuta') && v.importo < 0) || ((v.tipo === 'credito' || v.tipo === 'detrazione') && v.importo != null);
         var contro = (v.tipo === 'trattenuta' && v.importo > 0) || (v.tipo === 'competenza' && v.importo < 0);
-        h += '<li class="sp-voce"><h4>' + esc(f.titolo) + '</h4>' +
+        h += '<li class="sp-voce"><h4' + (v.nome ? '' : ' translate="no"') + '>' + esc(f.titolo) + '</h4>' +
           (f.importoFrase ? '<p class="sp-importo ' + (favore ? 'sp-piu' : contro ? 'sp-meno' : '') + '">' + esc(f.importoFrase) + '</p>' : '') +
-          '<p>' + esc(f.spiega) + esc(f.calcolo) + '</p>' +
-          '<p class="sp-orig">Nel cedolino: ' + esc((v.codice ? v.codice + ' ' : '') + v.descrizione) + '</p>' +
+          '<p><span>' + esc(f.spiega) + '</span>' + (f.calcolo ? '<span>' + esc(f.calcolo) + '</span>' : '') + '</p>' +
+          '<p class="sp-orig">Nel cedolino: <span translate="no">' + esc((v.codice ? v.codice + ' ' : '') + v.descrizione) + '</span></p>' +
           '<button type="button" class="sp-btn sec sp-chiedi" data-voce="' + idx + '">Cosa vuol dire? Chiedilo all\'IA<span class="sr-only">: ' + esc(f.titolo) + '</span></button>' +
           '<button type="button" class="sp-btn sec sp-chiedi sp-segnala" data-voce="' + idx + '">Spiegazione sbagliata? Segnalalo<span class="sr-only">: ' + esc(f.titolo) + '</span></button>' +
           '<div class="sp-risposta" id="sp-r-' + idx + '" aria-live="polite" dir="auto"></div></li>';
@@ -299,11 +299,11 @@
 
   function mostraLettera(l, g) {
     var h = '<section class="sp-card" aria-labelledby="sp-h-cosa"><h2 id="sp-h-cosa">Che cos\'è: ' + esc(stato.tipo.nome) + '</h2><ul>';
-    if (g.mittente) h += '<li>Chi ti scrive: <strong>' + esc(g.mittente) + '</strong></li>';
-    if (g.oggetto) h += '<li>Oggetto: <strong>' + esc(g.oggetto) + '</strong></li>';
+    if (g.mittente) h += '<li>Chi ti scrive: <strong translate="no">' + esc(g.mittente) + '</strong></li>';
+    if (g.oggetto) h += '<li>Oggetto: <strong translate="no">' + esc(g.oggetto) + '</strong></li>';
     h += '</ul>';
     var imp = l.importi.filter(function (x) { return x.importante; });
-    if (imp.length) h += '<p>Importo più importante che ho trovato:</p><p class="sp-netto">' + esc(S.euro(imp[0].valore)) + '</p><p class="sp-orig">Nel documento: ' + esc(imp[0].riga) + '</p>';
+    if (imp.length) h += '<p>Importo più importante che ho trovato:</p><p class="sp-netto">' + esc(S.euro(imp[0].valore)) + '</p><p class="sp-orig">Nel documento: <span translate="no">' + esc(imp[0].riga) + '</span></p>';
     h += '</section>';
     if (stato.tipo.id === 'invalidita') {
       var v = T.invalidita(stato.testo); stato.invalidita = v;
@@ -319,13 +319,13 @@
     }
     if (g.importanti.length) {
       h += '<section class="sp-card" aria-labelledby="sp-h-chiede"><h2 id="sp-h-chiede">Cosa ti chiedono o cosa devi sapere</h2><ul>';
-      g.importanti.forEach(function (f) { h += '<li>' + esc(f) + '</li>'; });
+      g.importanti.forEach(function (f) { h += '<li translate="no">' + esc(f) + '</li>'; });
       h += '</ul></section>';
     }
     h += '<section class="sp-card" aria-labelledby="sp-h-imp"><h2 id="sp-h-imp">Importi trovati</h2>';
     if (l.importi.length) {
       h += '<ul class="sp-voci">';
-      l.importi.forEach(function (x) { h += '<li class="sp-voce"><h4>' + esc(S.euro(x.valore)) + (x.importante ? ' (da guardare bene)' : '') + '</h4><p class="sp-orig">Nel documento: ' + esc(x.riga) + '</p></li>'; });
+      l.importi.forEach(function (x) { h += '<li class="sp-voce"><h4>' + esc(S.euro(x.valore)) + (x.importante ? ' (da guardare bene)' : '') + '</h4><p class="sp-orig">Nel documento: <span translate="no">' + esc(x.riga) + '</span></p></li>'; });
       h += '</ul>';
     } else h += '<p>Non ho trovato importi in euro.</p>';
     h += '</section><section class="sp-card" aria-labelledby="sp-h-sca"><h2 id="sp-h-sca">Scadenze e date importanti</h2>';
@@ -334,14 +334,14 @@
       l.scadenze.forEach(function (x) {
         var gg = S.giorniA(x.data), nota = '';
         if (gg != null) nota = gg < 0 ? ' (data già passata da ' + (-gg) + ' giorni)' : (gg === 0 ? ' (è oggi!)' : ' (mancano ' + gg + ' giorni)');
-        h += '<li class="sp-voce"><h4>' + esc(x.data) + esc(nota) + '</h4><p class="sp-orig">Nel documento: ' + esc(x.riga) + '</p></li>';
+        h += '<li class="sp-voce"><h4>' + esc(x.data) + esc(nota) + '</h4><p class="sp-orig">Nel documento: <span translate="no">' + esc(x.riga) + '</span></p></li>';
       });
       h += '</ul>';
     } else h += '<p>Non ho trovato scadenze scritte in modo chiaro. Controlla comunque l\'originale.</p>';
     h += '</section>';
     if (g.codici.length) {
       h += '<section class="sp-card" aria-labelledby="sp-h-cod"><h2 id="sp-h-cod">Codici utili (servono per pagare o per chiedere informazioni)</h2><ul>';
-      g.codici.forEach(function (c) { h += '<li>' + esc(c.nome) + ': <strong>' + esc(c.valore) + '</strong></li>'; });
+      g.codici.forEach(function (c) { h += '<li><span translate="no">' + esc(c.nome) + '</span>: <strong translate="no">' + esc(c.valore) + '</strong></li>'; });
       h += '</ul></section>';
     }
     return h;
@@ -637,8 +637,9 @@
     var testo = $('sp-risultato').innerText.replace(/Mostra il testo letto dal documento[\s\S]*$/, '');
     if ($('sp-ia-out').textContent) testo += '\n' + $('sp-ia-out').textContent;
     var pezzi = testo.match(/[^.\n]+[.\n]?/g) || [];
-    var voce = speechSynthesis.getVoices().filter(function (v) { return /^it/i.test(v.lang); })[0];
-    pezzi.forEach(function (p) { if (!p.trim()) return; var u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'it-IT'; if (voce) u.voice = voce; speechSynthesis.speak(u); });
+    var lang = CODICI_LINGUA[$('sp-lingua').value] || 'it-IT';
+    var voce = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.slice(0, 2) === lang.slice(0, 2); })[0];
+    pezzi.forEach(function (p) { if (!p.trim()) return; var u = new SpeechSynthesisUtterance(p.trim()); u.lang = lang; if (voce) u.voice = voce; speechSynthesis.speak(u); });
   }
 
   // ---------- Archivio sul dispositivo (localStorage, mai su server) ----------
@@ -674,6 +675,71 @@
   }
   function opzioniConfronto() {
     return leggiArchivio().filter(function (x) { return /busta paga/.test(x.tipo); });
+  }
+
+  // ---------- Lingua della pagina (traduzioni senza IA) ----------
+  var Lg = window.SpiegameloLingue, linguaPagina = 'it', mappa = {};
+  var MESI_IT = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  var LINGUA_IA = { it: 'italiano', en: 'inglese', ar: 'arabo', fr: 'francese', ro: 'rumeno' };
+  function mesi(x) { return linguaPagina === 'it' ? x : String(x).replace(/\b(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b/gi, function (m) { return Lg.MESI[linguaPagina][MESI_IT.indexOf(m.toLowerCase())]; }); }
+  function tr(x) {
+    if (linguaPagina === 'it' || !x || !Lg) return x;
+    if (mappa[x] != null) return mappa[x];
+    var x2 = x.replace(/\bmeno (\d)/g, '−$1');
+    if (mappa[x2] != null) return mappa[x2];
+    for (var i = 0; i < Lg.MODELLI.length; i++) {
+      var m = x2.match(Lg.MODELLI[i][0]);
+      if (m) return Lg.MODELLI[i][1][linguaPagina].replace(/\{(t|m)?(\d)\}/g, function (q, k, n) { var g = m[+n] || ''; return k === 't' ? tr(g) : (k === 'm' ? mesi(g) : g); });
+    }
+    return x2 !== x ? x2 : x;
+  }
+  function traduciTesto(n) {
+    if (n.__tr === undefined || n.nodeValue !== n.__tr) n.__it = n.nodeValue;
+    var it = n.__it, t = it.trim();
+    if (!t) return;
+    var out = linguaPagina === 'it' ? it : it.replace(t, tr(t));
+    n.__tr = out;
+    if (out !== n.nodeValue) n.nodeValue = out;
+  }
+  function saltare(el) { return !el || !!el.closest('[translate="no"], pre, script, style, textarea, #sp-lingua-pagina, #sp-lingua'); }
+  function traduciAlbero(radice) {
+    if (!radice) return;
+    if (radice.nodeType === 3) { if (!saltare(radice.parentNode)) traduciTesto(radice); return; }
+    if (radice.nodeType !== 1 || saltare(radice)) return;
+    var w = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT), n, lista = [];
+    while ((n = w.nextNode())) if (!saltare(n.parentNode)) lista.push(n);
+    lista.forEach(traduciTesto);
+    var conAttr = radice.querySelectorAll ? radice.querySelectorAll('[placeholder], [aria-label]') : [];
+    Array.prototype.forEach.call(conAttr, function (e) {
+      ['placeholder', 'aria-label'].forEach(function (a) {
+        if (!e.hasAttribute(a)) return;
+        var chiave = 'data-it-' + a;
+        if (!e.hasAttribute(chiave) || e.getAttribute(a) !== e.__trAttr) e.setAttribute(chiave, e.getAttribute(a));
+        var v = linguaPagina === 'it' ? e.getAttribute(chiave) : tr(e.getAttribute(chiave));
+        e.__trAttr = v; e.setAttribute(a, v);
+      });
+    });
+  }
+  function impostaLingua(lg) {
+    linguaPagina = (Lg && Lg.TR[lg]) ? lg : 'it';
+    mappa = {};
+    if (linguaPagina !== 'it') Lg.IT.forEach(function (k, i) { mappa[k] = Lg.TR[linguaPagina][i]; });
+    var box = $('sp');
+    box.setAttribute('lang', linguaPagina);
+    if (linguaPagina === 'ar') box.setAttribute('dir', 'rtl'); else box.removeAttribute('dir');
+    if ($('sp-lingua')) $('sp-lingua').value = LINGUA_IA[linguaPagina];
+    if ($('sp-lingua-pagina')) $('sp-lingua-pagina').value = linguaPagina;
+    try { localStorage.setItem('spiegamelo-lingua', linguaPagina); } catch (e) {}
+    traduciAlbero($('contenuto'));
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function (lista) {
+      if (linguaPagina === 'it') return;
+      lista.forEach(function (m) {
+        if (m.type === 'characterData') { var t = m.target; if (t.nodeValue !== t.__tr && !saltare(t.parentNode)) traduciTesto(t); }
+        else Array.prototype.forEach.call(m.addedNodes, traduciAlbero);
+      });
+    }).observe($('contenuto'), { childList: true, subtree: true, characterData: true });
   }
 
   // ---------- Esempio inventato ----------
@@ -730,6 +796,13 @@
     if (e.target.id === 'sp-archivio-svuota') { scriviArchivio([]); mostraArchivio(); annuncia('Ho eliminato tutti i documenti salvati su questo dispositivo.'); }
   });
   mostraArchivio();
+  if ($('sp-lingua-pagina')) {
+    $('sp-lingua-pagina').addEventListener('change', function (e) { impostaLingua(e.target.value); annuncia(tr('Lingua della pagina:') + ' ' + e.target.options[e.target.selectedIndex].text); });
+    var salvata = null; try { salvata = localStorage.getItem('spiegamelo-lingua'); } catch (e) {}
+    var nav = (navigator.language || 'it').slice(0, 2);
+    var iniziale = salvata || (Lg && Lg.TR[nav] ? nav : 'it');
+    if (iniziale !== 'it') impostaLingua(iniziale);
+  }
   $('sp-nuovo').addEventListener('click', function () {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     nascondiRisultati(); $('sp-file').value = ''; $('sp-testo').value = ''; annuncia(''); $('sp-titolo').focus();
