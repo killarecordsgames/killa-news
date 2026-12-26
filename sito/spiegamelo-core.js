@@ -85,6 +85,18 @@
   var VOCI = [
     [/giorn\w*\s+(retribuit|lavorat)|gg\.?\s*retrib/i, 'info', 'Giorni pagati', 'Quanti giorni del mese ti vengono pagati. Non sono soldi: è un conteggio.'],
     [/ore\s+(lavorat|ordinari)/i, 'info', 'Ore lavorate', 'Quante ore hai lavorato nel mese. È un conteggio, non un importo.'],
+    [/(rimborso|credito)\s*(irpef\s*)?(da\s*)?730|730\s*(a\s*)?credito/i, 'credito', 'Rimborso del 730', 'Soldi che ti vengono restituiti perché, dalla dichiarazione dei redditi (730), risulta che avevi pagato troppe tasse.'],
+    [/(trattenuta|debito|saldo|acconto)\s*(irpef\s*)?(da\s*)?730|730\s*(a\s*)?debito/i, 'trattenuta', 'Tasse da pagare dal 730', 'Tasse che devi ancora pagare in base alla dichiarazione dei redditi (730). Vengono tolte dallo stipendio, a volte a rate.'],
+    [/retribuzione\s+(ordinaria|mensile|base|lorda)|retrib\.?\s+ord/i, 'competenza', 'Stipendio base', 'È la parte principale della paga per le ore o i giorni lavorati.'],
+    [/ratei?\s*(di\s*)?(13|tredicesim)|13\s*m[ae]\b|rateo\s*13/i, 'competenza', 'Rateo di tredicesima', 'Una parte della tredicesima pagata mese per mese invece che tutta a dicembre.'],
+    [/ratei?\s*(di\s*)?(14|quattordicesim)|14\s*m[ae]\b/i, 'competenza', 'Rateo di quattordicesima', 'Una parte della quattordicesima pagata mese per mese.'],
+    [/^festivit|festivit[aà]\s*$|festivit[aà]\s+(retribuit|soppress|cadent)/i, 'competenza', 'Festività', 'Pagamento dei giorni festivi (per esempio Natale o il 25 aprile) compresi nel mese.'],
+    [/una\s*tantum|arretrat/i, 'competenza', 'Arretrati o una tantum', 'Soldi in più pagati una volta sola, per esempio aumenti del contratto che ti spettavano dai mesi passati.'],
+    [/mancato\s+preavviso/i, 'competenza', 'Indennità di mancato preavviso', 'Soldi che ti spettano se il rapporto di lavoro finisce senza il periodo di preavviso previsto.'],
+    [/fondo\s+est|\bebt\b|ente\s+bilateral|assistenza\s+sanitaria|fondo\s+sanitari|cassa\s+(edile|sanitaria)|f\.?do\s+est/i, 'trattenuta', 'Fondo sanitario o ente bilaterale', 'Un piccolo contributo previsto dal contratto per l\'assistenza sanitaria integrativa o per l\'ente bilaterale del tuo settore.'],
+    [/quota\s+tfr\s+(a|al)\s+fondo|tfr\s+(a|al)\s+(fondo|previdenza)/i, 'info', 'TFR versato al fondo pensione', 'La parte del TFR che va al tuo fondo pensione invece di restare in azienda. Non cambia il netto del mese.'],
+    [/\bbonus\b(?!\s*(100|irpef|renzi))|premio\s+(una\s+tantum|natalizio|presenza)/i, 'competenza', 'Bonus o premio', 'Una somma in più data dall\'azienda o prevista da una legge.'],
+    [/fringe|benefit|welfare|auto\s+aziendale/i, 'info', 'Benefit aziendale', 'Il valore di un benefit (per esempio auto aziendale o buoni welfare). Spesso serve solo per calcolare le tasse e non sono soldi in più sul conto.'],
     [/inquadramento|livello\s+di\s+inquadr/i, 'info', 'Inquadramento', 'Indica il tuo livello nel contratto. Il numero accanto è la paga mensile di riferimento per il tuo livello, non un importo che ricevi in più.'],
     [/stipendio\s+(base|tabellare)|paga\s+base|minimo\s+(contrattual|tabellar)|retribuzione\s+base/i, 'competenza', 'Stipendio base', 'È la parte principale della paga, fissata dal contratto per il tuo livello.'],
     [/vacanza\s+contrattuale|\bi\.?v\.?c\b/i, 'competenza', 'Indennità di vacanza contrattuale', 'Un piccolo aumento che ti spetta mentre il contratto di lavoro è scaduto e si aspetta il rinnovo.'],
@@ -173,6 +185,13 @@
     righe.forEach(function (r) { r.token.forEach(function (k) { if (eNumero(k.t) && k.xf > maxXf) maxXf = k.xf; }); });
     var sogliaColonnaImporti = maxXf * 0.86;
 
+    // Colonne "Competenze" e "Trattenute" (programmi come Zucchetti, TeamSystem, INAZ non hanno sezioni)
+    var colComp = null, colTratt = null;
+    for (var ri = 0; ri < righe.length && colComp == null; ri++) {
+      var c1 = null, c2 = null;
+      righe[ri].token.forEach(function (k) { if (/^competenz/i.test(k.t)) c1 = (k.x + k.xf) / 2; if (/^(trattenut|ritenut)/i.test(k.t)) c2 = (k.x + k.xf) / 2; });
+      if (c1 != null && c2 != null) { colComp = c1; colTratt = c2; }
+    }
     var conta = {};
     righe.forEach(function (r) { var k = r.testo.trim(); conta[k] = (conta[k] || 0) + 1; });
     var iniziato = false;
@@ -231,7 +250,7 @@
       if (ripetuta && !voce) return;
       // importo: ultimo numero con 2 decimali nella colonna di destra
       var importo = null, valori = [];
-      resto.forEach(function (k) { valori.push({ v: numIt(k.t), dec: decimali(k.t), x: k.xf, t: k.t }); });
+      resto.forEach(function (k) { valori.push({ v: numIt(k.t), dec: decimali(k.t), x: k.xf, xi: k.x, t: k.t }); });
       var candidati = valori.filter(function (v) { return v.dec === 2; });
       if (candidati.length) {
         var ultimo = candidati[candidati.length - 1];
@@ -240,19 +259,31 @@
       }
       // quantità e base (per spiegare il calcolo)
       var base = null, quantita = null, perc = null;
-      var altri = valori.filter(function (v) { return v.v !== importo || v !== candidati[candidati.length - 1]; });
-      if (valori.length >= 2) {
-        var primo = valori[0];
-        if (primo.dec >= 3 || primo.v > 100) base = primo.v;
-        if (valori.length >= 3) {
-          var mezzo = valori[valori.length - 2];
-          if (mezzo.v > 0 && mezzo.v <= 31 && sezione === 'competenze') quantita = mezzo.v;
-          else if (mezzo.v > 0 && mezzo.v < 60) perc = mezzo.v;
-        }
-      }
+      var ultimoCand = candidati.length ? candidati[candidati.length - 1] : null;
+      var altriVal = valori.filter(function (v) { return v !== ultimoCand; });
+      var conDec = altriVal.filter(function (v) { return v.dec >= 3; });
+      if (conDec.length) base = conDec[0].v;
+      else if (altriVal.length >= 2 && altriVal[0].v > 100) base = altriVal[0].v;
+      else if (altriVal.length === 1 && altriVal[0].v > 100 && valori.length >= 2) base = altriVal[0].v;
+      altriVal.forEach(function (v) {
+        if (v.v === base || v.dec !== 2) return;
+        if (sezione === 'competenze' && !perc && v.v > 0 && v.v <= 744 && quantita == null && !/contribut|ritenut|irpef/i.test(descrizione)) quantita = v.v;
+        else if (v.v > 0 && v.v < 60 && perc == null) perc = v.v;
+      });
       if (importo === null && !valori.length) return;
 
-      var tipo = voce ? voce.tipo : (sezione === 'competenze' ? 'competenza' : (sezione === 'progressivi' ? 'info' : 'trattenuta'));
+      var colonna = null;
+      if (colComp != null && importo != null && candidati.length) {
+        var ux = candidati[candidati.length - 1], cx = (ux.xi + ux.x) / 2;
+        colonna = Math.abs(cx - colTratt) < Math.abs(cx - colComp) ? 'trattenuta' : 'competenza';
+      }
+      var tipo = voce ? voce.tipo : (colonna || (sezione === 'competenze' ? 'competenza' : (sezione === 'progressivi' ? 'info' : 'trattenuta')));
+      if (voce && colonna && voce.tipo === 'competenza' && colonna === 'trattenuta') tipo = 'trattenuta';
+      var sezVoce = sezione;
+      if (sezione === 'competenze' && colComp != null && /trattenuta|detrazione|credito|correzione|calcolo/.test(tipo)) {
+        var testoNome = (voce ? voce.nome + ' ' : '') + descrizione;
+        sezVoce = /addizional/i.test(testoNome) ? 'addizionali' : (/pension|contribut|integraz|fondo|bilateral|\bivs\b|\bfis\b|inps/i.test(testoNome) ? 'contributi' : 'tasse');
+      }
       if (sezione === 'progressivi') tipo = 'info';
       if (/imponibile|progressiv/i.test(descrizione) && (!voce || voce.tipo !== 'credito')) tipo = 'info';
       if (tipo === 'netto') { if (importo != null) riepilogo.netto = importo; }
@@ -264,7 +295,7 @@
       if (importo === null && valori.length) { tipo = voce && voce.tipo !== 'info' ? voce.tipo : 'info'; }
 
       voci.push({
-        codice: codice, descrizione: descrizione, sezione: sezione, tipo: tipo,
+        codice: codice, descrizione: descrizione, sezione: sezVoce, tipo: tipo,
         nome: voce ? voce.nome : null, spiega: voce ? voce.spiega : null,
         importo: importo, base: base, quantita: quantita, perc: perc,
         valoreInfo: importo === null && valori.length ? valori[valori.length - 1].v : null
@@ -358,10 +389,41 @@
     ]
   };
 
+  // ---------- Controlli automatici sulla busta paga ----------
+  function controlliBusta(a) {
+    var avvisi = [], r = a.riepilogo, voci = a.voci;
+    var trova = function (re) { return voci.filter(function (v) { return re.test((v.nome || '') + ' ' + v.descrizione); }); };
+    if (r.lordo != null && r.trattenute != null && r.netto != null && Math.abs(r.lordo - r.trattenute - r.netto) >= 0.02)
+      avvisi.push('Lordo meno trattenute non fa il netto: forse ho letto male una cifra, oppure ci sono voci che non ho capito. Controlla l\'originale.');
+    var pens = trova(/contributi per la pensione|contributo per la pensione/i).filter(function (v) { return v.perc; });
+    pens.forEach(function (v) {
+      if (v.perc < 5.5 || v.perc > 11) avvisi.push('Il contributo per la pensione è al ' + String(v.perc).replace('.', ',') + ' per cento: di solito è circa il 9 per cento (meno per gli apprendisti). Se ti sembra strano chiedi all\'ufficio del personale.');
+    });
+    if (r.lordo != null && r.trattenute != null && r.lordo > 0 && r.trattenute / r.lordo > 0.45)
+      avvisi.push('Le trattenute sono quasi la metà del lordo (' + Math.round(r.trattenute / r.lordo * 100) + ' per cento). Può succedere con conguagli, prestiti o pignoramenti: controlla che le voci tolte siano giuste.');
+    var lordoMese = r.lordo;
+    if (lordoMese != null && lordoMese > 300 && lordoMese * 13 < 20000) {
+      var aiuti = trova(/trattamento integrativo|cuneo|bonus\s*100/i);
+      if (!aiuti.length) avvisi.push('Con uno stipendio come questo di solito spettano aiuti in busta paga (trattamento integrativo o riduzione del cuneo fiscale), ma non li ho trovati. Potrebbero essere scritti con un nome diverso: chiedi all\'ufficio del personale o a un CAF.');
+    }
+    var sconosciute = voci.filter(function (v) { return !v.nome && v.importo != null; });
+    if (sconosciute.length) avvisi.push(sconosciute.length === 1 ? 'Una voce non l\'ho riconosciuta: puoi chiedere all\'IA cosa vuol dire con il pulsante sotto la voce.' : sconosciute.length + ' voci non le ho riconosciute: puoi chiedere all\'IA cosa vogliono dire con il pulsante sotto ogni voce.');
+    return avvisi;
+  }
+  // Giorni che mancano a una data (gg/mm/aaaa)
+  function giorniA(data, oggi) {
+    var m = String(data).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+    if (!m) return null;
+    var y = +m[3]; if (y < 100) y += 2000;
+    var d = new Date(y, +m[2] - 1, +m[1]), o = oggi || new Date();
+    o = new Date(o.getFullYear(), o.getMonth(), o.getDate());
+    return Math.round((d - o) / 86400000);
+  }
+
   var api = {
     numIt: numIt, euro: euro, eNumero: eNumero, righeDaItems: righeDaItems, righeDaTesto: righeDaTesto,
     tipoDocumento: tipoDocumento, analizzaBusta: analizzaBusta, fraseVoce: fraseVoce,
-    analizzaLettera: analizzaLettera, CONSIGLI: CONSIGLI
+    analizzaLettera: analizzaLettera, CONSIGLI: CONSIGLI, controlliBusta: controlliBusta, giorniA: giorniA
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Spiegamelo = api;
 })(typeof window !== 'undefined' ? window : this);

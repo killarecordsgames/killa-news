@@ -44,14 +44,15 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response(JSON.stringify({ errore: "Metodo non permesso" }), { status: 405, headers: h });
   if (origin && !ORIGINI.includes(origin)) return new Response(JSON.stringify({ errore: "Origine non permessa" }), { status: 403, headers: h });
 
-  let corpo: { testo?: string; lingua?: string; tipo?: string; domanda?: string; servizio?: string; compito?: string } = {};
+  let corpo: { testo?: string; lingua?: string; tipo?: string; domanda?: string; servizio?: string; compito?: string; voce?: string; spiegazione?: string } = {};
   try { corpo = await req.json(); } catch { /* vuoto */ }
   const testo = String(corpo.testo || "").slice(0, MAX_TESTO);
   const lingua = LINGUE.includes(String(corpo.lingua)) ? String(corpo.lingua) : "italiano";
   const tipo = String(corpo.tipo || "documento").slice(0, 80);
   const domanda = String(corpo.domanda || "").trim().slice(0, 900);
   const lettera = corpo.compito === "lettera";
-  if (testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
+  const segnala = corpo.compito === "segnala";
+  if (!segnala && testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
 
   // limite di richieste per IP (solo hash, niente testo)
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
@@ -66,6 +67,17 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ errore: "Hai fatto molte richieste: riprova più tardi." }), { status: 429, headers: h });
   }
   await sb.from("spiegamelo_uso").insert({ ip_hash: ipHash });
+
+  if (segnala) {
+    const { error } = await sb.from("spiegamelo_segnalazioni").insert({
+      tipo_doc: tipo.slice(0, 120),
+      voce: String(corpo.voce || "").slice(0, 200),
+      spiegazione: String(corpo.spiegazione || "").slice(0, 500),
+      commento: testo.trim().slice(0, 800),
+    });
+    if (error) return new Response(JSON.stringify({ errore: "Segnalazione non salvata" }), { status: 500, headers: h });
+    return new Response(JSON.stringify({ ok: true }), { headers: h });
+  }
 
   const sistema = "Sei Spiegamelo, un assistente di Killa Records che spiega documenti italiani (buste paga, bollette, multe, lettere di uffici) a persone comuni, anche straniere o non vedenti. " +
     `Rispondi SOLO in ${lingua}, con frasi brevi e parole semplici, senza tabelle e senza markdown. ` +

@@ -77,8 +77,9 @@
 
       <section class="sp-card" aria-labelledby="sp-h-carica">
         <h2 id="sp-h-carica">1. Scegli il documento</h2>
-        <p><label for="sp-file">Carica un file PDF, una foto (JPG o PNG) o un file di testo:</label></p>
-        <p><input type="file" id="sp-file" accept=".pdf,application/pdf,image/*,.txt,text/plain"></p>
+        <p><label for="sp-file">Carica un file PDF, una o più foto (JPG o PNG) o un file di testo. Se la lettera ha più pagine, puoi sceglierle tutte insieme:</label></p>
+        <p><input type="file" id="sp-file" multiple accept=".pdf,application/pdf,image/*,.txt,text/plain"></p>
+        <p class="sp-muto">Consigli per le foto: luce buona, foglio dritto e intero, senza ombre.</p>
         <p><label for="sp-testo">Oppure incolla qui il testo del documento:</label></p>
         <textarea id="sp-testo" placeholder="Incolla qui il testo della lettera, della bolletta o della busta paga"></textarea>
         <div class="sp-riga">
@@ -86,6 +87,13 @@
           <button type="button" class="sp-btn sec" id="sp-esempio">Prova con una busta paga di esempio</button>
         </div>
         <p id="sp-stato" class="sp-muto" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="sp-card" id="sp-archivio" hidden aria-labelledby="sp-h-arch">
+        <h2 id="sp-h-arch">I tuoi documenti salvati</h2>
+        <p class="sp-muto">Sono salvati solo su questo dispositivo, nel browser: non li vediamo noi e non vanno su internet.</p>
+        <ul id="sp-archivio-lista"></ul>
+        <button type="button" class="sp-btn sec" id="sp-archivio-svuota">Elimina tutti i documenti salvati</button>
       </section>
 
       <div id="sp-risultato" hidden></div>
@@ -121,7 +129,10 @@
           <button type="button" class="sp-btn sec" id="sp-leggi">Leggi ad alta voce</button>
           <button type="button" class="sp-btn sec" id="sp-ferma">Ferma la lettura</button>
           <button type="button" class="sp-btn sec" id="sp-nuovo">Spiega un altro documento</button>
+          <button type="button" class="sp-btn sec" id="sp-salva">Salva su questo dispositivo</button>
+          <button type="button" class="sp-btn sec" id="sp-segnala-pagina">Segnala un problema</button>
         </div>
+        <div id="sp-segnala-out" class="sp-risposta" aria-live="polite"></div>
       </section>
 
       <p class="sp-avviso">Spiegamelo ti aiuta a capire, ma può sbagliare a leggere un documento. Per decisioni importanti (pagare, fare ricorso, firmare) controlla sempre l'originale e, se hai dubbi, chiedi gratis a un CAF, a un patronato o allo sportello del tuo Comune.</p>
@@ -153,8 +164,8 @@
   <script src="/share.js" defer></script>
   <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <script src="supabase-config.js"></script>
-  <script src="/spiegamelo-core.js?v=4" defer></script>
+  <script src="/spiegamelo-core.js?v=5" defer></script>
   <script src="/spiegamelo-tipi.js?v=1" defer></script>
-  <script src="/spiegamelo.js?v=7" defer></script>
+  <script src="/spiegamelo.js?v=8" defer></script>
 </body>
 </html>

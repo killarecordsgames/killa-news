@@ -22,12 +22,47 @@
   function caricaScript(src) {
     return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('Impossibile caricare ' + src)); }; document.head.appendChild(s); });
   }
+  // Prepara la foto: la rimpicciolisce se enorme, la mette in bianco e nero e aumenta il contrasto
+  async function preparaImmagine(sorgente) {
+    var img = sorgente;
+    if (sorgente instanceof Blob) { img = await createImageBitmap(sorgente); }
+    var w = img.width, h = img.height, scala = Math.min(1, 2400 / Math.max(w, h));
+    if (Math.max(w, h) < 1200) scala = Math.min(2, 1600 / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * scala); c.height = Math.round(h * scala);
+    var g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
+    var d = g.getImageData(0, 0, c.width, c.height), px = d.data, min = 255, max = 0, i, y;
+    for (i = 0; i < px.length; i += 4) { y = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; px[i] = y; if (y < min) min = y; if (y > max) max = y; }
+    var lo = min + (max - min) * 0.08, hi = max - (max - min) * 0.08, k = 255 / Math.max(1, hi - lo);
+    for (i = 0; i < px.length; i += 4) { y = Math.max(0, Math.min(255, (px[i] - lo) * k)); px[i] = px[i + 1] = px[i + 2] = y; }
+    g.putImageData(d, 0, 0);
+    return c;
+  }
+  function ruota(c, gradi) {
+    var r2 = document.createElement('canvas'), dritto = gradi % 180 === 0;
+    r2.width = dritto ? c.width : c.height; r2.height = dritto ? c.height : c.width;
+    var g = r2.getContext('2d'); g.translate(r2.width / 2, r2.height / 2); g.rotate(gradi * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2);
+    return r2;
+  }
+  var ultimaFiducia = null;
   async function ocr(immagine) {
     if (!window.Tesseract) await caricaScript(TESSERACT);
-    var r = await window.Tesseract.recognize(immagine, 'ita', {
-      logger: function (m) { if (m.status === 'recognizing text') annuncia('Leggo il testo dalla foto: ' + Math.round(m.progress * 100) + ' per cento…'); }
-    });
-    return r.data.text || '';
+    var tela = await preparaImmagine(immagine);
+    var leggi = async function (t, nota) {
+      var r = await window.Tesseract.recognize(t, 'ita', {
+        logger: function (m) { if (m.status === 'recognizing text') annuncia((nota || 'Leggo il testo dalla foto') + ': ' + Math.round(m.progress * 100) + ' per cento…'); }
+      });
+      return { testo: r.data.text || '', fiducia: r.data.confidence || 0 };
+    };
+    var migliore = await leggi(tela);
+    if (migliore.fiducia < 55) {
+      for (var gr of [90, 270, 180]) {
+        var prova = await leggi(ruota(tela, gr), 'La foto sembra girata, provo a raddrizzarla');
+        if (prova.fiducia > migliore.fiducia + 5) migliore = prova;
+        if (migliore.fiducia >= 70) break;
+      }
+    }
+    ultimaFiducia = migliore.fiducia;
+    return migliore.testo;
   }
   async function leggiPdf(file) {
     var lib = await caricaPdfjs();
@@ -58,14 +93,25 @@
     if (/^image\//.test(file.type)) { var t = await ocr(file); return { righe: S.righeDaTesto(t), testo: t }; }
     var tt = await file.text(); return { righe: S.righeDaTesto(tt), testo: tt };
   }
-  async function daFile(file) {
-    if (!file) return;
+  async function daFile(files) {
+    files = Array.prototype.slice.call(files || []).filter(Boolean);
+    if (!files.length) return;
     nascondiRisultati();
-    annuncia('Apro ' + file.name + '…');
+    ultimaFiducia = null;
     try {
-      var r = await leggiDocumento(file);
-      if (!r.testo || r.testo.replace(/\s/g, '').length < 20) { annuncia('Non sono riuscito a leggere testo in questo file. Se è una foto, rifalla con più luce, con il foglio dritto e tutto dentro l\'inquadratura. Oppure incolla il testo.'); return; }
-      analizza(r.righe, r.testo);
+      var righe = [], testo = '';
+      for (var i = 0; i < files.length; i++) {
+        annuncia('Apro ' + files[i].name + (files.length > 1 ? ' (' + (i + 1) + ' di ' + files.length + ')' : '') + '…');
+        var r = await leggiDocumento(files[i]);
+        righe = righe.concat(r.righe); testo += (testo ? '\n\n' : '') + r.testo;
+      }
+      if (!testo || testo.replace(/\s/g, '').length < 20) { annuncia('Non sono riuscito a leggere testo. Se è una foto, rifalla con più luce, con il foglio dritto e tutto dentro l\'inquadratura. Oppure incolla il testo.'); return; }
+      analizza(righe, testo);
+      if (ultimaFiducia != null && ultimaFiducia < 60) {
+        var av = document.createElement('p'); av.className = 'sp-avviso'; av.setAttribute('role', 'alert');
+        av.textContent = 'Attenzione: la foto si legge male, quindi alcune cifre potrebbero essere sbagliate. Se puoi, rifalla con più luce, il foglio dritto e senza ombre, oppure usa il PDF.';
+        $('sp-risultato').insertBefore(av, $('sp-risultato').firstChild);
+      }
     } catch (e) {
       console.error(e);
       annuncia('Errore nella lettura del file: ' + e.message + '. Prova a incollare il testo.');
@@ -140,7 +186,7 @@
   var T = window.SpiegameloTipi;
   var TA = 'style="width:100%;border-radius:10px;border:1px solid var(--border);background:var(--background);color:var(--text);font:inherit;padding:12px"';
   function analizza(righe, testo) {
-    stato.testo = testo;
+    stato.testo = testo; stato.righe = righe;
     stato.info = T.riconosci(testo);
     stato.tipo = { id: stato.info.id, nome: stato.info.nome };
     stato.busta = null; stato.lettera = null; stato.busta2 = null;
@@ -153,6 +199,7 @@
       h += '<section class="sp-card" aria-labelledby="sp-h-conf"><h2 id="sp-h-conf">Confronta con un\'altra busta paga</h2>' +
         '<p class="sp-muto">Carica la busta paga di un altro mese (per esempio quella del mese prima): ti dico cosa è cambiato e perché il netto è diverso.</p>' +
         '<p><label for="sp-file2">Busta paga da confrontare (PDF, foto o testo):</label></p><p><input type="file" id="sp-file2" accept=".pdf,application/pdf,image/*,.txt,text/plain"></p>' +
+        (function () { var o = opzioniConfronto(); return o.length ? '<div class="sp-riga"><label for="sp-conf-arch">Oppure scegli una busta paga salvata:</label><select id="sp-conf-arch" style="min-height:44px;font:inherit"><option value="">Scegli…</option>' + o.map(function (x) { return '<option value="' + x.id + '">' + esc(nomeArchivio(x)) + '</option>'; }).join('') + '</select><button type="button" class="sp-btn sec" id="sp-conf-arch-vai">Confronta</button></div>' : ''; })() +
         '<div id="sp-confronto" aria-live="polite"></div></section>';
     } else {
       var l = S.analizzaLettera(testo, stato.tipo.id);
@@ -219,6 +266,11 @@
     }
     h += '</section>';
 
+    var avvisi = S.controlliBusta(a);
+    h += '<section class="sp-card" aria-labelledby="sp-h-contr"><h2 id="sp-h-contr">Controlli automatici</h2>' +
+      (avvisi.length ? '<ul>' + avvisi.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Non ho trovato niente di strano. I conti tornano.</p>') +
+      '<p class="sp-muto">Sono controlli semplici fatti in automatico: non sostituiscono il controllo di un esperto.</p></section>';
+
     // Voci raggruppate per sezione
     h += '<section class="sp-card" aria-labelledby="sp-h-voci"><h2 id="sp-h-voci">Le voci, una per una</h2>';
     h += '<p class="sp-muto">Per ogni voce trovi cosa vuol dire e quanto vale. In verde i soldi a tuo favore, in rosa quelli tolti.</p>';
@@ -236,6 +288,7 @@
           '<p>' + esc(f.spiega) + esc(f.calcolo) + '</p>' +
           '<p class="sp-orig">Nel cedolino: ' + esc((v.codice ? v.codice + ' ' : '') + v.descrizione) + '</p>' +
           '<button type="button" class="sp-btn sec sp-chiedi" data-voce="' + idx + '">Cosa vuol dire? Chiedilo all\'IA<span class="sr-only">: ' + esc(f.titolo) + '</span></button>' +
+          '<button type="button" class="sp-btn sec sp-chiedi sp-segnala" data-voce="' + idx + '">Spiegazione sbagliata? Segnalalo<span class="sr-only">: ' + esc(f.titolo) + '</span></button>' +
           '<div class="sp-risposta" id="sp-r-' + idx + '" aria-live="polite" dir="auto"></div></li>';
       });
       h += '</ul>';
@@ -278,7 +331,11 @@
     h += '</section><section class="sp-card" aria-labelledby="sp-h-sca"><h2 id="sp-h-sca">Scadenze e date importanti</h2>';
     if (l.scadenze.length) {
       h += '<ul class="sp-voci">';
-      l.scadenze.forEach(function (x) { h += '<li class="sp-voce"><h4>' + esc(x.data) + '</h4><p class="sp-orig">Nel documento: ' + esc(x.riga) + '</p></li>'; });
+      l.scadenze.forEach(function (x) {
+        var gg = S.giorniA(x.data), nota = '';
+        if (gg != null) nota = gg < 0 ? ' (data già passata da ' + (-gg) + ' giorni)' : (gg === 0 ? ' (è oggi!)' : ' (mancano ' + gg + ' giorni)');
+        h += '<li class="sp-voce"><h4>' + esc(x.data) + esc(nota) + '</h4><p class="sp-orig">Nel documento: ' + esc(x.riga) + '</p></li>';
+      });
       h += '</ul>';
     } else h += '<p>Non ho trovato scadenze scritte in modo chiaro. Controlla comunque l\'originale.</p>';
     h += '</section>';
@@ -514,7 +571,34 @@
     ascolto.start();
   }
 
+  // ---------- Segnalare un errore (senza mandare il documento) ----------
+  async function inviaSegnalazione(dati) {
+    var url = (window.KILLA_SUPABASE_URL || 'https://srkepkkkwrmutzcecrdw.supabase.co') + '/functions/v1/spiegamelo';
+    var r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'apikey': window.KILLA_SUPABASE_KEY || '' },
+      body: JSON.stringify({ compito: 'segnala', tipo: stato.tipo ? stato.tipo.nome : 'pagina', voce: anonimizza(dati.voce || ''), spiegazione: dati.spiegazione || '', testo: anonimizza(dati.commento || '') + ' ' }) });
+    var j = {}; try { j = await r.json(); } catch (x) {}
+    if (!r.ok) throw new Error(j.errore || 'invio non riuscito');
+  }
+  function moduloSegnala(out, dati) {
+    out.innerHTML = '<p><label>Cosa c\'è di sbagliato? (facoltativo) <textarea rows="2" class="sp-seg-testo" ' + TA + '></textarea></label></p>' +
+      '<p class="sp-muto">Mandiamo solo il nome della voce, la nostra spiegazione e il tuo commento. Il documento e le cifre non vengono inviati.</p>' +
+      '<div class="sp-riga"><button type="button" class="sp-btn sp-seg-invia">Invia la segnalazione</button></div>';
+    out.querySelector('.sp-seg-testo').focus();
+    out.querySelector('.sp-seg-invia').addEventListener('click', async function () {
+      dati.commento = out.querySelector('.sp-seg-testo').value.trim();
+      out.textContent = 'Invio…';
+      try { await inviaSegnalazione(dati); out.textContent = 'Grazie! Segnalazione inviata: ci aiuta a migliorare Spiegamelo.'; }
+      catch (x) { out.textContent = 'Non sono riuscito a inviare la segnalazione: ' + x.message; }
+    });
+  }
+
   $('sp-risultato').addEventListener('click', function (e) {
+    var sg = e.target.closest('.sp-segnala');
+    if (sg && stato.busta) {
+      var vv = stato.busta.voci[+sg.getAttribute('data-voce')];
+      moduloSegnala($('sp-r-' + sg.getAttribute('data-voce')), { voce: (vv.codice ? vv.codice + ' ' : '') + vv.descrizione, spiegazione: (vv.nome || '') + ': ' + (vv.spiega || 'non riconosciuta') });
+      return;
+    }
     var b = e.target.closest('.sp-chiedi');
     if (b && stato.busta) {
       var v = stato.busta.voci[+b.getAttribute('data-voce')];
@@ -522,6 +606,14 @@
       return;
     }
     if (e.target.id === 'sp-mic') { domandaAVoce(e.target); return; }
+    if (e.target.id === 'sp-conf-arch-vai') {
+      var id = $('sp-conf-arch').value, x = leggiArchivio().filter(function (y) { return String(y.id) === id; })[0];
+      if (!x) return;
+      var b2 = S.analizzaBusta(x.righe && x.righe.length ? x.righe : S.righeDaTesto(x.testo));
+      stato.busta2 = b2; $('sp-confronto').innerHTML = confrontoHtml(stato.busta, b2);
+      var tt = $('sp-h-conf-ris'); if (tt) { tt.setAttribute('tabindex', '-1'); tt.focus(); }
+      return;
+    }
     if (e.target.id === 'sp-conf-ia' && stato.busta2) {
       chiedi('Perché il netto e le voci sono cambiati tra queste due buste paga? Spiegamelo in modo semplice, partendo dalle differenze più grandi.', contestoConfronto(), $('sp-r-conf'));
       return;
@@ -547,6 +639,41 @@
     var pezzi = testo.match(/[^.\n]+[.\n]?/g) || [];
     var voce = speechSynthesis.getVoices().filter(function (v) { return /^it/i.test(v.lang); })[0];
     pezzi.forEach(function (p) { if (!p.trim()) return; var u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'it-IT'; if (voce) u.voice = voce; speechSynthesis.speak(u); });
+  }
+
+  // ---------- Archivio sul dispositivo (localStorage, mai su server) ----------
+  var CHIAVE_ARCHIVIO = 'spiegamelo-archivio';
+  function leggiArchivio() { try { return JSON.parse(localStorage.getItem(CHIAVE_ARCHIVIO) || '[]'); } catch (e) { return []; } }
+  function scriviArchivio(lista) { try { localStorage.setItem(CHIAVE_ARCHIVIO, JSON.stringify(lista)); return true; } catch (e) { return false; } }
+  function salvaCorrente() {
+    if (!stato.testo) return;
+    var lista = leggiArchivio();
+    var voce = { id: Date.now(), quando: new Date().toLocaleDateString('it-IT'), tipo: stato.tipo.nome, periodo: stato.busta ? stato.busta.periodo : null, testo: stato.testo, righe: stato.righe };
+    if (JSON.stringify(voce.righe || []).length > 300000) voce.righe = null;
+    lista.unshift(voce); lista = lista.slice(0, 30);
+    var ok = scriviArchivio(lista);
+    if (!ok) { voce.righe = null; ok = scriviArchivio(lista); }
+    annuncia(ok ? 'Salvato su questo dispositivo. Lo trovi in "I tuoi documenti salvati".' : 'Non sono riuscito a salvare: lo spazio del browser è pieno o il salvataggio è bloccato.');
+    mostraArchivio();
+  }
+  function nomeArchivio(x) { return x.tipo + (x.periodo ? ' di ' + x.periodo : '') + ' (salvato il ' + x.quando + ')'; }
+  function mostraArchivio() {
+    var box = $('sp-archivio'), lista = leggiArchivio();
+    if (!box) return;
+    box.hidden = !lista.length;
+    if (!lista.length) return;
+    $('sp-archivio-lista').innerHTML = lista.map(function (x) {
+      return '<li><span>' + esc(nomeArchivio(x)) + '</span> <button type="button" class="sp-btn sec sp-chiedi" data-apri="' + x.id + '">Apri<span class="sr-only"> ' + esc(nomeArchivio(x)) + '</span></button> ' +
+        '<button type="button" class="sp-btn sec sp-chiedi" data-elimina="' + x.id + '">Elimina<span class="sr-only"> ' + esc(nomeArchivio(x)) + '</span></button></li>';
+    }).join('');
+  }
+  function apriDaArchivio(id) {
+    var x = leggiArchivio().filter(function (y) { return String(y.id) === String(id); })[0];
+    if (!x) return;
+    analizza(x.righe && x.righe.length ? x.righe : S.righeDaTesto(x.testo), x.testo);
+  }
+  function opzioniConfronto() {
+    return leggiArchivio().filter(function (x) { return /busta paga/.test(x.tipo); });
   }
 
   // ---------- Esempio inventato ----------
@@ -579,7 +706,7 @@
   ].join('\n');
 
   // ---------- Eventi ----------
-  $('sp-file').addEventListener('change', function (e) { daFile(e.target.files[0]); });
+  $('sp-file').addEventListener('change', function (e) { daFile(e.target.files); });
   $('sp-vai-testo').addEventListener('click', function () {
     var t = $('sp-testo').value;
     if (t.replace(/\s/g, '').length < 20) { annuncia('Incolla prima il testo del documento.'); $('sp-testo').focus(); return; }
@@ -594,6 +721,15 @@
   });
   $('sp-leggi').addEventListener('click', leggi);
   $('sp-ferma').addEventListener('click', function () { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+  $('sp-salva').addEventListener('click', salvaCorrente);
+  $('sp-segnala-pagina').addEventListener('click', function () { moduloSegnala($('sp-segnala-out'), { voce: 'pagina', spiegazione: stato.tipo ? stato.tipo.nome : '' }); });
+  $('sp-archivio').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-apri]'), d = e.target.closest('[data-elimina]');
+    if (a) apriDaArchivio(a.getAttribute('data-apri'));
+    if (d) { scriviArchivio(leggiArchivio().filter(function (y) { return String(y.id) !== d.getAttribute('data-elimina'); })); mostraArchivio(); annuncia('Documento eliminato da questo dispositivo.'); }
+    if (e.target.id === 'sp-archivio-svuota') { scriviArchivio([]); mostraArchivio(); annuncia('Ho eliminato tutti i documenti salvati su questo dispositivo.'); }
+  });
+  mostraArchivio();
   $('sp-nuovo').addEventListener('click', function () {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     nascondiRisultati(); $('sp-file').value = ''; $('sp-testo').value = ''; annuncia(''); $('sp-titolo').focus();
