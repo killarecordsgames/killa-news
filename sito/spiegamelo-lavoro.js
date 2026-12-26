@@ -17,8 +17,9 @@
 
   // ---------- Riconoscere il settore ----------
   var SETTORI = [
-    [/cameriera\s+ai\s+piani|hotel|albergo|resort|receptionist|portiere\s+di\s+notte|cameriera\s+ai\s+piani|governante/i, 'alberghi'],
-    [/camerier|barist|barman|cuoc|chef|pizzaiol|aiuto\s*cuoco|lavapiatti|ristorant|\bbar\b|pub\b|sala\b/i, 'pubblici'],
+    [/camerier[ea]\s+ai\s+piani|camerieri\/e\s+ai\s+piani|portiere\s+di\s+notte|governante/i, 'alberghi'],
+    [/camerier|barist|barman|bartender|barkeeper|caffetteria|banco\s+bar|cuoc|chef|pizzaiol|lavapiatti|lavaggio\s+stoviglie|ristorant|\bbar\b|pub\b|sala\b/i, 'pubblici'],
+    [/hotel|albergo|resort|receptionist/i, 'alberghi'],
     [/pulizi|addett[oa]\s+alle\s+pulizie|sanificazion|multiservizi/i, 'pulizie'],
     [/magazzin|mulettist|carrellist|autist|corriere|driver|logistic|picking|facchin/i, 'logistica'],
     [/commess|cassier|scaffalist|addett[oa]\s+vendit|negozio|supermercat|banconist/i, 'commercio'],
@@ -203,7 +204,7 @@
         var testo = [a.titolo, a.descrizione, a.paga_testo, a.contratto ? 'contratto a tempo ' + a.contratto : '', a.orario].filter(Boolean).join('. ');
         if (a.paga_min && a.periodo === 'anno') testo += '. RAL ' + Math.round(a.paga_min) + ' euro all\'anno';
         if (a.fonte === 'spiegamelo') testo += '. ' + Math.round(a.paga_min) + ' euro lordi al mese. Contratto a tempo ' + a.contratto;
-        a.analisi = analizza(testo, a.fonte === 'spiegamelo' ? '' : '', '');
+        a.analisi = analizza((a.azienda ? a.azienda + '. ' : '') + testo, indovinaSettore(a.titolo || ''), '');
         if (a.fonte === 'spiegamelo') { a.analisi.colore = 'verde'; a.analisi.motivi.unshift({ c: 'verde', t: 'Annuncio controllato da Spiegamelo: paga sopra il minimo del contratto e contratto regolare.' }); a.analisi.motivi = a.analisi.motivi.filter(function (m) { return m.c === 'verde'; }); }
         return a;
       });
