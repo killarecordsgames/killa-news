@@ -17,8 +17,8 @@
 
   // ---------- Riconoscere il settore ----------
   var SETTORI = [
+    [/cameriera\s+ai\s+piani|hotel|albergo|resort|receptionist|portiere\s+di\s+notte|cameriera\s+ai\s+piani|governante/i, 'alberghi'],
     [/camerier|barist|barman|cuoc|chef|pizzaiol|aiuto\s*cuoco|lavapiatti|ristorant|\bbar\b|pub\b|sala\b/i, 'pubblici'],
-    [/hotel|albergo|receptionist|portiere\s+di\s+notte|cameriera\s+ai\s+piani|governante/i, 'alberghi'],
     [/pulizi|addett[oa]\s+alle\s+pulizie|sanificazion|multiservizi/i, 'pulizie'],
     [/magazzin|mulettist|carrellist|autist|corriere|driver|logistic|picking|facchin/i, 'logistica'],
     [/commess|cassier|scaffalist|addett[oa]\s+vendit|negozio|supermercat|banconist/i, 'commercio'],
@@ -37,22 +37,25 @@
 
   // ---------- Trovare la paga nell'annuncio ----------
   function trovaPaga(t) {
-    var re = /(?:€|euro|eur)\s*(\d[\d.,]{0,8})|(\d[\d.,]{0,8})\s*(?:€|euro|eur)\b/gi, m, trovate = [];
+    var re = /(?:€|\beur(?:o)?\b)\s*(\d[\d.,]{0,8})|(\d[\d.,]{0,8})\s*(?:€|\beur(?:o)?\b)/gi, m, trovate = [];
     while ((m = re.exec(t))) {
       var v = numIt(m[1] || m[2]); if (!(v > 0)) continue;
+      var range = t.slice(Math.max(0, m.index - 20), m.index).match(/(\d[\d.,]{0,8})\s*[-–]\s*$/);
+      var vMax = null;
+      if (range && numIt(range[1]) > 0 && numIt(range[1]) < v) { vMax = v; v = numIt(range[1]); }
       var dopo = t.slice(m.index, m.index + m[0].length + 45).toLowerCase(), prima = t.slice(Math.max(0, m.index - 45), m.index).toLowerCase();
-      function per(x) {
+      function per(x, conSettimana) {
         x = x.replace(/\bore\s+settimanali|\d+\s*h\s*settimanali/g, '');
-        return /\b(all'ora|l'ora|orari[ao]|\/\s*h\b|\/\s*ora|per ora)/.test(x) ? 'ora'
-          : /\b(ral|annu[oi]|all'anno|l'anno|\/\s*anno)/.test(x) ? 'anno'
-          : /\b(al giorno|giornalier|\/\s*giorno|a giornata)/.test(x) ? 'giorno'
-          : /\b(al mese|mensil|\/\s*mese)/.test(x) ? 'mese'
-          : /\b(a settimana|settimanal)/.test(x) ? 'settimana' : '';
+        return /(\ball'ora|\bl'ora|\borari[ao]|\/\s*h\b|\/\s*ora\b|\bper ora\b)/.test(x) ? 'ora'
+          : /(\bral\b|\bannu[oi]|\ball'anno|\bl'anno|\/\s*anno)/.test(x) ? 'anno'
+          : /(\bal giorno|\bgiornalier|\/\s*giorno|\ba giornata)/.test(x) ? 'giorno'
+          : /(\bal mese|\bmensil|\/\s*mese)/.test(x) ? 'mese'
+          : conSettimana && /(\ba settimana|\/\s*settimana|\bsettimanal)/.test(x) ? 'settimana' : '';
       }
       var vicino = prima + ' ' + dopo;
-      var periodo = per(dopo.slice(m[0].length)) || per(prima.slice(-20)) || per(prima);
+      var periodo = per(dopo.slice(m[0].length, m[0].length + 25), true) || per(prima.slice(-20)) || per(prima);
       if (!periodo) periodo = v < 40 ? 'ora' : v < 250 ? 'giorno' : v < 6000 ? 'mese' : 'anno';
-      trovate.push({ valore: v, periodo: periodo, netto: /\bnett[oi]\b/.test(vicino), testo: m[0] });
+      trovate.push({ valore: v, massimo: vMax, periodo: periodo, netto: /\bnett[oi]\b/.test(vicino), testo: m[0] });
     }
     return trovate;
   }
@@ -112,6 +115,7 @@
     else if (c) {
       var liv = livelloScelto != null && livelloScelto !== '' ? c.livelli[+livelloScelto] : c.livelli.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
       var p = paghe[0], oreSett = ore || 40, mensileLordo = null, oraria = null;
+      var partSenzaOre = !ore && /part[\s-]*time|tempo\s+parziale/i.test(t);
       var fatt = p.netto ? 1.3 : 1;
       if (c.unita === 'ora') { oraria = p.periodo === 'ora' ? p.valore * fatt : null; }
       else if (p.periodo === 'mese') mensileLordo = p.valore * fatt;
@@ -125,7 +129,10 @@
       var unitaTxt = c.unita === 'ora' ? 'euro all\'ora' : 'euro lordi al mese';
       var righe = val == null ? '' : '\nPaga dell\'annuncio: circa ' + euro(val).replace(' euro', '') + ' ' + unitaTxt + '. Minimo: ' + euro(minimo).replace(' euro', '') + ' ' + unitaTxt + '.' +
         '\nContratto usato per il confronto: ' + c.nome + ' – livello: ' + liv[0] + (ore && ore < 40 ? ' – ' + ore + ' ore a settimana' : '') + '.';
-      if (val == null) g('Non riesco a confrontare la paga con il minimo: è scritta in un modo diverso da quello del contratto.');
+      var valMax = (val != null && p.massimo) ? val * p.massimo / p.valore : null;
+      if (valMax != null && val + 1 < minimo && valMax + 1 >= minimo) g('La paga va da un minimo a un massimo: la cifra più bassa è sotto il minimo del contratto, quella più alta no. Chiedi quale ti spetta e per quante ore.' + righe);
+      else if (partSenzaOre && val != null && val + 1 < minimo) g('È un part-time ma non dice quante ore: non posso confrontare bene la paga con il minimo. Chiedi le ore a settimana e la paga lorda.');
+      else if (val == null) g('Non riesco a confrontare la paga con il minimo: è scritta in un modo diverso da quello del contratto.');
       else if (val + 1 < minimo) r('La paga sembra sotto il minimo del contratto.' + righe + (p.netto ? '\nLa paga era scritta netta: l\'ho trasformata in lorda in modo approssimativo.' : ''));
       else v('La paga sembra rispettare il minimo del contratto.' + righe + (p.netto ? '\nLa paga era scritta netta: l\'ho trasformata in lorda in modo approssimativo.' : '') + (livelloScelto === '' || livelloScelto == null ? '\nHo usato il livello più basso: se il lavoro è di un livello più alto, il minimo è più alto.' : ''));
     } else g('Non ho capito il settore, quindi non posso confrontare la paga con il minimo. Scegli il settore qui sopra e riprova.');
