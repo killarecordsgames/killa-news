@@ -150,6 +150,40 @@
         <div id="sp-segnala-out" class="sp-risposta" aria-live="polite"></div>
       </section>
 
+      <section class="sp-card" id="sp-fine" aria-labelledby="sp-h-fine">
+        <h2 id="sp-h-fine">Hai finito di lavorare? Controlla l'ultima busta paga</h2>
+        <p class="sp-muto">Quando ti dimetti, ti licenziano o finisce il contratto, nell'ultima busta paga devono esserci TFR, ferie e permessi non goduti, ratei di tredicesima e quattordicesima e, a volte, il preavviso. Qui calcoli quanto ti spetta e, se hai caricato l'ultima busta, controllo cosa manca.</p>
+        <p><button type="button" class="sp-btn sec" id="sp-fine-prefill">Prendi i dati dalla busta paga aperta</button></p>
+        <p id="sp-fine-msg" class="sp-muto" aria-live="polite"></p>
+        <p><label for="sp-fine-ccnl">Contratto:</label><br><select id="sp-fine-ccnl" style="min-height:44px;font:inherit;max-width:100%"></select></p>
+        <p><label for="sp-fine-mens">Mensilità all'anno (se il tuo contratto non è nella lista):</label><br><select id="sp-fine-mens" style="min-height:44px;font:inherit;max-width:100%"><option value="13">13 (solo tredicesima)</option><option value="14">14 (tredicesima e quattordicesima)</option></select></p>
+        <p><label for="sp-fine-paga">Paga mensile lorda (paga base, contingenza, scatti e superminimo):</label><br><input id="sp-fine-paga" type="text" inputmode="decimal" style="min-height:44px;font:inherit;max-width:100%"></p>
+        <p><label for="sp-fine-inizio">Primo giorno di lavoro:</label><br><input id="sp-fine-inizio" type="date" style="min-height:44px;font:inherit;max-width:100%"></p>
+        <p><label for="sp-fine-fine">Ultimo giorno di lavoro:</label><br><input id="sp-fine-fine" type="date" style="min-height:44px;font:inherit;max-width:100%"></p>
+        <p><label for="sp-fine-ferie">Giorni di ferie che ti restano:</label><br><input id="sp-fine-ferie" type="text" inputmode="decimal" style="min-height:44px;font:inherit;max-width:100%"></p>
+        <p><label for="sp-fine-perm">Ore di permessi e ROL che ti restano:</label><br><input id="sp-fine-perm" type="text" inputmode="decimal" style="min-height:44px;font:inherit;max-width:100%"></p>
+        <p><label for="sp-fine-motivo">Perché finisce il lavoro?</label><br><select id="sp-fine-motivo" style="min-height:44px;font:inherit;max-width:100%"><option value="dimissioni">Mi sono dimesso</option><option value="giustacausa">Mi sono dimesso per giusta causa (per esempio stipendi non pagati)</option><option value="licenziamento">Mi hanno licenziato</option><option value="termine">È finito il contratto a termine</option><option value="accordo">Accordo con l'azienda (risoluzione consensuale)</option></select></p>
+        <p><label for="sp-fine-preavviso">Il preavviso è stato rispettato?</label><br><select id="sp-fine-preavviso" style="min-height:44px;font:inherit;max-width:100%"><option value="si">Sì</option><option value="no">No</option></select></p>
+        <p><label for="sp-fine-tfr">Dove va il tuo TFR?</label><br><select id="sp-fine-tfr" style="min-height:44px;font:inherit;max-width:100%"><option value="nonso">Non lo so</option><option value="azienda">Resta in azienda</option><option value="fondo">Va a un fondo pensione</option></select></p>
+        <button type="button" class="sp-btn" id="sp-fine-vai">Controlla cosa mi spetta</button>
+        <div id="sp-fine-out" aria-live="polite"></div>
+      </section>
+
+      <section class="sp-card" id="sp-colf" aria-labelledby="sp-h-colf">
+        <h2 id="sp-h-colf">Hai una colf o una badante? Calcola paga e contributi</h2>
+        <p class="sp-muto">Per le famiglie che assumono: paga minima, contributi INPS da versare ogni tre mesi, tredicesima, TFR, costo dell'anno e una busta paga semplice da dare al lavoratore.</p>
+        <p><label for="sp-colf-tipo">Come lavora?</label><br><select id="sp-colf-tipo" style="min-height:44px;font:inherit;max-width:100%"><option value="ore">A ore, non vive in casa</option><option value="convivente">Vive in casa con la famiglia (convivente)</option></select></p>
+        <p><label for="sp-colf-liv">Livello:</label><br><select id="sp-colf-liv" style="min-height:44px;font:inherit;max-width:100%"></select></p>
+        <p><label for="sp-colf-paga" id="sp-colf-paga-lab">Paga oraria lorda (euro all'ora):</label><br><input id="sp-colf-paga" type="text" inputmode="decimal" style="min-height:44px;font:inherit;max-width:100%"></p>
+        <p class="sp-muto">Quando scegli il livello scrivo il minimo del contratto: puoi metterne uno più alto.</p>
+        <p><label for="sp-colf-ore">Ore di lavoro a settimana:</label><br><input id="sp-colf-ore" type="number" min="1" max="60" step="0.5" inputmode="decimal" style="min-height:44px;font:inherit;max-width:100%"></p>
+        <p><label for="sp-colf-cuaf">È tuo coniuge o un parente che vive con te?</label><br><select id="sp-colf-cuaf" style="min-height:44px;font:inherit;max-width:100%"><option value="si">No</option><option value="no">Sì</option></select></p>
+        <p><label for="sp-colf-det">Tipo di contratto:</label><br><select id="sp-colf-det" style="min-height:44px;font:inherit;max-width:100%"><option value="no">A tempo indeterminato</option><option value="si">A tempo determinato</option></select></p>
+        <button type="button" class="sp-btn" id="sp-colf-vai">Calcola</button>
+        <p id="sp-colf-msg" class="sp-muto" aria-live="polite"></p>
+        <div id="sp-colf-out" aria-live="polite"></div>
+      </section>
+
       <section class="sp-card" id="sp-guide" aria-labelledby="sp-h-guide">
         <h2 id="sp-h-guide">Cosa fare se…</h2>
         <p class="sp-muto">Guide semplici per le situazioni più comuni. Apri quella che ti serve. Sono informazioni generali aggiornate a dicembre 2026: per il tuo caso chiedi a un CAF, a un patronato o a un sindacato.</p>
@@ -195,7 +229,8 @@
   <script src="/spiegamelo-core.js?v=6" defer></script>
   <script src="/spiegamelo-tipi.js?v=2" defer></script>
   <script src="/spiegamelo-extra.js?v=3" defer></script>
-  <script src="/spiegamelo-lingue.js?v=4" defer></script>
-  <script src="/spiegamelo.js?v=12" defer></script>
+  <script src="/spiegamelo-lingue.js?v=5" defer></script>
+  <script src="/spiegamelo.js?v=13" defer></script>
+  <script src="/spiegamelo-strumenti.js?v=1" defer></script>
 </body>
 </html>

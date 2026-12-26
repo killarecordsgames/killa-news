@@ -983,6 +983,7 @@
   });
   mostraArchivio();
   mostraGuide();
+  window.SpiegameloStato = stato;
   (async function caricaContratti() {
     try {
       var url = (window.KILLA_SUPABASE_URL || 'https://srkepkkkwrmutzcecrdw.supabase.co') + '/functions/v1/spiegamelo';
