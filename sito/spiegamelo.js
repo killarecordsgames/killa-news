@@ -269,6 +269,7 @@
     h += '</section>';
 
     var avvisi = S.controlliBusta(a);
+    try { var pm = X.pagaMinimaBusta(a); avvisi = avvisi.concat(X.controlloMensilita(a, pm && pm.mensile)); } catch (e) {}
     h += '<section class="sp-card" aria-labelledby="sp-h-contr"><h2 id="sp-h-contr">Controlli automatici</h2>' +
       (avvisi.length ? '<ul>' + avvisi.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Non ho trovato niente di strano. I conti tornano.</p>') +
       '<p class="sp-muto">Sono controlli semplici fatti in automatico: non sostituiscono il controllo di un esperto.</p></section>';
@@ -356,6 +357,7 @@
     stato.pagaBusta = p;
     return '<section class="sp-card" aria-labelledby="sp-h-ccnl"><h2 id="sp-h-ccnl">Ti pagano almeno il minimo del contratto?</h2>' +
       '<p class="sp-muto">Scegli il tuo contratto e il tuo livello: li trovi scritti in alto nella busta paga.</p>' +
+      (stato.contrattiAgg ? '<p class="sp-muto">Tabelle dei minimi aggiornate il <span translate="no">' + esc(stato.contrattiAgg) + '</span>.</p>' : '') +
       '<p><label for="sp-ccnl">Contratto:</label><br><select id="sp-ccnl" style="min-height:44px;font:inherit;max-width:100%"><option value="">Scegli il contratto…</option>' +
       X.CONTRATTI.map(function (c, i) { return '<option value="' + i + '">' + esc(c.nome) + '</option>'; }).join('') + '</select></p>' +
       '<p><label for="sp-ccnl-liv">Livello:</label><br><select id="sp-ccnl-liv" style="min-height:44px;font:inherit" disabled><option value="">Prima scegli il contratto</option></select></p>' +
@@ -393,9 +395,43 @@
     h += '<p>Nella tua busta: <strong>' + esc(S.euro(paga)) + u + '</strong>.</p>';
     if (diff >= -0.5) h += '<p class="sp-piu"><strong>Sembra in regola:</strong> ricevi almeno il minimo' + (diff > 0.5 ? ' (' + esc(S.euro(diff)) + ' in più)' : '') + '.</p>';
     else h += '<p class="sp-meno"><strong>Sembra più bassa del minimo di ' + esc(S.euro(-diff)) + u + '.</strong></p>' +
-      '<p>Prima di preoccuparti controlla: il contratto e il livello sono quelli giusti? Hai un part-time? La cifra che hai scritto comprende tutte le voci (' + esc(c.cosa) + ')? Se è tutto giusto, chiedi spiegazioni all\'ufficio del personale o fatti aiutare gratis da un sindacato o da un patronato: si possono chiedere anche gli arretrati.</p>';
+      '<p>Prima di preoccuparti controlla: il contratto e il livello sono quelli giusti? Hai un part-time? La cifra che hai scritto comprende tutte le voci (' + esc(c.cosa) + ')? Se è tutto giusto, chiedi spiegazioni all\'ufficio del personale o fatti aiutare gratis da un sindacato o da un patronato: si possono chiedere anche gli arretrati.</p>' +
+      '<div class="sp-card" style="margin-top:.8em"><h3>Quanto ti devono? Calcola gli arretrati</h3>' +
+      '<p><label for="sp-arr-mesi">Da quanti mesi ti pagano così?</label><br><input id="sp-arr-mesi" type="number" min="1" max="60" step="1" value="12" inputmode="numeric" style="min-height:44px;font:inherit"></p>' +
+      (oraria ? '<p><label for="sp-arr-ore">Quante ore lavori in media al mese?</label><br><input id="sp-arr-ore" type="number" min="1" max="300" step="1" value="80" inputmode="numeric" style="min-height:44px;font:inherit"></p>' : '') +
+      '<button type="button" class="sp-btn" id="sp-arr-vai">Calcola gli arretrati</button><div id="sp-arr-out" aria-live="polite"></div></div>';
+    stato.ccnl = { c: c, liv: liv[0], minimo: minimo, paga: paga, diff: -diff, oraria: oraria, pt: pt };
     h += '<p class="sp-muto">I minimi cambiano con i rinnovi dei contratti e alcune aziende usano contratti diversi con lo stesso nome. È un controllo indicativo.</p>';
     out.innerHTML = h;
+  }
+
+  function calcolaArretrati() {
+    var k = stato.ccnl, out = $('sp-arr-out'); if (!k) return;
+    var mesi = parseInt($('sp-arr-mesi').value, 10);
+    if (!(mesi > 0)) { out.textContent = 'Scrivi da quanti mesi, per esempio 12.'; return; }
+    var diffMese = k.diff;
+    if (k.oraria) { var ore = parseFloat(String($('sp-arr-ore').value).replace(',', '.')); if (!(ore > 0)) { out.textContent = 'Scrivi quante ore lavori al mese.'; return; } diffMese = Math.round(k.diff * ore * 100) / 100; }
+    var a = X.arretrati(diffMese, mesi, k.c.mensilita);
+    k.arr = a; k.diffMese = diffMese;
+    var h = '<p>Ti potrebbero spettare circa <strong>' + esc(S.euro(a.totale)) + '</strong> lordi di arretrati.</p>' +
+      '<p class="sp-muto"><span>' + (a.mensilita > 13 ? 'Conto anche tredicesima e quattordicesima.' : 'Conto anche la tredicesima.') + '</span> <span>È una stima lorda: tasse e contributi si tolgono dopo. Si possono chiedere al massimo gli ultimi 5 anni.</span>' + (mesi > 60 ? ' <span>Ho contato solo 60 mesi.</span>' : '') + '</p>' +
+      '<button type="button" class="sp-btn sec" id="sp-arr-lettera">Prepara la lettera per chiederli</button><div id="sp-arr-lett" aria-live="polite"></div>';
+    out.innerHTML = h;
+  }
+  function letteraArretrati() {
+    var k = stato.ccnl; if (!k || !k.arr) return;
+    var euroN = function (x) { return S.euro(x); };
+    var t = '[Nome e cognome]\n[Indirizzo]\n[Codice fiscale]\n\nSpett.le [Nome dell\'azienda]\n[Indirizzo dell\'azienda]\n\n' +
+      'Oggetto: richiesta di adeguamento della retribuzione e pagamento delle differenze retributive\n\n' +
+      'Il/La sottoscritto/a [Nome e cognome], dipendente di codesta azienda dal [data di assunzione] con la mansione di [mansione], inquadrato/a nel livello "' + k.liv + '" del CCNL ' + k.c.nome + ', fa presente che la retribuzione corrisposta (' + euroN(k.paga) + (k.oraria ? ' all\'ora' : ' al mese') + (k.pt < 100 ? ', con part-time al ' + String(k.pt).replace('.', ',') + ' per cento' : '') + ') risulta inferiore al minimo previsto dal contratto collettivo per il proprio livello (' + euroN(k.minimo) + (k.oraria ? ' all\'ora' : ' al mese') + ', valori in vigore dal ' + k.c.dal + ').\n\n' +
+      'Si chiede pertanto:\n1. l\'adeguamento della retribuzione al minimo contrattuale a partire dalla prossima busta paga;\n' +
+      '2. il pagamento delle differenze retributive maturate negli ultimi ' + k.arr.mesi + ' mesi, stimate in circa ' + euroN(k.arr.totale) + ' lordi comprese le mensilità aggiuntive, salvo più preciso conteggio.\n\n' +
+      'Si resta in attesa di un riscontro scritto entro 15 giorni dal ricevimento della presente. In mancanza, il/la sottoscritto/a si riserva di tutelare i propri diritti nelle sedi opportune, anche tramite le organizzazioni sindacali.\n\nDistinti saluti.\n\n[Luogo e data]\n[Firma]';
+    stato.letteraArr = t;
+    $('sp-arr-lett').innerHTML = '<div id="sp-arr-testo" class="sp-risposta" translate="no" lang="it" tabindex="-1" style="border:1px solid currentColor;padding:.6em;margin:.5em 0">' + esc(t) + '</div>' +
+      '<div class="sp-riga"><button type="button" class="sp-btn sec" id="sp-arr-copia">Copia la lettera</button><button type="button" class="sp-btn sec" id="sp-arr-scarica">Scarica la lettera</button></div>' +
+      '<p class="sp-muto">Sostituisci le parti tra parentesi quadre con i tuoi dati. Mandala con PEC o raccomandata con ricevuta di ritorno. Prima di mandarla, fai controllare i conti a un sindacato o a un patronato: è gratis.</p>';
+    $('sp-arr-testo').focus();
   }
 
   // ---------- Statistiche anonime ----------
@@ -749,6 +785,10 @@
     }
     if (e.target.id === 'sp-mic') { domandaAVoce(e.target); return; }
     if (e.target.id === 'sp-ccnl-vai') { controllaContratto(); return; }
+    if (e.target.id === 'sp-arr-vai') { calcolaArretrati(); return; }
+    if (e.target.id === 'sp-arr-lettera') { letteraArretrati(); return; }
+    if (e.target.id === 'sp-arr-copia') { try { navigator.clipboard.writeText(stato.letteraArr); annuncia('Lettera copiata.'); } catch (x) { annuncia('Non sono riuscito a copiare: seleziona il testo e copialo a mano.'); } return; }
+    if (e.target.id === 'sp-arr-scarica') { var bl = new Blob([stato.letteraArr], { type: 'text/plain;charset=utf-8' }), ua = URL.createObjectURL(bl), la = document.createElement('a'); la.href = ua; la.download = 'lettera-arretrati.txt'; document.body.appendChild(la); la.click(); la.remove(); setTimeout(function () { URL.revokeObjectURL(ua); }, 2000); return; }
     if (e.target.id === 'sp-conf-arch-vai') {
       var id = $('sp-conf-arch').value, x = leggiArchivio().filter(function (y) { return String(y.id) === id; })[0];
       if (!x) return;
@@ -943,6 +983,18 @@
   });
   mostraArchivio();
   mostraGuide();
+  (async function caricaContratti() {
+    try {
+      var url = (window.KILLA_SUPABASE_URL || 'https://srkepkkkwrmutzcecrdw.supabase.co') + '/functions/v1/spiegamelo';
+      var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compito: 'contratti' }) });
+      if (!r.ok) return;
+      var d = await r.json();
+      if (!Array.isArray(d) || !d.length || !d[0].dati || !d[0].dati.livelli) return;
+      X.CONTRATTI = d.map(function (x) { return x.dati; });
+      var ultimo = d.reduce(function (m, x) { return x.aggiornato > m ? x.aggiornato : m; }, '');
+      if (ultimo) stato.contrattiAgg = new Date(ultimo).toLocaleDateString('it-IT');
+    } catch (e) { /* restano i valori scritti nella pagina */ }
+  })();
   if ($('sp-numeri-vai')) $('sp-numeri-vai').addEventListener('click', mostraNumeri);
   if ($('sp-lingua-pagina')) {
     $('sp-lingua-pagina').addEventListener('change', function (e) { impostaLingua(e.target.value); annuncia(tr('Lingua della pagina:') + ' ' + e.target.options[e.target.selectedIndex].text); });

@@ -54,8 +54,13 @@ Deno.serve(async (req) => {
   const segnala = corpo.compito === "segnala";
 
   // Statistiche anonime: solo tipo di documento, lingua della pagina e modo di caricamento. Niente testo, niente IP.
-  if (corpo.compito === "stat" || corpo.compito === "numeri") {
+  if (corpo.compito === "stat" || corpo.compito === "numeri" || corpo.compito === "contratti") {
     const sbs = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
+    if (corpo.compito === "contratti") {
+      const { data, error } = await sbs.from("spiegamelo_contratti").select("dati, aggiornato").order("ordine");
+      if (error) return new Response(JSON.stringify({ errore: "Contratti non disponibili" }), { status: 500, headers: h });
+      return new Response(JSON.stringify(data), { headers: { ...h, "cache-control": "public, max-age=600" } });
+    }
     if (corpo.compito === "numeri") {
       const { data, error } = await sbs.rpc("spiegamelo_numeri");
       if (error) return new Response(JSON.stringify({ errore: "Numeri non disponibili" }), { status: 500, headers: h });

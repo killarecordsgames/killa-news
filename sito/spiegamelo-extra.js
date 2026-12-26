@@ -6,55 +6,55 @@
   // Minimi mensili lordi (o orari) per livello. Valori aggiornati a dicembre 2026.
   // "cosa" spiega quali voci della busta vanno sommate per il confronto.
   var CONTRATTI = [
-    { id: 'commercio', nome: 'Commercio e terziario (Confcommercio o Confesercenti)', dal: '1 novembre 2026', unita: 'mese',
+    { id: 'commercio', mensilita: 14, nome: 'Commercio e terziario (Confcommercio o Confesercenti)', dal: '1 novembre 2026', unita: 'mese',
       cosa: 'paga base + contingenza + EDR (senza scatti, superminimo e terzo elemento)',
       livelli: [['Quadro', 3044.98], ['1° livello', 2558.80], ['2° livello', 2280.93], ['3° livello', 2022.31], ['4° livello', 1816.68], ['5° livello', 1689.63], ['6° livello', 1568.09], ['7° livello', 1420.20], ['Operatori di vendita 1ª categoria', 1750.08], ['Operatori di vendita 2ª categoria', 1548.81]] },
-    { id: 'metalmeccanici', nome: 'Metalmeccanici industria (Federmeccanica)', dal: '1 giugno 2026', unita: 'mese',
+    { id: 'metalmeccanici', mensilita: 13, nome: 'Metalmeccanici industria (Federmeccanica)', dal: '1 giugno 2026', unita: 'mese',
       cosa: 'minimo tabellare (paga base) del tuo livello, senza scatti e superminimo',
       livelli: [['D1 (ex 2° livello)', 1784.94], ['D2 (ex 3° livello)', 1979.37], ['C1 (ex 3° super)', 2022.12], ['C2 (ex 4° livello)', 2064.88], ['C3 (ex 5° livello)', 2211.43], ['B1 (ex 5° super)', 2370.33], ['B2 (ex 6° livello)', 2542.98], ['B3 (ex 7° livello)', 2838.99], ['A1 (ex 8° livello, quadri)', 2907.01]] },
-    { id: 'pulizie', nome: 'Pulizie e multiservizi (Fise, Legacoop, Confcooperative)', dal: '1 maggio 2026 (da ottobre 2026 sono un po\' più alti)', unita: 'mese',
+    { id: 'pulizie', mensilita: 14, nome: 'Pulizie e multiservizi (Fise, Legacoop, Confcooperative)', dal: '1 maggio 2026 (da ottobre 2026 sono un po\' più alti)', unita: 'mese',
       cosa: 'paga base + contingenza + EDR (senza scatti e superminimo)',
       livelli: [['Quadro', 2292.29], ['7° livello', 2117.57], ['6° livello', 1898.69], ['5° livello', 1625.99], ['4° livello', 1530.93], ['3° livello', 1450.49], ['2° livello (addetto alle pulizie)', 1378.50], ['1° livello', 1306.72]] },
-    { id: 'pubblici', nome: 'Bar, ristoranti, mense (Pubblici esercizi Fipe)', dal: '1 giugno 2026', unita: 'mese',
+    { id: 'pubblici', mensilita: 14, nome: 'Bar, ristoranti, mense (Pubblici esercizi Fipe)', dal: '1 giugno 2026', unita: 'mese',
       cosa: 'paga base + contingenza (senza scatti, superminimo e terzo elemento)',
       livelli: [['Quadro A', 2462.96], ['Quadro B', 2271.62], ['1° livello', 2107.66], ['2° livello', 1916.32], ['3° livello', 1800.74], ['4° livello (es. cameriere)', 1692.69], ['5° livello (es. barista)', 1580.08], ['6° livello super', 1514.82], ['6° livello', 1491.58], ['7° livello', 1390.20]] },
-    { id: 'alberghi', nome: 'Alberghi e campeggi (Turismo Federalberghi)', dal: 'maggio 2026', unita: 'mese',
+    { id: 'alberghi', mensilita: 14, nome: 'Alberghi e campeggi (Turismo Federalberghi)', dal: 'maggio 2026', unita: 'mese',
       cosa: 'paga base conglobata (senza scatti, superminimo e terzo elemento)',
       livelli: [['Quadro A', 2416.82], ['Quadro B', 2237.53], ['1° livello', 2084.71], ['2° livello', 1905.40], ['3° livello', 1797.04], ['4° livello', 1695.69], ['5° livello', 1590.27], ['6° livello super', 1529.13], ['6° livello', 1507.45], ['7° livello', 1412.60]] },
-    { id: 'callcenter', nome: 'Call center e centralinisti (Telecomunicazioni CRM/BPO)', dal: '1 aprile 2026', unita: 'mese',
+    { id: 'callcenter', mensilita: 13, nome: 'Call center e centralinisti (Telecomunicazioni CRM/BPO)', dal: '1 aprile 2026', unita: 'mese',
       cosa: 'paga base + contingenza + terzo elemento (senza scatti e superminimo)',
       livelli: [['1° livello', 1345.28], ['2° livello (es. operatore telefonico)', 1496.31], ['3° livello', 1630.14], ['4° livello', 1760.82]] },
-    { id: 'telco', nome: 'Telecomunicazioni (tecnici e impiegati delle aziende telefoniche)', dal: '1 gennaio 2026 (da dicembre 2026 sono un po\' più alti)', unita: 'mese',
+    { id: 'telco', mensilita: 13, nome: 'Telecomunicazioni (tecnici e impiegati delle aziende telefoniche)', dal: '1 gennaio 2026 (da dicembre 2026 sono un po\' più alti)', unita: 'mese',
       cosa: 'minimo conglobato TEM (minimo, contingenza, EDR ed ERS), senza scatti e superminimo',
       livelli: [['A1 (ex 1° livello)', 1399.68], ['A2 (ex 2° livello)', 1560.50], ['B1 (ex 3° livello)', 1702.98], ['B2 (ex 4° livello)', 1841.94], ['C1 (ex 5° livello)', 1988.73], ['C2 (ex 5° super)', 2056.60], ['C3 (ex 6° livello)', 2317.44], ['C4 (ex 7° livello)', 2542.92], ['D1 (quadri)', 2542.92]] },
-    { id: 'sanitapubblica', nome: 'Sanità pubblica (ospedali e ASL, personale non medico)', dal: '1 gennaio 2024 (il nuovo contratto 2025-2027 non è ancora definitivo)', unita: 'mese',
+    { id: 'sanitapubblica', mensilita: 13, nome: 'Sanità pubblica (ospedali e ASL, personale non medico)', dal: '1 gennaio 2024 (il nuovo contratto 2025-2027 non è ancora definitivo)', unita: 'mese',
       cosa: 'stipendio tabellare della prima fascia della tua area, senza indennità e fasce in più',
       livelli: [['Area del personale di supporto', 1701.59], ['Area degli operatori (es. OSS)', 1795.45], ['Area degli assistenti', 1913.48], ['Area dei professionisti della salute e dei funzionari (es. infermieri)', 2076.58], ['Area di elevata qualificazione', 2886.21]] },
-    { id: 'sanitaprivata', nome: 'Sanità privata: cliniche e RSA (AIOP-ARIS, personale non medico)', dal: '1 luglio 2020 (il contratto è in attesa di rinnovo)', unita: 'mese',
+    { id: 'sanitaprivata', mensilita: 13, nome: 'Sanità privata: cliniche e RSA (AIOP-ARIS, personale non medico)', dal: '1 luglio 2020 (il contratto è in attesa di rinnovo)', unita: 'mese',
       cosa: 'minimo tabellare, senza indennità professionale, scatti e maggiorazioni',
       livelli: [['A', 1467.45], ['A1', 1506.44], ['A2', 1544.35], ['A3', 1566.67], ['A4', 1592.19], ['B', 1579.86], ['B1', 1624.54], ['B2', 1669.36], ['B3', 1697.76], ['B4', 1733.54], ['C', 1803.61], ['C1', 1857.14], ['C2', 1921.25], ['C3', 1984.10], ['C4', 2076.38], ['D', 1953.87], ['D1', 2022.94], ['D2', 2084.77], ['D3', 2147.12], ['D4', 2209.98], ['DS', 2101.08], ['DS1', 2180.26], ['DS2', 2261.56], ['DS3', 2345.38], ['DS4', 2418.05], ['E', 2410.22], ['E1', 2936.33], ['E2', 3554.39]] },
-    { id: 'coopsociali', nome: 'Cooperative sociali (OSS, educatori, assistenza)', dal: '1 ottobre 2025', unita: 'mese',
+    { id: 'coopsociali', mensilita: 14, nome: 'Cooperative sociali (OSS, educatori, assistenza)', dal: '1 ottobre 2025', unita: 'mese',
       cosa: 'minimo conglobato, senza scatti, indennità di turno e assegni personali',
       livelli: [['A1 (es. ausiliario)', 1359.85], ['A2', 1372.53], ['B1 (es. operatore generico)', 1436.79], ['C1 (es. OSS)', 1545.21], ['C2', 1591.06], ['C3', 1637.57], ['D1', 1637.57], ['D2 (es. educatore professionale, infermiere)', 1727.83], ['D3', 1839.15], ['E1', 1839.15], ['E2', 1985.42], ['F1', 2192.54], ['F2', 2504.09]] },
-    { id: 'studi', nome: 'Studi professionali (avvocati, commercialisti, medici, architetti)', dal: '1 dicembre 2026', unita: 'mese',
+    { id: 'studi', mensilita: 13, nome: 'Studi professionali (avvocati, commercialisti, medici, architetti)', dal: '1 dicembre 2026', unita: 'mese',
       cosa: 'minimo tabellare, senza scatti e superminimo',
       livelli: [['5° livello', 1502.19], ['4° livello', 1614.12], ['4° livello super', 1674.10], ['3° livello', 1726.37], ['3° livello super', 1742.20], ['2° livello', 1878.26], ['1° livello', 2156.38], ['Quadro', 2436.76]] },
-    { id: 'logistica', nome: 'Logistica, trasporto merci e magazzini (anche autisti)', dal: '1 gennaio 2026', unita: 'mese',
+    { id: 'logistica', mensilita: 14, nome: 'Logistica, trasporto merci e magazzini (anche autisti)', dal: '1 gennaio 2026', unita: 'mese',
       cosa: 'minimo tabellare + EPA (elemento professionale d\'area), senza scatti e trasferte',
       livelli: [['6° livello', 1648.74], ['5° livello', 1761.64], ['4° livello junior', 1802.92], ['4° livello', 1850.23], ['3° livello', 1946.84], ['3° livello super', 2000.37], ['2° livello', 2218.22], ['1° livello', 2411.46], ['Quadro', 2574.98], ['Personale viaggiante G1', 1876.08], ['Personale viaggiante H1', 1885.20], ['Personale viaggiante D2', 1945.68], ['Personale viaggiante E2', 1946.91], ['Personale viaggiante F2', 1948.09], ['Personale viaggiante A3', 2002.47], ['Personale viaggiante B3', 2010.37], ['Personale viaggiante C3', 2021.61]] },
-    { id: 'gpg', nome: 'Vigilanza privata: guardie giurate', dal: '1 dicembre 2026', unita: 'mese',
+    { id: 'gpg', mensilita: 14, nome: 'Vigilanza privata: guardie giurate', dal: '1 dicembre 2026', unita: 'mese',
       cosa: 'paga base conglobata, senza scatti e indennità',
       livelli: [['6° livello', 1350.44], ['5° livello', 1450.44], ['4° livello', 1528.88], ['3° livello', 1723.31], ['2° livello', 1946.09], ['1° livello', 2086.89], ['Quadro', 2434.74]] },
-    { id: 'fiduciari', nome: 'Portierato, reception e controllo accessi (servizi fiduciari)', dal: '1 dicembre 2026', unita: 'mese',
+    { id: 'fiduciari', mensilita: 14, nome: 'Portierato, reception e controllo accessi (servizi fiduciari)', dal: '1 dicembre 2026', unita: 'mese',
       cosa: 'paga base conglobata, senza scatti e indennità',
       livelli: [['E', 1207.14], ['D', 1300.00], ['C', 1556.29], ['B', 1849.18], ['A', 2032.24]] },
-    { id: 'alimentari', nome: 'Industria alimentare (Federalimentare)', dal: '1 gennaio 2026', unita: 'mese',
+    { id: 'alimentari', mensilita: 14, nome: 'Industria alimentare (Federalimentare)', dal: '1 gennaio 2026', unita: 'mese',
       cosa: 'paga base + contingenza + EDR, senza scatti e superminimo',
       livelli: [['6° livello', 1730.38], ['5° livello', 1853.19], ['4° livello', 1975.97], ['3° livello', 2098.81], ['3° livello A', 2283.00], ['2° livello', 2528.64], ['1° livello', 2958.43], ['1° livello super', 3326.90], ['1° livello super (quadro)', 3426.90]] },
-    { id: 'colfconv', nome: 'Colf e badanti che vivono con la famiglia (conviventi)', dal: '1 gennaio 2026', unita: 'mese',
+    { id: 'colfconv', mensilita: 13, nome: 'Colf e badanti che vivono con la famiglia (conviventi)', dal: '1 gennaio 2026', unita: 'mese',
       cosa: 'retribuzione minima mensile (senza vitto e alloggio)',
       livelli: [['A', 908.10], ['A super', 958.55], ['B', 983.16], ['B super', 1053.39], ['C', 1123.63], ['C super', 1193.84], ['D', 1404.51], ['D super', 1474.73]] },
-    { id: 'colfore', nome: 'Colf e badanti pagati a ore (non conviventi)', dal: '1 gennaio 2026', unita: 'ora',
+    { id: 'colfore', mensilita: 13, nome: 'Colf e badanti pagati a ore (non conviventi)', dal: '1 gennaio 2026', unita: 'ora',
       cosa: 'paga oraria',
       livelli: [['A', 6.51], ['A super', 6.76], ['B', 7.01], ['B super', 7.45], ['C', 7.86], ['C super', 8.30], ['D', 9.57], ['D super', 9.97]] }
   ];
@@ -201,5 +201,36 @@
     ], aiuto: 'Patronati, sportelli per stranieri del Comune, associazioni.', link: [['Portale Immigrazione', 'https://www.portaleimmigrazione.it']] }
   ];
 
-  root.SpiegameloExtra = { CONTRATTI: CONTRATTI, pagaMinimaBusta: pagaMinimaBusta, ferieTfr: ferieTfr, GUIDE: GUIDE };
+  // ---------- Tredicesima e quattordicesima ----------
+  function controlloMensilita(a, pagaMensile) {
+    var out = [];
+    if (!a || !a.voci) return out;
+    var mese = String(a.periodo || '').split(' ')[0];
+    function trova(re) { return a.voci.filter(function (v) { return re.test((v.descrizione || '') + ' ' + (v.nome || '')) && v.tipo !== 'info'; }); }
+    var t13 = trova(/tredicesim|gratifica\s+natalizia|\b13\s*\^?\s*(ma|a|mensilit)/i).filter(function (v) { return !/rate[oi]/i.test(v.descrizione || ''); });
+    var t14 = trova(/quattordicesim|\b14\s*\^?\s*(ma|a|mensilit)/i).filter(function (v) { return !/rate[oi]/i.test(v.descrizione || ''); });
+    var ratei = trova(/rate[oi].*(13|14|tredicesim|quattordicesim)/i);
+    function confronto(lista, nome) {
+      var imp = lista.reduce(function (s, v) { return s + (v.importo > 0 ? v.importo : 0); }, 0);
+      if (!imp) return;
+      var msg = 'In questa busta c\'è la ' + nome + ': ' + imp.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' euro.';
+      if (pagaMensile && imp < pagaMensile * 0.7) msg += ' È meno di una paga mensile: succede se non hai lavorato tutto l\'anno, se hai avuto assenze non pagate o un part-time. Se hai lavorato tutto l\'anno, chiedi spiegazioni.';
+      else if (pagaMensile) msg += ' È circa una paga mensile, come previsto se hai lavorato tutto l\'anno.';
+      out.push(msg);
+    }
+    confronto(t13, 'tredicesima'); confronto(t14, 'quattordicesima');
+    if (ratei.length) out.push('Tredicesima o quattordicesima ti vengono pagate un po\' ogni mese (ratei): per questo a dicembre o a luglio non arriva la mensilità intera.');
+    if (mese === 'dicembre' && !t13.length && !ratei.length) out.push('È la busta di dicembre ma non ho trovato la tredicesima. A volte è in una busta separata: se non l\'hai ricevuta, chiedi all\'ufficio del personale.');
+    if ((mese === 'luglio' || mese === 'giugno') && !t14.length && !ratei.length) out.push('Molti contratti (commercio, bar e ristoranti, alberghi, pulizie, alimentari, logistica, cooperative sociali, vigilanza) pagano la quattordicesima a giugno o luglio. Non l\'ho trovata in questa busta: controlla se il tuo contratto la prevede.');
+    return out;
+  }
+
+  // Arretrati: differenza mensile per i mesi indicati, comprese le mensilità in più
+  function arretrati(diffMensile, mesi, mensilita) {
+    var m = Math.min(Math.max(Math.round(mesi), 1), 60);
+    var tot = diffMensile * m * ((mensilita || 13) / 12);
+    return { mesi: m, totale: Math.round(tot * 100) / 100, mensilita: mensilita || 13 };
+  }
+
+  root.SpiegameloExtra = { CONTRATTI: CONTRATTI, controlloMensilita: controlloMensilita, arretrati: arretrati, pagaMinimaBusta: pagaMinimaBusta, ferieTfr: ferieTfr, GUIDE: GUIDE };
 })(typeof window !== 'undefined' ? window : this);
