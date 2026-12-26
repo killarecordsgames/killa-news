@@ -149,7 +149,7 @@
   async function font() {
     if (fontCache) return fontCache;
     function b64(buf) { var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
-    var r = await Promise.all(['/fonts/DejaVuSans.ttf', '/fonts/DejaVuSans-Bold.ttf'].map(function (u) { return fetch(u).then(function (x) { if (!x.ok) throw new Error('font'); return x.arrayBuffer(); }); }));
+    var r = await Promise.all(['/DejaVuSans.ttf', '/DejaVuSans-Bold.ttf'].map(function (u) { return fetch(u).then(function (x) { if (!x.ok) throw new Error('font'); return x.arrayBuffer(); }); }));
     fontCache = [b64(r[0]), b64(r[1])];
     return fontCache;
   }
