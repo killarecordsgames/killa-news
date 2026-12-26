@@ -106,6 +106,7 @@
         righe = righe.concat(r.righe); testo += (testo ? '\n\n' : '') + r.testo;
       }
       if (!testo || testo.replace(/\s/g, '').length < 20) { annuncia('Non sono riuscito a leggere testo. Se è una foto, rifalla con più luce, con il foglio dritto e tutto dentro l\'inquadratura. Oppure incolla il testo.'); return; }
+      stato.fonte = files.some(function (f) { return /^image\//.test(f.type); }) ? 'foto' : (files.some(function (f) { return /pdf/i.test(f.type) || /\.pdf$/i.test(f.name); }) ? 'pdf' : 'testo');
       analizza(righe, testo);
       if (ultimaFiducia != null && ultimaFiducia < 60) {
         var av = document.createElement('p'); av.className = 'sp-avviso'; av.setAttribute('role', 'alert');
@@ -223,6 +224,7 @@
     out.hidden = false; $('sp-ia').hidden = false; $('sp-azioni').hidden = false;
     $('sp-ia-out').textContent = ''; $('sp-ia-stato').textContent = ''; $('sp-consenso').hidden = true;
     var f2 = $('sp-file2'); if (f2) f2.addEventListener('change', function (e) { confrontaFile(e.target.files[0]); });
+    inviaStat();
     annuncia('Fatto. Ho riconosciuto: ' + stato.tipo.nome + '. Il risultato è qui sotto.');
     var t = $('sp-h-cosa'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
@@ -270,6 +272,8 @@
     h += '<section class="sp-card" aria-labelledby="sp-h-contr"><h2 id="sp-h-contr">Controlli automatici</h2>' +
       (avvisi.length ? '<ul>' + avvisi.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Non ho trovato niente di strano. I conti tornano.</p>') +
       '<p class="sp-muto">Sono controlli semplici fatti in automatico: non sostituiscono il controllo di un esperto.</p></section>';
+    h += ferieHtml(X.ferieTfr(stato.testo), a);
+    h += contrattoHtml(a);
 
     // Voci raggruppate per sezione
     h += '<section class="sp-card" aria-labelledby="sp-h-voci"><h2 id="sp-h-voci">Le voci, una per una</h2>';
@@ -295,6 +299,140 @@
     });
     h += '</section>';
     return h;
+  }
+
+  // ---------- Ferie, permessi e TFR ----------
+  var X = window.SpiegameloExtra;
+  function n2(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+  function ferieHtml(f, a) {
+    var h = '<section class="sp-card" aria-labelledby="sp-h-ferie"><h2 id="sp-h-ferie">Ferie, permessi e TFR</h2>';
+    if (f.ratei.length) {
+      h += '<p class="sp-muto">I numeri sono in giorni o in ore, come scritto nel cedolino.</p><ul>';
+      f.ratei.forEach(function (x) {
+        var parti = [];
+        if (x.prima != null) parti.push('dall\'anno prima ' + n2(x.prima));
+        if (x.maturate != null) parti.push('maturate ' + n2(x.maturate));
+        if (x.godute != null) parti.push('godute ' + n2(x.godute));
+        h += '<li><strong>' + esc(x.nome) + '</strong>: ' + (x.saldo != null ? '<span>ti restano</span> <strong>' + n2(x.saldo) + '</strong>' : '') + (parti.length ? ' (' + parti.map(function (q) { return '<span>' + q + '</span>'; }).join(', ') + ')' : '') + '.</li>';
+      });
+      h += '</ul>';
+    } else h += '<p>Non ho trovato la tabella di ferie e permessi in questa busta paga. Di solito è in basso, con le parole "maturato", "goduto" e "saldo".</p>';
+    if (f.tfrMese != null) h += '<p>TFR (liquidazione) messo da parte questo mese: <strong>' + esc(S.euro(f.tfrMese)) + '</strong>.</p>';
+    else if (a.riepilogo && a.riepilogo.lordo) h += '<p>Il TFR del mese non è scritto. Una stima: circa <strong>' + esc(S.euro(Math.round(a.riepilogo.lordo / 13.5 * 100) / 100)) + '</strong> (il lordo diviso 13,5). È solo un\'idea: il calcolo vero dipende dal contratto.</p>';
+    if (f.tfrFondo != null) h += '<p>TFR accumulato finora (indicato nel cedolino): <strong>' + esc(S.euro(f.tfrFondo)) + '</strong>.</p>';
+    h += '<p class="sp-muto">Salva le buste paga su questo dispositivo: nella sezione dei documenti salvati trovi il riepilogo di ferie e TFR mese per mese.</p></section>';
+    return h;
+  }
+  var MESI_N = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  function chiavePeriodo(p) { var m = String(p || '').match(/(\w+)\s+(\d{4})/); return m ? (+m[2]) * 12 + MESI_N.indexOf(m[1].toLowerCase()) : 0; }
+  function riepilogoFerie() {
+    var out = $('sp-arch-ferie-out');
+    var buste = leggiArchivio().filter(function (x) { return /busta paga/.test(x.tipo); });
+    if (!buste.length) { out.innerHTML = '<p>Non hai ancora salvato buste paga. Apri una busta paga e premi "Salva su questo dispositivo".</p>'; return; }
+    var dati = buste.map(function (x) {
+      var a = S.analizzaBusta(x.righe && x.righe.length ? x.righe : S.righeDaTesto(x.testo));
+      return { periodo: a.periodo || x.periodo || ('salvata il ' + x.quando), f: X.ferieTfr(x.testo), lordo: a.riepilogo && a.riepilogo.lordo };
+    }).sort(function (p, q) { return chiavePeriodo(p.periodo) - chiavePeriodo(q.periodo); });
+    var tot = 0, stimato = false;
+    var h = '<table class="sp-tab"><caption>Ferie, permessi e TFR dalle buste paga salvate</caption><thead><tr><th scope="col">Mese</th><th scope="col">Ferie che restano</th><th scope="col">Permessi e ROL che restano</th><th scope="col">TFR del mese</th></tr></thead><tbody>';
+    dati.forEach(function (d) {
+      var fe = d.f.ratei.filter(function (x) { return x.nome === 'Ferie'; })[0];
+      var pe = d.f.ratei.filter(function (x) { return x.nome !== 'Ferie' && x.saldo != null; });
+      var t = d.f.tfrMese; if (t == null && d.lordo) { t = Math.round(d.lordo / 13.5 * 100) / 100; stimato = true; }
+      if (t != null) tot += t;
+      h += '<tr><th scope="row">' + esc(d.periodo) + '</th><td>' + (fe && fe.saldo != null ? n2(fe.saldo) : 'non indicato') + '</td><td>' + (pe.length ? pe.map(function (x) { return esc(x.nome) + ' ' + n2(x.saldo); }).join('; ') : 'non indicato') + '</td><td>' + (t != null ? esc(S.euro(t)) + (d.f.tfrMese == null ? ' (stima)' : '') : 'non indicato') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<p>TFR messo da parte nei mesi salvati: <strong>' + esc(S.euro(Math.round(tot * 100) / 100)) + '</strong>' + (stimato ? ' (alcuni mesi sono stimati)' : '') + '. Conta solo i mesi che hai salvato.</p>';
+    var ultimo = dati.filter(function (d) { return d.f.tfrFondo != null; }).pop();
+    if (ultimo) h += '<p>Nell\'ultima busta che lo indica (' + esc(ultimo.periodo) + ') il TFR accumulato è ' + esc(S.euro(ultimo.f.tfrFondo)) + '.</p>';
+    out.innerHTML = h;
+    var c = out.querySelector('table'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); }
+  }
+
+  // ---------- Ti pagano almeno il minimo del contratto? ----------
+  function contrattoHtml(a) {
+    var p = X.pagaMinimaBusta(a) || {};
+    stato.pagaBusta = p;
+    return '<section class="sp-card" aria-labelledby="sp-h-ccnl"><h2 id="sp-h-ccnl">Ti pagano almeno il minimo del contratto?</h2>' +
+      '<p class="sp-muto">Scegli il tuo contratto e il tuo livello: li trovi scritti in alto nella busta paga.</p>' +
+      '<p><label for="sp-ccnl">Contratto:</label><br><select id="sp-ccnl" style="min-height:44px;font:inherit;max-width:100%"><option value="">Scegli il contratto…</option>' +
+      X.CONTRATTI.map(function (c, i) { return '<option value="' + i + '">' + esc(c.nome) + '</option>'; }).join('') + '</select></p>' +
+      '<p><label for="sp-ccnl-liv">Livello:</label><br><select id="sp-ccnl-liv" style="min-height:44px;font:inherit" disabled><option value="">Prima scegli il contratto</option></select></p>' +
+      '<p><label for="sp-ccnl-pt">Orario:</label><br><select id="sp-ccnl-pt" style="min-height:44px;font:inherit"><option value="100">Tempo pieno</option><option value="75">Part-time 75 per cento (es. 30 ore su 40)</option><option value="62.5">Part-time 62,5 per cento (es. 25 ore su 40)</option><option value="50">Part-time 50 per cento (es. 20 ore su 40)</option><option value="altro">Part-time con un\'altra percentuale</option></select></p>' +
+      '<p id="sp-ccnl-pt-riga" hidden><label for="sp-ccnl-pt-n">Percentuale del part-time (scritta nella busta paga):</label><br><input id="sp-ccnl-pt-n" type="number" min="1" max="100" step="0.5" inputmode="decimal" style="min-height:44px;font:inherit"></p>' +
+      '<p><label for="sp-ccnl-paga" id="sp-ccnl-paga-lab">Paga mensile nella tua busta (paga base, contingenza ed EDR):</label><br><input id="sp-ccnl-paga" type="text" inputmode="decimal" style="min-height:44px;font:inherit" value="' + (p.mensile != null ? n2(p.mensile) : '') + '"></p>' +
+      '<p class="sp-muto" id="sp-ccnl-nota">' + (p.mensile != null ? 'Ho già scritto la cifra che ho trovato nella busta: controllala e correggila se serve.' : 'Non ho trovato con sicurezza la paga base: scrivila tu.') + '</p>' +
+      '<button type="button" class="sp-btn" id="sp-ccnl-vai">Controlla</button><div id="sp-ccnl-out" aria-live="polite"></div></section>';
+  }
+  function aggiornaLivelli() {
+    var i = $('sp-ccnl').value, sel = $('sp-ccnl-liv');
+    if (i === '') { sel.disabled = true; sel.innerHTML = '<option value="">Prima scegli il contratto</option>'; return; }
+    var c = X.CONTRATTI[+i];
+    sel.disabled = false;
+    sel.innerHTML = '<option value="">Scegli il livello…</option>' + c.livelli.map(function (l, k) { return '<option value="' + k + '">' + esc(l[0]) + '</option>'; }).join('');
+    var oraria = c.unita === 'ora', p = stato.pagaBusta || {};
+    $('sp-ccnl-paga-lab').textContent = oraria ? 'Paga oraria nella tua busta (euro all\'ora):' : 'Paga mensile nella tua busta (' + c.cosa + '):';
+    $('sp-ccnl-pt').closest('p').hidden = oraria;
+    var v = oraria ? p.oraria : p.mensile;
+    $('sp-ccnl-paga').value = v != null ? n2(v) : '';
+    $('sp-ccnl-nota').textContent = v != null ? 'Ho già scritto la cifra che ho trovato nella busta: controllala e correggila se serve.' : (oraria ? 'Non ho trovato la paga oraria: scrivila tu.' : 'Non ho trovato con sicurezza la paga base: scrivila tu.');
+  }
+  function controllaContratto() {
+    var out = $('sp-ccnl-out'), i = $('sp-ccnl').value, k = $('sp-ccnl-liv').value;
+    if (i === '' || k === '') { out.textContent = 'Scegli prima il contratto e il livello.'; return; }
+    var c = X.CONTRATTI[+i], liv = c.livelli[+k], oraria = c.unita === 'ora';
+    var pt = $('sp-ccnl-pt').value; pt = pt === 'altro' ? parseFloat(String($('sp-ccnl-pt-n').value).replace(',', '.')) : parseFloat(pt);
+    if (oraria) pt = 100;
+    if (!(pt > 0 && pt <= 100)) { out.textContent = 'Scrivi la percentuale del part-time, per esempio 60.'; return; }
+    var paga = S.numIt($('sp-ccnl-paga').value);
+    if (!(paga > 0)) { out.textContent = 'Scrivi la paga che trovi nella busta paga.'; return; }
+    var minimo = Math.round(liv[1] * pt) / 100, diff = Math.round((paga - minimo) * 100) / 100;
+    var u = oraria ? ' all\'ora' : ' al mese';
+    var h = '<p>Minimo del contratto (' + esc(liv[0]) + (pt < 100 ? ', part-time ' + n2(pt) + ' per cento' : '') + '): <strong>' + esc(S.euro(minimo)) + u + '</strong> (valori in vigore dal ' + esc(c.dal) + ').</p>';
+    h += '<p>Nella tua busta: <strong>' + esc(S.euro(paga)) + u + '</strong>.</p>';
+    if (diff >= -0.5) h += '<p class="sp-piu"><strong>Sembra in regola:</strong> ricevi almeno il minimo' + (diff > 0.5 ? ' (' + esc(S.euro(diff)) + ' in più)' : '') + '.</p>';
+    else h += '<p class="sp-meno"><strong>Sembra più bassa del minimo di ' + esc(S.euro(-diff)) + u + '.</strong></p>' +
+      '<p>Prima di preoccuparti controlla: il contratto e il livello sono quelli giusti? Hai un part-time? La cifra che hai scritto comprende tutte le voci (' + esc(c.cosa) + ')? Se è tutto giusto, chiedi spiegazioni all\'ufficio del personale o fatti aiutare gratis da un sindacato o da un patronato: si possono chiedere anche gli arretrati.</p>';
+    h += '<p class="sp-muto">I minimi cambiano con i rinnovi dei contratti e alcune aziende usano contratti diversi con lo stesso nome. È un controllo indicativo.</p>';
+    out.innerHTML = h;
+  }
+
+  // ---------- Statistiche anonime ----------
+  function inviaStat() {
+    try {
+      if (!stato.fonte || stato.fonte === 'esempio') return;
+      var tipo = String(stato.tipo && stato.tipo.id || 'generico').toLowerCase().replace(/[^a-z0-9]/g, '') || 'generico';
+      var url = (window.KILLA_SUPABASE_URL || 'https://srkepkkkwrmutzcecrdw.supabase.co') + '/functions/v1/spiegamelo';
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compito: 'stat', tipo: tipo, lingua_pagina: linguaPagina || 'it', fonte: stato.fonte }), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  var NOMI_TIPI = {};
+  try { (window.SpiegameloTipi.TIPI || []).forEach(function (t) { NOMI_TIPI[t.id] = t.nome; }); } catch (e) {}
+  async function mostraNumeri() {
+    var out = $('sp-numeri-out');
+    out.textContent = 'Carico i numeri…';
+    try {
+      var url = (window.KILLA_SUPABASE_URL || 'https://srkepkkkwrmutzcecrdw.supabase.co') + '/functions/v1/spiegamelo';
+      var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compito: 'numeri' }) });
+      var d = await r.json();
+      if (!r.ok) throw new Error(d.errore || 'errore');
+      var NL = { it: 'italiano', en: 'inglese', ar: 'arabo', fr: 'francese', ro: 'rumeno' };
+      var h = '<p>Documenti spiegati da quando contiamo: <strong>' + d.totale + '</strong>. Negli ultimi 30 giorni: <strong>' + d.ultimi30 + '</strong>.</p>';
+      if (d.tipi && d.tipi.length) h += '<p>I tipi di documento più spiegati negli ultimi 30 giorni:</p><ul>' + d.tipi.slice(0, 8).map(function (x) { return '<li>' + esc(NOMI_TIPI[x.tipo] || (x.tipo === 'generico' ? 'altri documenti' : x.tipo)) + ': ' + x.n + '</li>'; }).join('') + '</ul>';
+      if (d.lingue && d.lingue.length) h += '<p><span>Lingue della pagina:</span> ' + d.lingue.map(function (x) { return '<span>' + esc(NL[x.lingua] || x.lingua) + ' ' + x.n + '</span>'; }).join(', ') + '.</p>';
+      out.innerHTML = h;
+    } catch (e) { out.textContent = 'Non sono riuscito a caricare i numeri. Riprova più tardi.'; }
+  }
+
+  // ---------- Guide "Cosa fare se…" ----------
+  function mostraGuide() {
+    var box = $('sp-guide-lista'); if (!box || !X) return;
+    box.innerHTML = X.GUIDE.map(function (g) {
+      return '<details class="sp-guida" id="guida-' + g.id + '"><summary>' + esc(g.titolo) + '</summary><ol>' + g.passi.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol>' +
+        '<p><strong>Chi ti aiuta gratis:</strong> <span>' + esc(g.aiuto) + '</span></p>' +
+        (g.link.length ? '<p>' + g.link.map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + esc(l[0]) + '<span class="sr-only"> (si apre in una nuova scheda)</span></a>'; }).join(' · ') + '</p>' : '') + '</details>';
+    }).join('');
   }
 
   function mostraLettera(l, g) {
@@ -592,6 +730,10 @@
     });
   }
 
+  $('sp-risultato').addEventListener('change', function (e) {
+    if (e.target.id === 'sp-ccnl') aggiornaLivelli();
+    if (e.target.id === 'sp-ccnl-pt') $('sp-ccnl-pt-riga').hidden = e.target.value !== 'altro';
+  });
   $('sp-risultato').addEventListener('click', function (e) {
     var sg = e.target.closest('.sp-segnala');
     if (sg && stato.busta) {
@@ -606,6 +748,7 @@
       return;
     }
     if (e.target.id === 'sp-mic') { domandaAVoce(e.target); return; }
+    if (e.target.id === 'sp-ccnl-vai') { controllaContratto(); return; }
     if (e.target.id === 'sp-conf-arch-vai') {
       var id = $('sp-conf-arch').value, x = leggiArchivio().filter(function (y) { return String(y.id) === id; })[0];
       if (!x) return;
@@ -671,6 +814,7 @@
   function apriDaArchivio(id) {
     var x = leggiArchivio().filter(function (y) { return String(y.id) === String(id); })[0];
     if (!x) return;
+    stato.fonte = 'archivio';
     analizza(x.righe && x.righe.length ? x.righe : S.righeDaTesto(x.testo), x.testo);
   }
   function opzioniConfronto() {
@@ -776,9 +920,10 @@
   $('sp-vai-testo').addEventListener('click', function () {
     var t = $('sp-testo').value;
     if (t.replace(/\s/g, '').length < 20) { annuncia('Incolla prima il testo del documento.'); $('sp-testo').focus(); return; }
+    stato.fonte = 'testo';
     analizza(S.righeDaTesto(t), t);
   });
-  $('sp-esempio').addEventListener('click', function () { $('sp-testo').value = ESEMPIO; analizza(S.righeDaTesto(ESEMPIO), ESEMPIO); });
+  $('sp-esempio').addEventListener('click', function () { $('sp-testo').value = ESEMPIO; stato.fonte = 'esempio'; analizza(S.righeDaTesto(ESEMPIO), ESEMPIO); });
   $('sp-ia-vai').addEventListener('click', spiegaConIA);
   $('sp-online-si').addEventListener('click', async function () {
     if (inCorso) return; inCorso = true; onlineOk = true;
@@ -793,9 +938,12 @@
     var a = e.target.closest('[data-apri]'), d = e.target.closest('[data-elimina]');
     if (a) apriDaArchivio(a.getAttribute('data-apri'));
     if (d) { scriviArchivio(leggiArchivio().filter(function (y) { return String(y.id) !== d.getAttribute('data-elimina'); })); mostraArchivio(); annuncia('Documento eliminato da questo dispositivo.'); }
+    if (e.target.id === 'sp-arch-ferie') { riepilogoFerie(); return; }
     if (e.target.id === 'sp-archivio-svuota') { scriviArchivio([]); mostraArchivio(); annuncia('Ho eliminato tutti i documenti salvati su questo dispositivo.'); }
   });
   mostraArchivio();
+  mostraGuide();
+  if ($('sp-numeri-vai')) $('sp-numeri-vai').addEventListener('click', mostraNumeri);
   if ($('sp-lingua-pagina')) {
     $('sp-lingua-pagina').addEventListener('change', function (e) { impostaLingua(e.target.value); annuncia(tr('Lingua della pagina:') + ' ' + e.target.options[e.target.selectedIndex].text); });
     var salvata = null; try { salvata = localStorage.getItem('spiegamelo-lingua'); } catch (e) {}

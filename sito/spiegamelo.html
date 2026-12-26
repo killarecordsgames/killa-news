@@ -34,6 +34,11 @@
     .sp-importo { font-weight: 700; margin: 2px 0; }
     .sp-piu { color: #34d399; } .sp-meno { color: #f9a8d4; }
     .sp-orig { font-size: .9rem; color: var(--text-muted); }
+    .sp-tab { border-collapse: collapse; width: 100%; margin: .5em 0; }
+    .sp-tab th, .sp-tab td { border: 1px solid currentColor; padding: .4em; text-align: start; vertical-align: top; }
+    .sp-tab caption { text-align: start; font-weight: bold; padding-bottom: .3em; }
+    .sp-guida { margin: .4em 0; }
+    .sp-guida summary { cursor: pointer; font-weight: bold; padding: .5em 0; min-height: 44px; }
     #sp-ia-out, .sp-risposta, #sp-lett-out { white-space: pre-wrap; line-height: 1.6; }
     #sp-lett-out:not(:empty) { margin-top: 10px; padding: 14px; border-radius: 10px; background: var(--background-light); }
     .sp-risposta:not(:empty) { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--background-light); }
@@ -101,7 +106,9 @@
         <h2 id="sp-h-arch">I tuoi documenti salvati</h2>
         <p class="sp-muto">Sono salvati solo su questo dispositivo, nel browser: non li vediamo noi e non vanno su internet.</p>
         <ul id="sp-archivio-lista"></ul>
-        <button type="button" class="sp-btn sec" id="sp-archivio-svuota">Elimina tutti i documenti salvati</button>
+        <div class="sp-riga"><button type="button" class="sp-btn sec" id="sp-arch-ferie">Ferie, permessi e TFR dalle buste salvate</button>
+        <button type="button" class="sp-btn sec" id="sp-archivio-svuota">Elimina tutti i documenti salvati</button></div>
+        <div id="sp-arch-ferie-out" aria-live="polite"></div>
       </section>
 
       <div id="sp-risultato" hidden></div>
@@ -143,6 +150,19 @@
         <div id="sp-segnala-out" class="sp-risposta" aria-live="polite"></div>
       </section>
 
+      <section class="sp-card" id="sp-guide" aria-labelledby="sp-h-guide">
+        <h2 id="sp-h-guide">Cosa fare se…</h2>
+        <p class="sp-muto">Guide semplici per le situazioni più comuni. Apri quella che ti serve. Sono informazioni generali aggiornate a dicembre 2026: per il tuo caso chiedi a un CAF, a un patronato o a un sindacato.</p>
+        <div id="sp-guide-lista"></div>
+      </section>
+
+      <section class="sp-card" id="sp-numeri" aria-labelledby="sp-h-numeri">
+        <h2 id="sp-h-numeri">I numeri di Spiegamelo</h2>
+        <p class="sp-muto">Contiamo solo quanti documenti vengono spiegati, di che tipo e in che lingua è la pagina. Niente testo dei documenti, niente dati personali, niente indirizzo IP.</p>
+        <button type="button" class="sp-btn sec" id="sp-numeri-vai">Mostra i numeri</button>
+        <div id="sp-numeri-out" aria-live="polite"></div>
+      </section>
+
       <p class="sp-avviso">Spiegamelo ti aiuta a capire, ma può sbagliare a leggere un documento. Per decisioni importanti (pagare, fare ricorso, firmare) controlla sempre l'originale e, se hai dubbi, chiedi gratis a un CAF, a un patronato o allo sportello del tuo Comune.</p>
     </div>
   </main>
@@ -174,7 +194,8 @@
   <script src="supabase-config.js"></script>
   <script src="/spiegamelo-core.js?v=5" defer></script>
   <script src="/spiegamelo-tipi.js?v=1" defer></script>
+  <script src="/spiegamelo-extra.js?v=1" defer></script>
   <script src="/spiegamelo-lingue.js?v=1" defer></script>
-  <script src="/spiegamelo.js?v=9" defer></script>
+  <script src="/spiegamelo.js?v=10" defer></script>
 </body>
 </html>

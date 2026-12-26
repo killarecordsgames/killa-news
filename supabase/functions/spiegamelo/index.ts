@@ -52,6 +52,23 @@ Deno.serve(async (req) => {
   const domanda = String(corpo.domanda || "").trim().slice(0, 900);
   const lettera = corpo.compito === "lettera";
   const segnala = corpo.compito === "segnala";
+
+  // Statistiche anonime: solo tipo di documento, lingua della pagina e modo di caricamento. Niente testo, niente IP.
+  if (corpo.compito === "stat" || corpo.compito === "numeri") {
+    const sbs = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
+    if (corpo.compito === "numeri") {
+      const { data, error } = await sbs.rpc("spiegamelo_numeri");
+      if (error) return new Response(JSON.stringify({ errore: "Numeri non disponibili" }), { status: 500, headers: h });
+      return new Response(JSON.stringify(data), { headers: h });
+    }
+    const c = corpo as Record<string, unknown>;
+    const t = String(c.tipo || "").slice(0, 40), l = String(c.lingua_pagina || ""), f = String(c.fonte || "");
+    if (!/^[a-z0-9]{2,20}$/.test(t) || !["it", "en", "ar", "fr", "ro"].includes(l) || !["pdf", "foto", "testo", "archivio"].includes(f)) {
+      return new Response(JSON.stringify({ errore: "Dati non validi" }), { status: 400, headers: h });
+    }
+    await sbs.from("spiegamelo_stat").insert({ tipo: t, lingua: l, fonte: f });
+    return new Response(JSON.stringify({ ok: true }), { headers: h });
+  }
   if (!segnala && testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
 
   // limite di richieste per IP (solo hash, niente testo)
