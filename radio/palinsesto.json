@@ -659,377 +659,6 @@
  ],
  "programmi": [
   {
-   "titolo": "Killa Talk: Bruno Gariglio",
-   "inizio": "2026-11-25T20:30:00Z",
-   "voci": [
-    {
-     "titolo": "Killa Talk: presentazione",
-     "file": "programmi/killatalk_1.mp3",
-     "durata": 17.3
-    },
-    {
-     "titolo": "Killa Talk: Inclusione e speranza, la testimonianza di Bruno Gariglio",
-     "file": "programmi/intervista_bruno_gariglio.mp3",
-     "durata": 2922.8
-    },
-    {
-     "titolo": "Killa Talk: saluti",
-     "file": "programmi/killatalk_2.mp3",
-     "durata": 10.7
-    }
-   ]
-  },
-  {
-   "titolo": "Killa Talk: Stefano Manzi",
-   "inizio": "2026-12-02T20:30:00Z",
-   "voci": [
-    {
-     "titolo": "Killa Talk: presentazione",
-     "file": "programmi/killatalk_3.mp3",
-     "durata": 14.6
-    },
-    {
-     "titolo": "Killa Talk: Inclusione e dignità oltre le difficoltà, intervista a Stefano Manzi",
-     "file": "programmi/intervista_stefano_manzi.mp3",
-     "durata": 2163.8
-    },
-    {
-     "titolo": "Killa Talk: saluti",
-     "file": "programmi/killatalk_4.mp3",
-     "durata": 14.3
-    }
-   ]
-  },
-  {
-   "titolo": "Il lunedì delle dediche",
-   "tipo": "dedica",
-   "settimana": "2026-12-07",
-   "inizio": "2026-12-07T16:30:00+00:00",
-   "voci": [
-    {
-     "titolo": "Killa Radio",
-     "file": "jingle1.mp3",
-     "durata": 9.0
-    },
-    {
-     "titolo": "La dedica di Giariot",
-     "file": "dediche/2026-12-07/d01.mp3",
-     "durata": 10.7
-    },
-    {
-     "titolo": "Lacrime Nascoste, Abdu Killa",
-     "file": "killa28.mp3",
-     "durata": 179.2
-    }
-   ]
-  },
-  {
-   "titolo": "Killa Talk: Una voce che nasce dal buio",
-   "inizio": "2026-12-09T20:30:00Z",
-   "voci": [
-    {
-     "titolo": "Killa Talk: presentazione",
-     "file": "programmi/killatalk_5.mp3",
-     "durata": 13.2
-    },
-    {
-     "titolo": "Killa Talk: Una voce che nasce dal buio e illumina la musica",
-     "file": "programmi/intervista_una_voce_dal_buio.mp3",
-     "durata": 1478.5
-    },
-    {
-     "titolo": "Killa Talk: saluti",
-     "file": "programmi/killatalk_6.mp3",
-     "durata": 14.8
-    }
-   ]
-  },
-  {
-   "titolo": "Anteprima Vault: Chi non ci credeva",
-   "inizio": "2026-12-10T21:00:00Z",
-   "voci": [
-    {
-     "titolo": "Annuncio: anteprima esclusiva per la Killa Family",
-     "file": "programmi/annuncio_anteprima_chi_non_ci_credeva.mp3",
-     "durata": 16.3
-    },
-    {
-     "titolo": "Chi non ci credeva, Abdu Killa (anteprima esclusiva)",
-     "file": "programmi/anteprima_chi_non_ci_credeva.mp3",
-     "durata": 221.3
-    }
-   ]
-  },
-  {
-   "titolo": "Il lunedì delle dediche",
-   "tipo": "dedica",
-   "settimana": "2026-12-14",
-   "inizio": "2026-12-14T16:30:00+00:00",
-   "voci": [
-    {
-     "titolo": "Killa Radio",
-     "file": "jingle1.mp3",
-     "durata": 9.0
-    },
-    {
-     "titolo": "La dedica di Giariot",
-     "file": "dediche/2026-12-14/d01.mp3",
-     "durata": 21.2
-    },
-    {
-     "titolo": "I Love My Islam, Abdu Killa",
-     "file": "killa34.mp3",
-     "durata": 218.9
-    }
-   ]
-  },
-  {
-   "titolo": "Killa Talk: Giacomo Policardo",
-   "inizio": "2026-12-16T20:30:00Z",
-   "voci": [
-    {
-     "titolo": "Killa Talk: presentazione",
-     "file": "programmi/killatalk_7.mp3",
-     "durata": 12.4
-    },
-    {
-     "titolo": "Killa Talk: Intervista con Giacomo Policardo",
-     "file": "programmi/intervista_giacomo_policardo.mp3",
-     "durata": 564.5
-    },
-    {
-     "titolo": "Killa Talk: saluti",
-     "file": "programmi/killatalk_8.mp3",
-     "durata": 14.4
-    }
-   ]
-  },
-  {
-   "titolo": "Killa Talk: Un incontro speciale",
-   "inizio": "2026-12-23T20:30:00Z",
-   "voci": [
-    {
-     "titolo": "Killa Talk: presentazione",
-     "file": "programmi/killatalk_9.mp3",
-     "durata": 14.1
-    },
-    {
-     "titolo": "Killa Talk: Un incontro speciale tra tecnologia, accessibilità e creatività",
-     "file": "programmi/intervista_incontro_speciale.mp3",
-     "durata": 4402.6
-    },
-    {
-     "titolo": "Killa Talk: saluti",
-     "file": "programmi/killatalk_10.mp3",
-     "durata": 16.8
-    }
-   ]
-  },
-  {
-   "titolo": "Buonanotte da Killa Radio",
-   "tipo": "speaker",
-   "chiave": "notte-2026-12-25",
-   "inizio": "2026-12-24T23:00:00+00:00",
-   "voci": [
-    {
-     "titolo": "Killa Radio",
-     "file": "jingle1.mp3",
-     "durata": 9.0
-    },
-    {
-     "titolo": "Buonanotte da Killa Radio",
-     "file": "speaker/notte-2026-12-25.mp3",
-     "durata": 22.7
-    }
-   ]
-  },
-  {
-   "titolo": "Buonanotte da Killa Radio",
-   "tipo": "speaker",
-   "chiave": "notte-2026-12-26",
-   "inizio": "2026-12-25T23:00:00+00:00",
-   "voci": [
-    {
-     "titolo": "Killa Radio",
-     "file": "jingle1.mp3",
-     "durata": 9.0
-    },
-    {
-     "titolo": "Buonanotte da Killa Radio",
-     "file": "speaker/notte-2026-12-26.mp3",
-     "durata": 22.6
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T01:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_02.mp3",
-     "durata": 6.6
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T02:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_03.mp3",
-     "durata": 6.6
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T03:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_04.mp3",
-     "durata": 6.6
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T04:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_05.mp3",
-     "durata": 6.7
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T05:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_06.mp3",
-     "durata": 6.7
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T06:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_07.mp3",
-     "durata": 6.8
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T06:59:53Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_08.mp3",
-     "durata": 6.6
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T08:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_09.mp3",
-     "durata": 6.7
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T09:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_10.mp3",
-     "durata": 6.7
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T10:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_11.mp3",
-     "durata": 6.8
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T11:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_12.mp3",
-     "durata": 6.8
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T12:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_13.mp3",
-     "durata": 6.8
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T13:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_14.mp3",
-     "durata": 7.0
-    }
-   ]
-  },
-  {
-   "tipo": "orario",
-   "titolo": "Segnale orario",
-   "inizio": "2026-12-26T14:00:00Z",
-   "voci": [
-    {
-     "titolo": "Segnale orario di Killa Radio",
-     "file": "orario/ora_15.mp3",
-     "durata": 6.7
-    }
-   ]
-  },
-  {
    "tipo": "orario",
    "titolo": "Segnale orario",
    "inizio": "2026-12-26T15:00:00Z",
@@ -1302,6 +931,377 @@
      "titolo": "Segnale orario di Killa Radio",
      "file": "orario/ora_14.mp3",
      "durata": 7.0
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T14:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_15.mp3",
+     "durata": 6.7
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T15:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_16.mp3",
+     "durata": 6.8
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T16:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_17.mp3",
+     "durata": 7.0
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T17:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_18.mp3",
+     "durata": 6.8
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T17:59:53Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_19.mp3",
+     "durata": 6.9
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T19:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_20.mp3",
+     "durata": 6.8
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T20:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_21.mp3",
+     "durata": 6.8
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T21:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_22.mp3",
+     "durata": 7.0
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T22:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_23.mp3",
+     "durata": 6.8
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-27T22:59:53Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_00.mp3",
+     "durata": 6.7
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-28T00:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_01.mp3",
+     "durata": 6.3
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-28T01:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_02.mp3",
+     "durata": 6.6
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-28T02:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_03.mp3",
+     "durata": 6.6
+    }
+   ]
+  },
+  {
+   "tipo": "orario",
+   "titolo": "Segnale orario",
+   "inizio": "2026-12-28T03:00:00Z",
+   "voci": [
+    {
+     "titolo": "Segnale orario di Killa Radio",
+     "file": "orario/ora_04.mp3",
+     "durata": 6.6
+    }
+   ]
+  },
+  {
+   "titolo": "Killa Talk: Bruno Gariglio",
+   "inizio": "2026-11-25T20:30:00Z",
+   "voci": [
+    {
+     "titolo": "Killa Talk: presentazione",
+     "file": "programmi/killatalk_1.mp3",
+     "durata": 17.3
+    },
+    {
+     "titolo": "Killa Talk: Inclusione e speranza, la testimonianza di Bruno Gariglio",
+     "file": "programmi/intervista_bruno_gariglio.mp3",
+     "durata": 2922.8
+    },
+    {
+     "titolo": "Killa Talk: saluti",
+     "file": "programmi/killatalk_2.mp3",
+     "durata": 10.7
+    }
+   ]
+  },
+  {
+   "titolo": "Killa Talk: Stefano Manzi",
+   "inizio": "2026-12-02T20:30:00Z",
+   "voci": [
+    {
+     "titolo": "Killa Talk: presentazione",
+     "file": "programmi/killatalk_3.mp3",
+     "durata": 14.6
+    },
+    {
+     "titolo": "Killa Talk: Inclusione e dignità oltre le difficoltà, intervista a Stefano Manzi",
+     "file": "programmi/intervista_stefano_manzi.mp3",
+     "durata": 2163.8
+    },
+    {
+     "titolo": "Killa Talk: saluti",
+     "file": "programmi/killatalk_4.mp3",
+     "durata": 14.3
+    }
+   ]
+  },
+  {
+   "titolo": "Il lunedì delle dediche",
+   "tipo": "dedica",
+   "settimana": "2026-12-07",
+   "inizio": "2026-12-07T16:30:00+00:00",
+   "voci": [
+    {
+     "titolo": "Killa Radio",
+     "file": "jingle1.mp3",
+     "durata": 9.0
+    },
+    {
+     "titolo": "La dedica di Giariot",
+     "file": "dediche/2026-12-07/d01.mp3",
+     "durata": 10.7
+    },
+    {
+     "titolo": "Lacrime Nascoste, Abdu Killa",
+     "file": "killa28.mp3",
+     "durata": 179.2
+    }
+   ]
+  },
+  {
+   "titolo": "Killa Talk: Una voce che nasce dal buio",
+   "inizio": "2026-12-09T20:30:00Z",
+   "voci": [
+    {
+     "titolo": "Killa Talk: presentazione",
+     "file": "programmi/killatalk_5.mp3",
+     "durata": 13.2
+    },
+    {
+     "titolo": "Killa Talk: Una voce che nasce dal buio e illumina la musica",
+     "file": "programmi/intervista_una_voce_dal_buio.mp3",
+     "durata": 1478.5
+    },
+    {
+     "titolo": "Killa Talk: saluti",
+     "file": "programmi/killatalk_6.mp3",
+     "durata": 14.8
+    }
+   ]
+  },
+  {
+   "titolo": "Anteprima Vault: Chi non ci credeva",
+   "inizio": "2026-12-10T21:00:00Z",
+   "voci": [
+    {
+     "titolo": "Annuncio: anteprima esclusiva per la Killa Family",
+     "file": "programmi/annuncio_anteprima_chi_non_ci_credeva.mp3",
+     "durata": 16.3
+    },
+    {
+     "titolo": "Chi non ci credeva, Abdu Killa (anteprima esclusiva)",
+     "file": "programmi/anteprima_chi_non_ci_credeva.mp3",
+     "durata": 221.3
+    }
+   ]
+  },
+  {
+   "titolo": "Il lunedì delle dediche",
+   "tipo": "dedica",
+   "settimana": "2026-12-14",
+   "inizio": "2026-12-14T16:30:00+00:00",
+   "voci": [
+    {
+     "titolo": "Killa Radio",
+     "file": "jingle1.mp3",
+     "durata": 9.0
+    },
+    {
+     "titolo": "La dedica di Giariot",
+     "file": "dediche/2026-12-14/d01.mp3",
+     "durata": 21.2
+    },
+    {
+     "titolo": "I Love My Islam, Abdu Killa",
+     "file": "killa34.mp3",
+     "durata": 218.9
+    }
+   ]
+  },
+  {
+   "titolo": "Killa Talk: Giacomo Policardo",
+   "inizio": "2026-12-16T20:30:00Z",
+   "voci": [
+    {
+     "titolo": "Killa Talk: presentazione",
+     "file": "programmi/killatalk_7.mp3",
+     "durata": 12.4
+    },
+    {
+     "titolo": "Killa Talk: Intervista con Giacomo Policardo",
+     "file": "programmi/intervista_giacomo_policardo.mp3",
+     "durata": 564.5
+    },
+    {
+     "titolo": "Killa Talk: saluti",
+     "file": "programmi/killatalk_8.mp3",
+     "durata": 14.4
+    }
+   ]
+  },
+  {
+   "titolo": "Killa Talk: Un incontro speciale",
+   "inizio": "2026-12-23T20:30:00Z",
+   "voci": [
+    {
+     "titolo": "Killa Talk: presentazione",
+     "file": "programmi/killatalk_9.mp3",
+     "durata": 14.1
+    },
+    {
+     "titolo": "Killa Talk: Un incontro speciale tra tecnologia, accessibilità e creatività",
+     "file": "programmi/intervista_incontro_speciale.mp3",
+     "durata": 4402.6
+    },
+    {
+     "titolo": "Killa Talk: saluti",
+     "file": "programmi/killatalk_10.mp3",
+     "durata": 16.8
+    }
+   ]
+  },
+  {
+   "titolo": "Buonanotte da Killa Radio",
+   "tipo": "speaker",
+   "chiave": "notte-2026-12-25",
+   "inizio": "2026-12-24T23:00:00+00:00",
+   "voci": [
+    {
+     "titolo": "Killa Radio",
+     "file": "jingle1.mp3",
+     "durata": 9.0
+    },
+    {
+     "titolo": "Buonanotte da Killa Radio",
+     "file": "speaker/notte-2026-12-25.mp3",
+     "durata": 22.7
+    }
+   ]
+  },
+  {
+   "titolo": "Buonanotte da Killa Radio",
+   "tipo": "speaker",
+   "chiave": "notte-2026-12-26",
+   "inizio": "2026-12-25T23:00:00+00:00",
+   "voci": [
+    {
+     "titolo": "Killa Radio",
+     "file": "jingle1.mp3",
+     "durata": 9.0
+    },
+    {
+     "titolo": "Buonanotte da Killa Radio",
+     "file": "speaker/notte-2026-12-26.mp3",
+     "durata": 22.6
     }
    ]
   },
