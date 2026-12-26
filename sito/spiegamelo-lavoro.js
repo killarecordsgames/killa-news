@@ -17,7 +17,7 @@
 
   // ---------- Riconoscere il settore ----------
   var SETTORI = [
-    [/camerier[ea]\s+ai\s+piani|camerieri\/e\s+ai\s+piani|portiere\s+di\s+notte|governante/i, 'alberghi'],
+    [/camerier[aie](\/[aei])?\s+ai\s+piani|portiere\s+di\s+notte|governante/i, 'alberghi'],
     [/camerier|barist|barman|bartender|barkeeper|caffetteria|banco\s+bar|cuoc|chef|pizzaiol|lavapiatti|lavaggio\s+stoviglie|ristorant|\bbar\b|pub\b|sala\b/i, 'pubblici'],
     [/hotel|albergo|resort|receptionist/i, 'alberghi'],
     [/pulizi|addett[oa]\s+alle\s+pulizie|sanificazion|multiservizi/i, 'pulizie'],
