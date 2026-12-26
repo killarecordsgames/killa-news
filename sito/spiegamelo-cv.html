@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Crea il tuo curriculum in pochi minuti, gratis, anche con il lettore di schermo: rispondi alle domande e scaricalo in PDF o Word, in italiano, inglese, francese, spagnolo, rumeno o arabo.">
+  <title>Crea il tuo curriculum gratis e accessibile | Spiegamelo Lavoro | Killa Records</title>
+  <link rel="canonical" href="https://www.killarecordsgames.com/spiegamelo-cv">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Killa Records">
+  <meta property="og:title" content="Crea il tuo curriculum gratis e accessibile">
+  <meta property="og:description" content="Rispondi alle domande e scarica il curriculum in PDF o Word. Funziona anche con NVDA e i lettori di schermo.">
+  <meta property="og:url" content="https://www.killarecordsgames.com/spiegamelo-cv">
+  <meta property="og:image" content="https://www.killarecordsgames.com/og-image.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #sp { padding: 32px 0 60px; }
+    #sp h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+    .sp-hero { background: linear-gradient(160deg, #10302a, var(--background)); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+    .sp-hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 64ch; }
+    .sp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 16px 0; }
+    .sp-card h2 { margin-top: 0; }
+    .sp-riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .sp-btn { min-height: 48px; padding: 10px 18px; border-radius: 10px; border: 2px solid #34d399; background: #34d399; color: #04130e; font: inherit; font-weight: 700; cursor: pointer; }
+    .sp-btn.sec { background: transparent; color: var(--text); }
+    .sp-btn:focus-visible, #sp-file:focus-visible, #sp-testo:focus-visible, #sp-lingua:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    #sp-testo { width: 100%; min-height: 140px; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--text); font: inherit; padding: 12px; }
+    #sp-file { font: inherit; color: var(--text); }
+    .sp-muto { color: var(--text-muted); }
+    .sp-netto { font-size: 1.6rem; font-weight: 800; color: #34d399; margin: .2em 0; }
+    .sp-voci { list-style: none; padding: 0; margin: 0; }
+    .sp-voce { border-top: 1px solid var(--border); padding: 14px 0; }
+    .sp-voce h4 { margin: 0 0 4px; font-size: 1.1rem; }
+    .sp-importo { font-weight: 700; margin: 2px 0; }
+    .sp-piu { color: #34d399; } .sp-meno { color: #f9a8d4; }
+    .sp-orig { font-size: .9rem; color: var(--text-muted); }
+    .sp-tab { border-collapse: collapse; width: 100%; margin: .5em 0; }
+    .sp-tab th, .sp-tab td { border: 1px solid currentColor; padding: .4em; text-align: start; vertical-align: top; }
+    .sp-tab caption { text-align: start; font-weight: bold; padding-bottom: .3em; }
+    .sp-guida { margin: .4em 0; }
+    .sp-guida summary { cursor: pointer; font-weight: bold; padding: .5em 0; min-height: 44px; }
+    #sp-ia-out, .sp-risposta, #sp-lett-out { white-space: pre-wrap; line-height: 1.6; }
+    #sp-lett-out:not(:empty) { margin-top: 10px; padding: 14px; border-radius: 10px; background: var(--background-light); }
+    .sp-risposta:not(:empty) { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--background-light); }
+    .sp-chiedi { min-height: 40px; padding: 6px 14px; font-size: .95rem; margin-top: 6px; }
+    .sp-avviso { border-left: 4px solid #fbbf24; padding: 8px 14px; background: var(--background-light); border-radius: 6px; }
+    details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+    pre.sp-letto { white-space: pre-wrap; font-size: .9rem; max-height: 50vh; overflow: auto; }
+
+    #lv { padding: 32px 0 60px; }
+    #lv h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+    .lv-sem { font-size: 1.25rem; margin: .4em 0; }
+    .lv-verde { color: #34d399; } .lv-giallo { color: #fbbf24; } .lv-rosso { color: #f9a8d4; }
+    .lv-motivi li { margin: .35em 0; color: var(--text); }
+    .lv-motivi li.lv-verde::marker { color: #34d399; } .lv-motivi li.lv-giallo::marker { color: #fbbf24; } .lv-motivi li.lv-rosso::marker { color: #f9a8d4; }
+    .lv-lista { list-style: none; padding: 0; }
+    .lv-ann h3 { margin: 0 0 .3em; }
+    .lv-descr { white-space: pre-wrap; }
+    .lv-campo { width: 100%; min-height: 44px; font: inherit; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--text); padding: 8px 12px; box-sizing: border-box; }
+    textarea.lv-campo { min-height: 160px; }
+    .lv-campo:focus-visible, #lv select:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    .lv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .cv-blocco{border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;background:var(--background)}
+    .cv-blocco legend{font-weight:bold;padding:0 6px}
+    .cv-riga{display:flex;flex-wrap:wrap;gap:12px}
+    .cv-riga>p{flex:1 1 220px;margin:.4em 0}
+    .cv-aiuto{font-size:.95rem}
+    #cv-anteprima{background:#fff;color:#111;border-radius:10px;padding:28px;line-height:1.45}
+    #cv-anteprima h3{color:#4c1d95;border-bottom:2px solid #c4b5fd;padding-bottom:3px;margin:18px 0 8px;font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em}
+    #cv-anteprima .cv-nome{font-size:1.8rem;font-weight:bold;margin:0;color:#111}
+    #cv-anteprima ul{margin:.3em 0 .3em 1.2em}
+    #cv-anteprima a{color:#4c1d95}
+    @media print{ body *{visibility:hidden} #cv-anteprima, #cv-anteprima *{visibility:visible} #cv-anteprima{position:absolute;left:0;top:0;width:100%;padding:0} }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Salta al contenuto principale</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="Killa Records, homepage">
+        KILLA <span>RECORDS</span>
+      </a>
+
+      <nav aria-label="Navigazione principale">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/music">Music</a></li>
+          <li><a href="/games">Games</a></li>
+          <li><a href="/app">App</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="/about">Chi siamo</a></li>
+          <li><a href="/contact">Contatti</a></li>
+          <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <div class="container" id="lv">
+      <section class="sp-hero" aria-labelledby="cv-titolo">
+        <h1 id="cv-titolo" tabindex="-1">Crea il tuo curriculum</h1>
+        <p>Rispondi alle domande, una sezione alla volta, e scarica il curriculum in PDF o in Word. Funziona anche con NVDA e gli altri lettori di schermo. È gratis.</p>
+        <p>I tuoi dati restano su questo dispositivo: li salviamo solo nel tuo browser, così puoi tornare a finire dopo. Non li vediamo noi.</p>
+        <p><a href="/spiegamelo-lavoro">Torna a Spiegamelo Lavoro (cerca lavoro e controlla gli annunci)</a></p>
+        <p id="lv-stato" class="sp-muto" role="status" aria-live="polite"></p>
+      </section>
+
+      <form id="cv-form" novalidate>
+        <section class="sp-card" aria-labelledby="cv-h1">
+          <h2 id="cv-h1">1. I tuoi dati</h2>
+          <div class="cv-riga">
+            <p><label for="cv-nome">Nome e cognome:</label><br><input id="cv-nome" name="nome" class="lv-campo" autocomplete="name"></p>
+            <p><label for="cv-titolo-prof">Che lavoro fai o cerchi (facoltativo):</label><br><input id="cv-titolo-prof" name="titolo" class="lv-campo" placeholder="per esempio: Barista, Magazziniere, Operatore socio-sanitario"></p>
+          </div>
+          <div class="cv-riga">
+            <p><label for="cv-citta">Città dove vivi:</label><br><input id="cv-citta" name="citta" class="lv-campo" autocomplete="address-level2"></p>
+            <p><label for="cv-tel">Telefono:</label><br><input id="cv-tel" name="telefono" type="tel" class="lv-campo" autocomplete="tel"></p>
+            <p><label for="cv-email">Email:</label><br><input id="cv-email" name="email" type="email" class="lv-campo" autocomplete="email"></p>
+          </div>
+          <div class="cv-riga">
+            <p><label for="cv-nascita">Data di nascita (facoltativa):</label><br><input id="cv-nascita" name="nascita" class="lv-campo" placeholder="per esempio: 12/03/1995"></p>
+            <p><label for="cv-nazionalita">Nazionalità (facoltativa):</label><br><input id="cv-nazionalita" name="nazionalita" class="lv-campo"></p>
+            <p><label for="cv-patente">Patente (facoltativa):</label><br><input id="cv-patente" name="patente" class="lv-campo" placeholder="per esempio: B, automunito"></p>
+          </div>
+          <p class="sp-muto cv-aiuto">In Italia data di nascita, nazionalità e foto non sono obbligatorie: mettile solo se vuoi.</p>
+          <p><label for="cv-link">Sito o profilo LinkedIn (facoltativo):</label><br><input id="cv-link" name="link" type="url" class="lv-campo"></p>
+        </section>
+
+        <section class="sp-card" aria-labelledby="cv-h2">
+          <h2 id="cv-h2">2. Chi sei, in breve</h2>
+          <p class="sp-muto cv-aiuto">Due o tre frasi su di te: che esperienza hai, cosa sai fare bene, che lavoro cerchi. Puoi scrivere come ti viene: poi puoi farlo sistemare dall'IA.</p>
+          <p><label for="cv-profilo">Il tuo profilo:</label></p>
+          <textarea id="cv-profilo" name="profilo" class="lv-campo" rows="4"></textarea>
+          <p><button type="button" class="sp-btn sec" data-ia="profilo" data-campo="cv-profilo">Migliora il profilo con l'IA</button></p>
+        </section>
+
+        <section class="sp-card" aria-labelledby="cv-h3">
+          <h2 id="cv-h3">3. Esperienze di lavoro</h2>
+          <p class="sp-muto cv-aiuto">Metti per primo il lavoro più recente. Valgono anche lavori brevi, stagionali, volontariato e tirocini.</p>
+          <div id="cv-esperienze"></div>
+          <p><button type="button" class="sp-btn sec" id="cv-add-esp">Aggiungi un'esperienza di lavoro</button></p>
+        </section>
+
+        <section class="sp-card" aria-labelledby="cv-h4">
+          <h2 id="cv-h4">4. Studi e corsi</h2>
+          <p class="sp-muto cv-aiuto">Scuole, diplomi, lauree, corsi di formazione e attestati (per esempio HACCP, sicurezza sul lavoro, corso di italiano).</p>
+          <div id="cv-studi"></div>
+          <p><button type="button" class="sp-btn sec" id="cv-add-stu">Aggiungi uno studio o un corso</button></p>
+        </section>
+
+        <section class="sp-card" aria-labelledby="cv-h5">
+          <h2 id="cv-h5">5. Lingue</h2>
+          <div id="cv-lingue"></div>
+          <p><button type="button" class="sp-btn sec" id="cv-add-lin">Aggiungi una lingua</button></p>
+        </section>
+
+        <section class="sp-card" aria-labelledby="cv-h6">
+          <h2 id="cv-h6">6. Cosa sai fare e disponibilità</h2>
+          <p><label for="cv-competenze">Competenze, separate da virgole:</label></p>
+          <textarea id="cv-competenze" name="competenze" class="lv-campo" rows="3" placeholder="per esempio: preparazione caffè, uso della cassa, lavoro di squadra, Word ed Excel"></textarea>
+          <p><button type="button" class="sp-btn sec" data-ia="competenze" data-campo="cv-competenze">Migliora le competenze con l'IA</button></p>
+          <p><label for="cv-disponibilita">Disponibilità (facoltativa):</label><br><input id="cv-disponibilita" name="disponibilita" class="lv-campo" placeholder="per esempio: subito, full time o part time, turni e weekend"></p>
+        </section>
+
+        <section class="sp-card" aria-labelledby="cv-h7">
+          <h2 id="cv-h7">7. Scarica il curriculum</h2>
+          <p><label for="cv-lingua">Lingua del curriculum:</label><br>
+            <select id="cv-lingua" class="lv-campo">
+              <option value="it">Italiano</option><option value="en">Inglese (English)</option><option value="fr">Francese (Français)</option>
+              <option value="es">Spagnolo (Español)</option><option value="ro">Rumeno (Română)</option><option value="ar">Arabo (العربية)</option>
+            </select></p>
+          <p class="sp-muto cv-aiuto">Cambiando lingua traduco i titoli delle sezioni. Il testo che hai scritto tu resta com'è: per tradurlo puoi usare i pulsanti "Migliora con l'IA" dopo aver scelto la lingua.</p>
+          <p><label><input type="checkbox" id="cv-gdpr" checked> Aggiungi in fondo l'autorizzazione al trattamento dei dati (consigliata in Italia)</label></p>
+          <p>
+            <button type="button" class="sp-btn" id="cv-pdf">Scarica in PDF</button>
+            <button type="button" class="sp-btn sec" id="cv-word">Scarica in Word</button>
+            <button type="button" class="sp-btn sec" id="cv-vedi">Mostra l'anteprima</button>
+            <button type="button" class="sp-btn sec" id="cv-stampa">Stampa</button>
+          </p>
+          <p><button type="button" class="sp-btn sec" id="cv-cancella">Cancella tutto e ricomincia</button></p>
+          <div id="cv-anteprima-box" hidden>
+            <h3 id="cv-h-ant" tabindex="-1">Anteprima</h3>
+            <div id="cv-anteprima"></div>
+          </div>
+        </section>
+      </form>
+
+      <p class="sp-avviso">Consiglio: prima di mandare il curriculum rileggilo con calma e controlla telefono ed email. Per ogni lavoro puoi adattare il profilo all'annuncio. Puoi anche usare <a href="/spiegamelo-lavoro">Spiegamelo Lavoro</a> per controllare che l'annuncio rispetti i tuoi diritti.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="/">
+        KILLA <span>RECORDS</span>
+      </a>
+      <p>Diamo voce alla musica. Diamo vita alle idee.</p>
+      <p>© 2026 Killa Records. Tutti i diritti riservati.</p>
+      <a href="/contact">Contattaci</a>
+    </div>
+    <p><a href="/privacy">Privacy e cookie</a></p>
+    <p><a href="/termini">Termini d'uso e licenza</a></p>
+    <p><a href="https://whatsapp.com/channel/0029VbD8ArhJJhzdFghGyT3F" target="_blank" rel="noopener noreferrer">Canale WhatsApp<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
+    <nav class="social-footer" aria-label="Seguici sui social">
+      <p><strong>Seguici:</strong></p>
+      <ul>
+        <li><a href="https://www.facebook.com/profile.php?id=61596730835776" target="_blank" rel="noopener noreferrer">Facebook<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.instagram.com/killarecordsgames/" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.tiktok.com/@killarecordsgames" target="_blank" rel="noopener noreferrer">TikTok<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.youtube.com/@KillaRecordsGamesOfficial" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+      </ul>
+    </nav>
+  </footer>
+  <script src="/share.js" defer></script>
+  <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="/spiegamelo-cv.js?v=1" defer></script>
+</body>
+</html>
