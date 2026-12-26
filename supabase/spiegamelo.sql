@@ -19,3 +19,5 @@ create table if not exists public.spiegamelo_segnalazioni (
 );
 alter table public.spiegamelo_segnalazioni enable row level security;
 -- l'admin del sito può leggerle dalla dashboard; nessun accesso pubblico
+grant select, insert on public.spiegamelo_segnalazioni to service_role;
+grant usage, select on sequence public.spiegamelo_segnalazioni_id_seq to service_role;
