@@ -160,11 +160,28 @@
           <p><label for="cv-competenze">Competenze, separate da virgole:</label></p>
           <textarea id="cv-competenze" name="competenze" class="lv-campo" rows="3" placeholder="per esempio: preparazione caffè, uso della cassa, lavoro di squadra, Word ed Excel"></textarea>
           <p><button type="button" class="sp-btn sec" data-ia="competenze" data-campo="cv-competenze">Migliora le competenze con l'IA</button></p>
+          <fieldset class="cv-blocco">
+            <legend>Per il formato europeo (facoltativo)</legend>
+            <p class="sp-muto cv-aiuto">Il formato europeo divide le competenze in gruppi. Se lasci vuoto, uso le competenze scritte sopra.</p>
+            <p><label for="cv-comp-com">Competenze comunicative (per esempio: parlare con i clienti, lavoro in squadra):</label></p>
+            <textarea id="cv-comp-com" name="comp_com" class="lv-campo" rows="2"></textarea>
+            <p><label for="cv-comp-org">Competenze organizzative e gestionali (per esempio: gestire i turni, ordini e magazzino):</label></p>
+            <textarea id="cv-comp-org" name="comp_org" class="lv-campo" rows="2"></textarea>
+            <p><label for="cv-comp-pro">Competenze professionali (quello che sai fare nel tuo lavoro):</label></p>
+            <textarea id="cv-comp-pro" name="comp_pro" class="lv-campo" rows="2"></textarea>
+            <p><label for="cv-comp-dig">Competenze digitali (per esempio: computer, Word, email, smartphone, NVDA):</label></p>
+            <textarea id="cv-comp-dig" name="comp_dig" class="lv-campo" rows="2"></textarea>
+          </fieldset>
           <p><label for="cv-disponibilita">Disponibilità (facoltativa):</label><br><input id="cv-disponibilita" name="disponibilita" class="lv-campo" placeholder="per esempio: subito, full time o part time, turni e weekend"></p>
         </section>
 
         <section class="sp-card" aria-labelledby="cv-h7">
           <h2 id="cv-h7">7. Scarica il curriculum</h2>
+          <p><label for="cv-stile">Stile del curriculum:</label><br>
+            <select id="cv-stile" class="lv-campo">
+              <option value="semplice">Semplice (corto e moderno, va bene per quasi tutti i lavori)</option>
+              <option value="europeo">Formato europeo (stile Europass, per concorsi, scuole, ospedali e bandi)</option>
+            </select></p>
           <p><label for="cv-lingua">Lingua del curriculum:</label><br>
             <select id="cv-lingua" class="lv-campo">
               <option value="it">Italiano</option><option value="en">Inglese (English)</option><option value="fr">Francese (Français)</option>
@@ -216,6 +233,6 @@
   <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <script src="supabase-config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-  <script src="/spiegamelo-cv.js?v=1" defer></script>
+  <script src="/spiegamelo-cv.js?v=2" defer></script>
 </body>
 </html>
