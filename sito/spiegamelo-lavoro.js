@@ -131,6 +131,7 @@
         '\nContratto usato per il confronto: ' + c.nome + ' – livello: ' + liv[0] + (ore && ore < 40 ? ' – ' + ore + ' ore a settimana' : '') + '.';
       var valMax = (val != null && p.massimo) ? val * p.massimo / p.valore : null;
       if (valMax != null && val + 1 < minimo && valMax + 1 >= minimo) g('La paga va da un minimo a un massimo: la cifra più bassa è sotto il minimo del contratto, quella più alta no. Chiedi quale ti spetta e per quante ore.' + righe);
+      else if (!ore && c.unita !== 'ora' && val != null && val + 1 < minimo && p.periodo !== 'ora') g('La paga è sotto il minimo di un tempo pieno, ma l\'annuncio non dice quante ore sono: forse è un part-time. Chiedi le ore a settimana: con quella paga, il minimo si rispetta solo fino a circa ' + Math.floor(40 * val / (minimo * 40 / Math.min(oreSett, 40)) ) + ' ore.' + righe);
       else if (partSenzaOre && val != null && val + 1 < minimo) g('È un part-time ma non dice quante ore: non posso confrontare bene la paga con il minimo. Chiedi le ore a settimana e la paga lorda.');
       else if (val == null) g('Non riesco a confrontare la paga con il minimo: è scritta in un modo diverso da quello del contratto.');
       else if (val + 1 < minimo) r('La paga sembra sotto il minimo del contratto.' + righe + (p.netto ? '\nLa paga era scritta netta: l\'ho trasformata in lorda in modo approssimativo.' : ''));
