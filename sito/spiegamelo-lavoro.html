@@ -17,6 +17,7 @@
     #sp { padding: 32px 0 60px; }
     #sp h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
     .sp-hero { background: linear-gradient(160deg, #10302a, var(--background)); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+    .lv-bollino { background:#fbbf24; color:#1f1300; padding:1px 8px; border-radius:999px; }
     .sp-hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 64ch; }
     .sp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 16px 0; }
     .sp-card h2 { margin-top: 0; }
@@ -100,6 +101,7 @@
         <p>Cerchi lavoro? Incolla un annuncio e ti dico se rispetta i tuoi diritti: paga minima del contratto, tipo di contratto, orari, discriminazioni vietate e possibili truffe. Puoi anche cercare lavoro tra annunci controllati. Gratis.</p>
         <p><a href="/spiegamelo">Torna a Spiegamelo (buste paga, bollette, multe e lettere)</a></p>
         <p><strong><a href="/spiegamelo-cv">Novità: crea il tuo curriculum gratis, anche con il lettore di schermo</a></strong></p>
+        <p><strong><a href="/spiegamelo-profilo">Novità: il tuo profilo, per chi cerca lavoro e per le aziende</a></strong></p>
         <p id="lv-stato" class="sp-muto" role="status" aria-live="polite"></p>
       </section>
 
@@ -125,6 +127,16 @@
         </form>
         <p id="lv-fonte" class="sp-muto"></p>
         <div id="lv-annunci" aria-live="polite"></div>
+        <form id="lv-avviso-form" class="sp-card" novalidate>
+          <h3 id="lv-h-avviso">Avvisami per email quando esce un annuncio controllato da Spiegamelo</h3>
+          <p class="sp-muto">Ti scriviamo solo quando un'azienda pubblica su Spiegamelo un annuncio controllato che corrisponde a quello che cerchi. Puoi cancellarti con un clic.</p>
+          <p><label for="lv-av-email">La tua email:</label><br><input id="lv-av-email" class="lv-campo" type="email" autocomplete="email"></p>
+          <p><label for="lv-av-cosa">Che lavoro (vuoto per tutti):</label><br><input id="lv-av-cosa" class="lv-campo" type="text" autocomplete="off"></p>
+          <p><label for="lv-av-dove">Città (vuoto per tutta Italia):</label><br><input id="lv-av-dove" class="lv-campo" type="text" autocomplete="address-level2"></p>
+          <p><label><input type="checkbox" id="lv-av-ok"> Accetto di ricevere queste email. Uso della mia email come indicato nella <a href="/privacy#spiegamelo-profili">privacy</a>.</label></p>
+          <button type="submit" class="sp-btn">Attiva l'avviso</button>
+          <p id="lv-av-out" aria-live="polite"></p>
+        </form>
       </section>
 
       <section class="sp-card" aria-labelledby="lv-h-aziende">
@@ -180,10 +192,11 @@
   </footer>
   <script src="/share.js" defer></script>
   <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="/spiegamelo-extra.js?v=3" defer></script>
   <script src="/spiegamelo-lingue.js?v=6" defer></script>
-  <script src="/spiegamelo-lavoro-lingue.js?v=4" defer></script>
-  <script src="/spiegamelo-lavoro.js?v=6" defer></script>
+  <script src="/spiegamelo-lavoro-lingue.js?v=5" defer></script>
+  <script src="/spiegamelo-lavoro.js?v=7" defer></script>
 </body>
 </html>

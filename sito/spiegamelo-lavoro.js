@@ -8,8 +8,12 @@
   function euro(n) { return (Math.round(n * 100) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' euro'; }
   function numIt(t) { var s = String(t).replace(/\s/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) || /,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); return parseFloat(s); }
   function annuncia(t) { var a = $('lv-stato'); if (a) { a.textContent = ''; setTimeout(function () { a.textContent = tr(t); }, 50); } }
+  var SB = null; try { if (window.supabase && window.KILLA_SUPABASE_KEY) SB = window.supabase.createClient(window.KILLA_SUPABASE_URL, window.KILLA_SUPABASE_KEY); } catch (e) {}
+  async function sessione() { try { return SB ? (await SB.auth.getSession()).data.session : null; } catch (e) { return null; } }
   async function chiama(corpo) {
-    var r = await fetch(URL_FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    var s = await sessione(), hd = { 'Content-Type': 'application/json' };
+    if (s) hd.Authorization = 'Bearer ' + s.access_token;
+    var r = await fetch(URL_FN, { method: 'POST', headers: hd, body: JSON.stringify(corpo) });
     var d = {}; try { d = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error(d.errore || ('errore ' + r.status));
     return d;
@@ -186,7 +190,7 @@
   var iaOk = false;
 
   // ---------- 2. Cerca lavoro ----------
-  var ultimi = [], mostrati = [], paginaCorrente = 1;
+  var ultimi = [], mostrati = [], paginaCorrente = 1, bollini = {};
   function prepCerca() {
     $('lv-cerca-form').addEventListener('submit', function (e) { e.preventDefault(); paginaCorrente = 1; cerca(); });
     $('lv-solo-verdi').addEventListener('change', mostraRisultati);
@@ -205,7 +209,27 @@
         }
         return;
       }
+      var bt = e.target.closest('[data-trovato]');
+      if (bt) { trovato(bt); return; }
       var b = e.target.closest('[data-dett]'); if (b) { var d = $('lv-d-' + b.getAttribute('data-dett')); d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); }
+    });
+  }
+  async function trovato(bt) {
+    var id = bt.getAttribute('data-trovato'), out = $('lv-tr-' + id.replace(/[^a-z0-9]/gi, ''));
+    var s = await sessione();
+    if (!s) { out.innerHTML = esc(tr('Per aggiungere questo lavoro al tuo profilo, prima entra o crea il profilo:')) + ' <a href="/spiegamelo-profilo">' + esc(tr('Il mio profilo')) + '</a>'; return; }
+    out.textContent = tr('Invio la richiesta…');
+    try { var d = await chiama({ compito: 'esp_richiedi', annuncio: id }); out.textContent = tr(d.messaggio); bt.disabled = true; }
+    catch (x) { out.textContent = tr(x.message); }
+  }
+  function prepAvvisi() {
+    var f = $('lv-avviso-form'); if (!f) return;
+    f.addEventListener('submit', async function (e) {
+      e.preventDefault(); var out = $('lv-av-out');
+      if (!$('lv-av-ok').checked) { out.textContent = tr('Serve il consenso per mandarti le email.'); return; }
+      out.textContent = tr('Invio…');
+      try { var d = await chiama({ compito: 'avviso_iscrivi', email: $('lv-av-email').value, cosa: $('lv-av-cosa').value, dove: $('lv-av-dove').value, lingua: linguaPagina, accetto: true }); out.textContent = tr(d.messaggio); f.reset(); }
+      catch (x) { out.textContent = tr(x.message); }
     });
   }
   async function cerca(aggiungi) {
@@ -222,6 +246,8 @@
         return a;
       });
       ultimi = aggiungi ? ultimi.concat(nuovi) : nuovi;
+      var ids = nuovi.filter(function (a) { return a.azienda_id && !(a.azienda_id in bollini); }).map(function (a) { return a.azienda_id; });
+      if (ids.length && SB) { try { var rb = await SB.rpc('sl_bollini', { p_ids: ids }); (rb.data || []).forEach(function (x) { bollini[x.azienda_id] = x.bollino; }); } catch (e) {} }
       mostraRisultati(d);
       if (d.adzuna === 'assente') $('lv-fonte').textContent = tr('Per ora vedi solo gli annunci pubblicati dalle aziende su Spiegamelo: gli annunci da altri siti arriveranno presto.');
       else $('lv-fonte').innerHTML = esc(tr('Annunci dalle aziende su Spiegamelo e da')) + ' <a href="https://it.jooble.org" target="_blank" rel="noopener">Jooble<span class="sr-only"> ' + esc(tr('(si apre in una nuova scheda)')) + '</span></a>.';
@@ -237,12 +263,14 @@
       var key = a.id.replace(/[^a-z0-9]/gi, '');
       var paga = a.paga_testo ? a.paga_testo : a.paga_min ? (a.periodo === 'anno' || a.periodo === 'stimato' ? euro(a.paga_min) + (a.paga_max && a.paga_max !== a.paga_min ? ' – ' + euro(a.paga_max) : '') + ' ' + tr('all\'anno') + (a.periodo === 'stimato' ? ' ' + tr('(stima del sito, non scritta dall\'azienda)') : '') : euro(a.paga_min) + ' ' + tr('lordi al mese')) : tr('paga non indicata');
       h += '<li class="sp-card lv-ann"><h3 translate="no">' + esc(a.titolo) + '</h3>' +
-        '<p><span translate="no">' + esc(a.azienda || '') + (a.luogo ? ' – ' + esc(a.luogo) : '') + '</span>' + (a.fonte === 'spiegamelo' ? ' <strong class="lv-verde">' + esc(tr('Annuncio controllato da Spiegamelo')) + '</strong>' : '') + '</p>' +
+        '<p><span translate="no">' + esc(a.azienda || '') + (a.luogo ? ' – ' + esc(a.luogo) : '') + '</span>' + (a.fonte === 'spiegamelo' ? ' <strong class="lv-verde">' + esc(tr('Annuncio controllato da Spiegamelo')) + '</strong>' : '') + (a.azienda_id && bollini[a.azienda_id] ? ' <strong class="lv-bollino">★ ' + esc(tr('Azienda corretta')) + '</strong>' : '') + '</p>' +
         '<p>' + esc(paga) + (a.contratto ? ' · ' + esc(tr(a.contratto === 'indeterminato' ? 'tempo indeterminato' : a.contratto === 'determinato' ? 'tempo determinato' : a.contratto)) : '') + (a.orario ? ' · <span translate="no">' + esc(a.orario) + '</span>' : '') + '</p>' +
         semaforoHtml(a.analisi, false) +
         '<button type="button" class="sp-btn sec sp-chiedi" data-dett="' + key + '" aria-expanded="false" aria-controls="lv-d-' + key + '">' + esc(tr('Mostra descrizione e contatti')) + '<span class="sr-only">: ' + esc(a.titolo) + '</span></button>' +
         '<div id="lv-d-' + key + '" hidden><p translate="no" class="lv-descr">' + esc(a.descrizione) + '</p>' +
-        (a.fonte === 'spiegamelo' ? '<p>' + esc(tr('Contatti dell\'azienda:')) + ' <span translate="no">' + (a.email ? '<a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' : '') + (a.telefono ? ' · <a href="tel:' + esc(a.telefono.replace(/\s/g, '')) + '">' + esc(a.telefono) + '</a>' : '') + '</span></p>'
+        (a.fonte === 'spiegamelo' ? '<p>' + esc(tr('Contatti dell\'azienda:')) + ' <span translate="no">' + (a.email ? '<a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' : '') + (a.telefono ? ' · <a href="tel:' + esc(a.telefono.replace(/\s/g, '')) + '">' + esc(a.telefono) + '</a>' : '') + '</span></p>' +
+            (a.azienda_id ? '<p><a href="/spiegamelo-profilo?azienda=' + a.azienda_id + '">' + esc(tr('Scheda dell\'azienda')) + '<span class="sr-only">: ' + esc(a.azienda) + '</span></a></p>' : '') +
+            '<p><button type="button" class="sp-btn sec" data-trovato="' + esc(a.id) + '">' + esc(tr('Ho trovato lavoro qui')) + '<span class="sr-only">: ' + esc(a.titolo) + '</span></button></p><p id="lv-tr-' + key + '" aria-live="polite"></p>'
           : '<p><a href="' + esc(a.url) + '" target="_blank" rel="noopener nofollow">' + esc(tr('Apri l\'annuncio originale e candidati')) + '<span class="sr-only"> ' + esc(tr('(si apre in una nuova scheda)')) + '</span></a></p>' +
             '<p class="sp-muto">' + esc(tr('Qui vedi solo un pezzo dell\'annuncio. Per un controllo completo: apri l\'originale, copia tutto il testo e incollalo nel controllo qui sopra.')) + '</p>' +
             '<button type="button" class="sp-btn sec" data-intero="' + i + '">' + esc(tr('Controlla l\'annuncio completo')) + '<span class="sr-only">: ' + esc(a.titolo) + '</span></button>') +
@@ -339,7 +367,10 @@
   }).observe(document.getElementById('contenuto'), { childList: true, subtree: true, characterData: true });
 
   function avvia() {
-    prepControllo(); prepCerca(); prepAziende();
+    prepControllo(); prepCerca(); prepAziende(); prepAvvisi();
+    // ricerca dal link di un avviso o di una scheda azienda
+    var qp = new URLSearchParams(location.search);
+    if (qp.get('cosa') || qp.get('dove')) { $('lv-cosa').value = qp.get('cosa') || ''; $('lv-dove').value = qp.get('dove') || ''; setTimeout(function () { cerca(); }, 300); }
     // contratti aggiornati dal server
     chiama({ compito: 'contratti' }).then(function (d) { if (Array.isArray(d) && d.length && d[0].dati) { X.CONTRATTI = d.map(function (x) { return x.dati; }); } }).catch(function () {});
     $('lv-lingua').addEventListener('change', function (e) { impostaLingua(e.target.value); });

@@ -85,9 +85,10 @@ Deno.serve(async (req) => {
     await sbs.from("spiegamelo_stat").insert({ tipo: t, lingua: l, fonte: f });
     return new Response(JSON.stringify({ ok: true }), { headers: h });
   }
+  const prof = /^(esp_|avviso_)/.test(String(corpo.compito || ""));
   const cerca = corpo.compito === "lavoro_cerca", pubblica = corpo.compito === "annuncio_pubblica", annuncio = corpo.compito === "annuncio", cv = corpo.compito === "cv";
   if (cv && testo.replace(/\s/g, "").length < 5) return new Response(JSON.stringify({ errore: "Scrivi prima qualcosa." }), { status: 400, headers: h });
-  if (!segnala && !cerca && !pubblica && !cv && testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
+  if (!segnala && !cerca && !pubblica && !cv && !prof && testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
 
   // limite di richieste per IP (solo hash, niente testo)
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
@@ -104,7 +105,8 @@ Deno.serve(async (req) => {
   await sb.from("spiegamelo_uso").insert({ ip_hash: ipHash });
 
   if (cerca) return await cercaLavoro(sb, corpo as Record<string, unknown>, h);
-  if (pubblica) return await pubblicaAnnuncio(sb, corpo as Record<string, unknown>, h, ipHash);
+  if (pubblica) return await pubblicaAnnuncio(sb, corpo as Record<string, unknown>, h, ipHash, await utente(sb, req));
+  if (prof) return await profili(sb, corpo as Record<string, unknown>, h, await utente(sb, req));
 
   if (segnala) {
     const { error } = await sb.from("spiegamelo_segnalazioni").insert({
@@ -188,7 +190,7 @@ Deno.serve(async (req) => {
 });
 
 // ---------- Spiegamelo Lavoro ----------
-type Annuncio = { fonte: string; id: string; titolo: string; azienda: string; luogo: string; descrizione: string; paga_min: number | null; paga_max: number | null; periodo: string; contratto: string; orario: string; url: string; data: string; email?: string; telefono?: string; paga_testo?: string };
+type Annuncio = { fonte: string; id: string; titolo: string; azienda: string; luogo: string; descrizione: string; paga_min: number | null; paga_max: number | null; periodo: string; contratto: string; orario: string; url: string; data: string; email?: string; telefono?: string; paga_testo?: string; azienda_id?: number | null };
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", euro: "€", egrave: "è", eacute: "é", agrave: "à", ograve: "ò", ugrave: "ù", igrave: "ì" };
 const pulisci = (x: unknown, n: number) => String(x ?? "").replace(/<[^>]*>/g, " ").replace(/&(#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCharCode(+e.slice(1)) : (ENT[e.toLowerCase()] ?? m)).replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -200,12 +202,12 @@ async function cercaLavoro(sb: any, c: Record<string, unknown>, h: Record<string
   let adzuna = "assente", totale = 0;
   // 1) annunci pubblicati dalle aziende su Spiegamelo (solo approvati e non scaduti)
   if (pagina === 1) {
-    let q = sb.from("spiegamelo_annunci").select("id, creato, azienda, citta, titolo, descrizione, contratto_id, livello, tipo, ore, paga, email, telefono").eq("stato", "pubblicato").gt("scadenza", new Date().toISOString()).order("creato", { ascending: false }).limit(20);
+    let q = sb.from("spiegamelo_annunci").select("id, creato, azienda, azienda_id, citta, titolo, descrizione, contratto_id, livello, tipo, ore, paga, email, telefono").eq("stato", "pubblicato").gt("scadenza", new Date().toISOString()).order("creato", { ascending: false }).limit(20);
     if (cosa) q = q.or(`titolo.ilike.%${cosa.replace(/[%,()]/g, " ")}%,descrizione.ilike.%${cosa.replace(/[%,()]/g, " ")}%`);
     if (dove) q = q.ilike("citta", `%${dove.replace(/[%,()]/g, " ")}%`);
     const { data } = await q;
     for (const a of data || []) {
-      risultati.push({ fonte: "spiegamelo", id: "s" + a.id, titolo: a.titolo, azienda: a.azienda, luogo: a.citta, descrizione: a.descrizione, paga_min: a.paga, paga_max: a.paga, periodo: "mese", contratto: a.tipo, orario: a.ore ? a.ore + " ore a settimana" : "", url: "", data: a.creato, email: a.email, telefono: a.telefono });
+      risultati.push({ fonte: "spiegamelo", id: "s" + a.id, titolo: a.titolo, azienda: a.azienda, luogo: a.citta, descrizione: a.descrizione, paga_min: a.paga, paga_max: a.paga, periodo: "mese", contratto: a.tipo, orario: a.ore ? a.ore + " ore a settimana" : "", url: "", data: a.creato, email: a.email, telefono: a.telefono, azienda_id: a.azienda_id });
     }
   }
   // 2) annunci da Jooble (servizio ufficiale; limite di richieste al giorno, quindi teniamo i risultati in cache per 6 ore)
@@ -247,7 +249,7 @@ async function cercaLavoro(sb: any, c: Record<string, unknown>, h: Record<string
 const PAROLE_VIETATE = /solo\s+italian|no\s+stranier|max\.?\s*\d{2}\s*anni|et[aà]\s+massima|bella\s+presenza|no\s+mamme|senza\s+figli|solo\s+(donne|uomini|ragazze|ragazzi)|nubile|celibe/i;
 
 // deno-lint-ignore no-explicit-any
-async function pubblicaAnnuncio(sb: any, c: Record<string, unknown>, h: Record<string, string>, ipHash: string) {
+async function pubblicaAnnuncio(sb: any, c: Record<string, unknown>, h: Record<string, string>, ipHash: string, uid: string | null) {
   const no = (m: string) => new Response(JSON.stringify({ errore: m }), { status: 400, headers: h });
   if (pulisci(c.sito_web, 10)) return no("Richiesta non valida.");
   const a = {
@@ -268,7 +270,12 @@ async function pubblicaAnnuncio(sb: any, c: Record<string, unknown>, h: Record<s
   if (!(a.paga >= minimo)) return no(`La paga è sotto il minimo del contratto per questo livello e orario (${minimo.toFixed(2).replace(".", ",")} euro lordi al mese): su Spiegamelo pubblichiamo solo annunci in regola.`);
   const { count } = await sb.from("spiegamelo_annunci").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("creato", new Date(Date.now() - 86400_000).toISOString());
   if ((count ?? 0) >= 5) return no("Hai già inviato molti annunci oggi: riprova domani.");
-  const { error } = await sb.from("spiegamelo_annunci").insert({ ...a, minimo, ip_hash: ipHash });
+  let azienda_id: number | null = null;
+  if (uid) {
+    const { data: az } = await sb.from("sl_aziende").select("id, piva").eq("user_id", uid).maybeSingle();
+    if (az && az.piva === a.piva) azienda_id = az.id;
+  }
+  const { error } = await sb.from("spiegamelo_annunci").insert({ ...a, minimo, ip_hash: ipHash, azienda_id });
   if (error) { console.error("annuncio", error.message); return new Response(JSON.stringify({ errore: "Annuncio non salvato, riprova." }), { status: 500, headers: h }); }
   try {
     await inviaEmail(EMAIL_ADMIN, `Spiegamelo Lavoro: nuovo annuncio da approvare (${a.azienda})`,
@@ -314,7 +321,7 @@ async function adminAnnunci(sb: any, c: Record<string, unknown>, h: Record<strin
   if (!id || !["pubblicato", "rifiutato", "ritirato"].includes(stato)) return new Response(JSON.stringify({ errore: "Richiesta non valida." }), { status: 400, headers: h });
   const agg: Record<string, unknown> = { stato };
   if (stato === "pubblicato") agg.scadenza = new Date(Date.now() + 60 * 86400_000).toISOString();
-  const { data: a, error } = await sb.from("spiegamelo_annunci").update(agg).eq("id", id).select("azienda, email, titolo, citta").maybeSingle();
+  const { data: a, error } = await sb.from("spiegamelo_annunci").update(agg).eq("id", id).select("id, azienda, email, titolo, citta, descrizione, tipo, ore, paga").maybeSingle();
   if (error || !a) return new Response(JSON.stringify({ errore: error?.message || "Annuncio non trovato." }), { status: 400, headers: h });
   let avviso = "";
   try {
@@ -327,6 +334,130 @@ async function adminAnnunci(sb: any, c: Record<string, unknown>, h: Record<strin
         (motivo ? `<p><strong>Motivo:</strong> ${esc(motivo)}</p>` : "") + `<p>Potete correggerlo e inviarlo di nuovo. Per domande rispondete a questa email.</p>` + pulsante(SITO + "/spiegamelo-lavoro#lv-h-aziende", "Invia di nuovo l'annuncio")));
     }
   } catch (e) { avviso = " (email all'azienda non inviata: " + String(e).slice(0, 80) + ")"; }
+  if (stato === "pubblicato") {
+    try { const n = await inviaAvvisi(sb, a); if (n) avviso += ` Avvisi inviati a ${n} persone.`; } catch (e) { console.warn("avvisi", String(e)); }
+  }
   const msg = { pubblicato: "Annuncio pubblicato", rifiutato: "Annuncio rifiutato", ritirato: "Annuncio ritirato" }[stato];
-  return new Response(JSON.stringify({ ok: true, messaggio: msg + avviso + "." }), { headers: h });
+  return new Response(JSON.stringify({ ok: true, messaggio: msg + "." + avviso }), { headers: h });
+}
+
+
+// ---------- Profili: esperienze confermate dalle aziende e avvisi per email ----------
+// deno-lint-ignore no-explicit-any
+async function utente(sb: any, req: Request): Promise<string | null> {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!jwt || jwt.split(".").length !== 3) return null;
+  try { const { data } = await sb.auth.getUser(jwt); return data?.user?.id || null; } catch { return null; }
+}
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const dataIt = (d: string | null) => d ? new Date(d + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }) : "";
+const TESTI_AVVISO: Record<string, { ogg: string; tit: string; p: string; btn: string; conf: string; confP: string; confB: string; via: string }> = {
+  it: { ogg: "Nuovo lavoro su Spiegamelo", tit: "C'è un nuovo annuncio per te", p: "È uscito un annuncio controllato da Spiegamelo che corrisponde al tuo avviso", btn: "Guarda l'annuncio", conf: "Conferma il tuo avviso di Spiegamelo Lavoro", confP: "Hai chiesto di ricevere un'email quando esce un annuncio controllato da Spiegamelo per", confB: "Sì, avvisami", via: "Non vuoi più ricevere questi avvisi?" },
+  en: { ogg: "New job on Spiegamelo", tit: "There is a new job for you", p: "A job ad checked by Spiegamelo matches your alert", btn: "See the job", conf: "Confirm your Spiegamelo Work alert", confP: "You asked to get an email when a job checked by Spiegamelo is published for", confB: "Yes, alert me", via: "Don't want these alerts anymore?" },
+  ar: { ogg: "عمل جديد على Spiegamelo", tit: "هناك إعلان جديد لك", p: "نُشر إعلان تحقق منه Spiegamelo ويطابق تنبيهك", btn: "شاهد الإعلان", conf: "أكد تنبيهك في Spiegamelo العمل", confP: "طلبت تلقي رسالة عند نشر إعلان تحقق منه Spiegamelo لـ", confB: "نعم، نبهني", via: "لا تريد هذه التنبيهات بعد الآن؟" },
+  fr: { ogg: "Nouvel emploi sur Spiegamelo", tit: "Il y a une nouvelle offre pour vous", p: "Une offre vérifiée par Spiegamelo correspond à votre alerte", btn: "Voir l'offre", conf: "Confirmez votre alerte Spiegamelo Travail", confP: "Vous avez demandé un e-mail quand une offre vérifiée par Spiegamelo est publiée pour", confB: "Oui, prévenez-moi", via: "Vous ne voulez plus ces alertes ?" },
+  ro: { ogg: "Loc de muncă nou pe Spiegamelo", tit: "Există un anunț nou pentru tine", p: "A apărut un anunț verificat de Spiegamelo care se potrivește cu alerta ta", btn: "Vezi anunțul", conf: "Confirmă alerta ta Spiegamelo Muncă", confP: "Ai cerut să primești un e-mail când apare un anunț verificat de Spiegamelo pentru", confB: "Da, anunță-mă", via: "Nu mai vrei aceste alerte?" },
+};
+const descrAvviso = (cosa: string, dove: string) => [cosa || "qualsiasi lavoro", dove ? "a " + dove : "in tutta Italia"].join(" ");
+
+// deno-lint-ignore no-explicit-any
+async function inviaAvvisi(sb: any, a: any): Promise<number> {
+  const { data } = await sb.from("sl_avvisi").select("id, email, cosa, dove, lingua, token").eq("confermato", true).limit(2000);
+  const testo = (a.titolo + " " + a.descrizione).toLowerCase(), citta = String(a.citta || "").toLowerCase();
+  const scelti = (data || []).filter((v: { cosa: string; dove: string }) =>
+    (!v.cosa || v.cosa.toLowerCase().split(/[\s,]+/).filter((p: string) => p.length > 2).some((p: string) => testo.includes(p))) &&
+    (!v.dove || citta.includes(v.dove.toLowerCase()) || v.dove.toLowerCase().includes(citta)));
+  let n = 0;
+  for (const v of scelti.slice(0, 300)) {
+    const T = TESTI_AVVISO[v.lingua] || TESTI_AVVISO.it;
+    try {
+      await inviaEmail({ email: v.email }, `${T.ogg}: ${a.titolo} (${a.citta})`, paginaEmail(T.tit,
+        `<p>${esc(T.p)} (${esc(descrAvviso(v.cosa, v.dove))}).</p><p><strong>${esc(a.titolo)}</strong><br>${esc(a.azienda)} – ${esc(a.citta)}<br>${Number(a.ore)} h / settimana · ${Number(a.paga).toFixed(2).replace(".", ",")} € lordi / mese</p>` +
+        pulsante(`${SITO}/spiegamelo-lavoro?cosa=${encodeURIComponent(a.titolo)}&dove=${encodeURIComponent(a.citta)}#lv-h-cerca`, T.btn) +
+        `<p style="font-size:13px">${esc(T.via)} <a style="color:#c084fc" href="${SITO}/spiegamelo-profilo?avviso_via=${v.token}">Cancella l'avviso</a></p>`));
+      n++;
+    } catch (e) { console.warn("avviso", String(e).slice(0, 120)); }
+  }
+  if (n) await sb.from("sl_avvisi").update({ ultimo_invio: new Date().toISOString() }).in("id", scelti.slice(0, 300).map((v: { id: number }) => v.id));
+  return n;
+}
+
+// deno-lint-ignore no-explicit-any
+async function profili(sb: any, c: Record<string, unknown>, h: Record<string, string>, uid: string | null) {
+  const ok = (x: Record<string, unknown>) => new Response(JSON.stringify({ ok: true, ...x }), { headers: h });
+  const no = (m: string, st = 400) => new Response(JSON.stringify({ errore: m }), { status: st, headers: h });
+  const compito = String(c.compito), token = String(c.token || "");
+
+  // la persona dice "ho trovato lavoro qui" su un annuncio di Spiegamelo: l'azienda riceve un'email per confermare
+  if (compito === "esp_richiedi") {
+    if (!uid) return no("Accedi al tuo profilo per aggiungere questo lavoro.", 401);
+    const id = Number(String(c.annuncio || "").replace(/^s/, ""));
+    const { data: p } = await sb.from("sl_persone").select("nome, cognome").eq("user_id", uid).maybeSingle();
+    if (!p || !p.nome) return no("Prima completa il tuo profilo con nome e cognome.");
+    const { data: a } = await sb.from("spiegamelo_annunci").select("id, azienda, azienda_id, email, titolo, citta, stato").eq("id", id).maybeSingle();
+    if (!a || !["pubblicato", "ritirato"].includes(a.stato)) return no("Annuncio non trovato.");
+    const { count } = await sb.from("sl_esperienze").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("annuncio_id", id);
+    if ((count ?? 0) > 0) return no("Hai già chiesto la conferma per questo lavoro.");
+    const dal = /^\d{4}-\d{2}-\d{2}$/.test(String(c.dal || "")) ? String(c.dal) : new Date().toISOString().slice(0, 10);
+    const { data: e, error } = await sb.from("sl_esperienze").insert({ user_id: uid, azienda_id: a.azienda_id, annuncio_id: a.id, azienda_nome: a.azienda, ruolo: a.titolo, citta: a.citta, dal, stato: "in_attesa" }).select("token").single();
+    if (error) { console.error("esp", error.message); return no("Non salvato, riprova.", 500); }
+    try {
+      await inviaEmail({ email: a.email, name: a.azienda }, `Conferma: ${p.nome} ${p.cognome} lavora da voi?`, paginaEmail("Ci confermate questo lavoro?",
+        `<p>Buongiorno ${esc(a.azienda)},</p><p><strong>${esc(p.nome)} ${esc(p.cognome)}</strong> dice di aver trovato lavoro da voi con il vostro annuncio <strong>${esc(a.titolo)}</strong> (${esc(a.citta)}), dal ${esc(dataIt(dal))}.</p>
+<p>Se è vero, confermatelo con un clic: sul suo profilo comparirà l'esperienza "confermata dall'azienda". Non vi chiediamo nessun giudizio sulla persona.</p>` + pulsante(`${SITO}/spiegamelo-profilo?conferma=${e.token}`, "Conferma o rifiuta")));
+    } catch (err) { console.warn("email conferma", String(err)); }
+    return ok({ messaggio: "Fatto: abbiamo scritto all'azienda per la conferma. Intanto lo trovi nel tuo profilo come «in attesa»." });
+  }
+  if (compito === "esp_vedi" || compito === "esp_conferma") {
+    if (!UUID.test(token)) return no("Link non valido.");
+    const { data: e } = await sb.from("sl_esperienze").select("id, user_id, azienda_nome, ruolo, citta, dal, stato").eq("token", token).maybeSingle();
+    if (!e) return no("Link non valido o scaduto.");
+    const { data: p } = await sb.from("sl_persone").select("nome, cognome").eq("user_id", e.user_id).maybeSingle();
+    if (compito === "esp_vedi") return ok({ persona: p ? p.nome + " " + p.cognome : "", azienda: e.azienda_nome, ruolo: e.ruolo, citta: e.citta, dal: e.dal, stato: e.stato });
+    const esito = c.esito === "si" ? "confermata" : c.esito === "no" ? "rifiutata" : "";
+    if (!esito) return no("Scelta non valida.");
+    if (e.stato !== "in_attesa") return no("Questa richiesta è già stata decisa.");
+    await sb.from("sl_esperienze").update({ stato: esito }).eq("id", e.id);
+    return ok({ messaggio: esito === "confermata" ? "Grazie: l'esperienza è confermata." : "Fatto: l'esperienza non verrà mostrata come confermata." });
+  }
+
+  // nuova azienda da verificare: avviso all'amministratore
+  if (compito === "avviso_nuova_azienda") {
+    if (!uid) return no("Accedi.", 401);
+    const { data: az } = await sb.from("sl_aziende").select("nome, piva, settore, email, verificata").eq("user_id", uid).maybeSingle();
+    if (!az || az.verificata) return ok({});
+    try {
+      await inviaEmail(EMAIL_ADMIN, `Spiegamelo Lavoro: nuova azienda da verificare (${az.nome})`, paginaEmail("Nuova azienda da verificare",
+        `<p><strong>${esc(az.nome)}</strong><br>Partita IVA: ${esc(az.piva)}<br>Settore: ${esc(az.settore)}<br>Email: ${esc(az.email)}</p><p>Controlla la partita IVA (per esempio sul sito dell'Agenzia delle Entrate, "Verifica partita IVA") e poi verificala.</p>` + pulsante(SITO + "/admin-lavoro", "Verifica le aziende")));
+    } catch (e) { console.warn("email azienda", String(e)); }
+    return ok({});
+  }
+
+  // avvisi per email (con conferma, per evitare iscrizioni fatte da altri)
+  if (compito === "avviso_iscrivi") {
+    const email = pulisci(c.email, 120).toLowerCase(), cosa = pulisci(c.cosa, 60), dove = pulisci(c.dove, 60);
+    const lingua = ["it", "en", "ar", "fr", "ro"].includes(String(c.lingua)) ? String(c.lingua) : "it";
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return no("Scrivi un'email valida.");
+    if (!c.accetto) return no("Serve il consenso per mandarti le email.");
+    const { count } = await sb.from("sl_avvisi").select("id", { count: "exact", head: true }).eq("email", email);
+    if ((count ?? 0) >= 10) return no("Hai già 10 avvisi: cancellane qualcuno prima.");
+    const { data: v, error } = await sb.from("sl_avvisi").insert({ email, cosa, dove, lingua }).select("token").single();
+    if (error) return no("Avviso non salvato, riprova.", 500);
+    const T = TESTI_AVVISO[lingua];
+    try {
+      await inviaEmail({ email }, T.conf, paginaEmail(T.conf, `<p>${esc(T.confP)}: <strong>${esc(descrAvviso(cosa, dove))}</strong>.</p>` + pulsante(`${SITO}/spiegamelo-profilo?avviso_ok=${v.token}`, T.confB) +
+        `<p style="font-size:13px">Se non sei stato tu, ignora questa email: senza conferma non ti scriveremo più.</p>`));
+    } catch (e) { console.warn("email avviso", String(e)); return no("Non riesco a mandare l'email di conferma, riprova più tardi.", 502); }
+    return ok({ messaggio: "Ti abbiamo mandato un'email: apri il link per confermare l'avviso." });
+  }
+  if (compito === "avviso_conferma" || compito === "avviso_cancella") {
+    if (!UUID.test(token)) return no("Link non valido.");
+    if (compito === "avviso_conferma") {
+      const { data } = await sb.from("sl_avvisi").update({ confermato: true }).eq("token", token).select("cosa, dove").maybeSingle();
+      return data ? ok({ messaggio: "Avviso attivo: ti scriveremo quando esce un annuncio per " + descrAvviso(data.cosa, data.dove) + "." }) : no("Link non valido o avviso già cancellato.");
+    }
+    const { data } = await sb.from("sl_avvisi").delete().eq("token", token).select("id");
+    return ok({ messaggio: data && data.length ? "Avviso cancellato: non riceverai più queste email." : "Questo avviso era già stato cancellato." });
+  }
+  return no("Richiesta non valida.");
 }

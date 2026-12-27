@@ -75,4 +75,36 @@
 
   $("filtro").addEventListener("change", mostra);
   carica();
+
+  // ---------- Aziende da verificare ----------
+  async function caricaAziende(avviso) {
+    var box = $("aziende"); if (!box) return;
+    var r = await client.rpc("sl_admin_aziende");
+    var d = r.data || {};
+    if (r.error || d.errore) { box.textContent = d.errore || "Errore nel caricamento delle aziende."; return; }
+    box.innerHTML = "";
+    if (avviso) box.appendChild(el("p", avviso, "ok"));
+    var az = d.aziende || [];
+    if (!az.length) { box.appendChild(el("p", "Nessuna azienda registrata.")); return; }
+    var ul = el("ul", null, "ann");
+    az.forEach(function (a) {
+      var li = el("li");
+      li.appendChild(el("h3", a.nome));
+      li.appendChild(el("p", (a.verificata ? "Verificata" : "Da verificare") + " · Partita IVA " + a.piva + " · " + (a.settore || "settore non indicato"), a.verificata ? "ok" : "no"));
+      li.appendChild(el("p", [a.email, a.telefono, a.sito].filter(Boolean).join(" · ")));
+      if (a.descrizione) li.appendChild(el("p", a.descrizione, "descr"));
+      li.appendChild(el("p", "Registrata il " + data(a.creato), "muted"));
+      var az2 = el("div", null, "azioni");
+      var b = el("button", a.verificata ? "Togli la verifica" : "Verifica l'azienda"); if (a.verificata) b.className = "sec";
+      b.type = "button";
+      b.addEventListener("click", async function () {
+        var x = await client.rpc("sl_admin_verifica", { p_id: a.id, p_ok: !a.verificata });
+        caricaAziende(x.error || x.data !== "ok" ? "Errore: " + (x.error ? x.error.message : x.data) : (a.verificata ? "Verifica tolta: " : "Azienda verificata: ") + a.nome + ".");
+        $("t-aziende").focus();
+      });
+      az2.appendChild(b); li.appendChild(az2); ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+  client.auth.getSession().then(function () { caricaAziende(); });
 })();

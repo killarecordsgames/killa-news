@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Spiegamelo Lavoro: il tuo profilo gratis. Per chi cerca lavoro: curriculum ed esperienze confermate dalle aziende. Per le aziende: scheda verificata, filiali, annunci e bollino Azienda corretta.">
+  <title>Il mio profilo – Spiegamelo Lavoro | Killa Records</title>
+  <link rel="canonical" href="https://www.killarecordsgames.com/spiegamelo-profilo">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Killa Records">
+  <meta property="og:title" content="Spiegamelo Lavoro: profili per chi cerca lavoro e per le aziende">
+  <meta property="og:description" content="Esperienze confermate dalle aziende, schede aziendali verificate e il bollino Azienda corretta. Gratis e accessibile.">
+  <meta property="og:url" content="https://www.killarecordsgames.com/spiegamelo-profilo">
+  <meta property="og:image" content="https://www.killarecordsgames.com/og-image.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #sp { padding: 32px 0 60px; }
+    #sp h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+    .sp-hero { background: linear-gradient(160deg, #10302a, var(--background)); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+    .sp-hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 64ch; }
+    .sp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 16px 0; }
+    .sp-card h2 { margin-top: 0; }
+    .sp-riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .sp-btn { min-height: 48px; padding: 10px 18px; border-radius: 10px; border: 2px solid #34d399; background: #34d399; color: #04130e; font: inherit; font-weight: 700; cursor: pointer; }
+    .sp-btn.sec { background: transparent; color: var(--text); }
+    .sp-btn:focus-visible, #sp-file:focus-visible, #sp-testo:focus-visible, #sp-lingua:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    #sp-testo { width: 100%; min-height: 140px; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--text); font: inherit; padding: 12px; }
+    #sp-file { font: inherit; color: var(--text); }
+    .sp-muto { color: var(--text-muted); }
+    .sp-netto { font-size: 1.6rem; font-weight: 800; color: #34d399; margin: .2em 0; }
+    .sp-voci { list-style: none; padding: 0; margin: 0; }
+    .sp-voce { border-top: 1px solid var(--border); padding: 14px 0; }
+    .sp-voce h4 { margin: 0 0 4px; font-size: 1.1rem; }
+    .sp-importo { font-weight: 700; margin: 2px 0; }
+    .sp-piu { color: #34d399; } .sp-meno { color: #f9a8d4; }
+    .sp-orig { font-size: .9rem; color: var(--text-muted); }
+    .sp-tab { border-collapse: collapse; width: 100%; margin: .5em 0; }
+    .sp-tab th, .sp-tab td { border: 1px solid currentColor; padding: .4em; text-align: start; vertical-align: top; }
+    .sp-tab caption { text-align: start; font-weight: bold; padding-bottom: .3em; }
+    .sp-guida { margin: .4em 0; }
+    .sp-guida summary { cursor: pointer; font-weight: bold; padding: .5em 0; min-height: 44px; }
+    #sp-ia-out, .sp-risposta, #sp-lett-out { white-space: pre-wrap; line-height: 1.6; }
+    #sp-lett-out:not(:empty) { margin-top: 10px; padding: 14px; border-radius: 10px; background: var(--background-light); }
+    .sp-risposta:not(:empty) { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--background-light); }
+    .sp-chiedi { min-height: 40px; padding: 6px 14px; font-size: .95rem; margin-top: 6px; }
+    .sp-avviso { border-left: 4px solid #fbbf24; padding: 8px 14px; background: var(--background-light); border-radius: 6px; }
+    details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+    pre.sp-letto { white-space: pre-wrap; font-size: .9rem; max-height: 50vh; overflow: auto; }
+
+    #lv { padding: 32px 0 60px; }
+    #lv h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+    .lv-sem { font-size: 1.25rem; margin: .4em 0; }
+    .lv-verde { color: #34d399; } .lv-giallo { color: #fbbf24; } .lv-rosso { color: #f9a8d4; }
+    .lv-motivi li { margin: .35em 0; color: var(--text); }
+    .lv-motivi li.lv-verde::marker { color: #34d399; } .lv-motivi li.lv-giallo::marker { color: #fbbf24; } .lv-motivi li.lv-rosso::marker { color: #f9a8d4; }
+    .lv-lista { list-style: none; padding: 0; }
+    .lv-ann h3 { margin: 0 0 .3em; }
+    .lv-descr { white-space: pre-wrap; }
+    .lv-campo { width: 100%; min-height: 44px; font: inherit; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--text); padding: 8px 12px; box-sizing: border-box; }
+    textarea.lv-campo { min-height: 160px; }
+    .lv-campo:focus-visible, #lv select:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    .lv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  
+    .pf-badge { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:700; font-size:.95rem; margin:2px 4px 2px 0; }
+    .pf-ok { background:#065f46; color:#d1fae5; } .pf-dich { background:#374151; color:#f3f4f6; } .pf-att { background:#78350f; color:#fef3c7; } .pf-no { background:#7f1d1d; color:#fee2e2; }
+    .pf-bollino { background:#fbbf24; color:#1f1300; }
+    .pf-lista { list-style:none; padding:0; margin:0; }
+    .pf-lista > li { border-top:1px solid var(--border); padding:12px 0; }
+    .pf-riga { display:flex; flex-wrap:wrap; gap:12px; }
+    .pf-riga > p { flex:1 1 220px; margin:.4em 0; }
+    fieldset.pf { border:1px solid var(--border); border-radius:12px; padding:14px; margin:12px 0; }
+    fieldset.pf legend { font-weight:bold; padding:0 6px; }
+    #pf-lingua-box { margin:0 0 12px; }
+    [dir=rtl] .pf-badge { margin:2px 0 2px 4px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Salta al contenuto principale</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/" aria-label="Killa Records, homepage">
+        KILLA <span>RECORDS</span>
+      </a>
+
+      <nav aria-label="Navigazione principale">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/music">Music</a></li>
+          <li><a href="/games">Games</a></li>
+          <li><a href="/app">App</a></li>
+          <li><a href="/news">News</a></li>
+          <li><a href="/about">Chi siamo</a></li>
+          <li><a href="/contact">Contatti</a></li>
+          <li><a href="/en/" lang="en" hreflang="en">English</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto">
+    <div id="sp" class="container">
+      <section class="sp-hero" aria-labelledby="pf-titolo">
+        <p id="pf-lingua-box"><label for="pf-lingua" id="pf-lingua-l">Lingua della pagina:</label>
+          <select id="pf-lingua" class="lv-campo" style="width:auto">
+            <option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option><option value="ro" lang="ro">Română</option>
+          </select></p>
+        <h1 id="pf-titolo">Il mio profilo – Spiegamelo Lavoro</h1>
+        <p id="pf-intro">Per chi cerca lavoro: curriculum ed esperienze confermate dalle aziende. Per le aziende: una scheda verificata con filiali, annunci e il bollino «Azienda corretta». Gratis.</p>
+        <p><a id="pf-torna" href="/spiegamelo-lavoro">Torna a Spiegamelo Lavoro</a></p>
+        <p id="pf-stato" class="sp-muto" role="status" aria-live="polite"></p>
+      </section>
+      <div id="pf-app"><p class="sp-card">Caricamento…</p></div>
+      <p class="sp-avviso" id="pf-nota">Spiegamelo non dà voti alle persone: sui profili compaiono solo esperienze confermate dalle aziende o scritte dalla persona. Il bollino «Azienda corretta» si basa sugli annunci controllati e sulle risposte anonime dei lavoratori. Puoi cancellare il tuo profilo quando vuoi. <a href="/privacy#spiegamelo-profili">Privacy</a>.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="/">
+        KILLA <span>RECORDS</span>
+      </a>
+      <p>Diamo voce alla musica. Diamo vita alle idee.</p>
+      <p>© 2026 Killa Records. Tutti i diritti riservati.</p>
+      <a href="/contact">Contattaci</a>
+    </div>
+    <p><a href="/privacy">Privacy e cookie</a></p>
+    <p><a href="/termini">Termini d'uso e licenza</a></p>
+    <p><a href="https://whatsapp.com/channel/0029VbD8ArhJJhzdFghGyT3F" target="_blank" rel="noopener noreferrer">Canale WhatsApp<span class="sr-only"> (si apre in una nuova scheda)</span></a></p>
+    <nav class="social-footer" aria-label="Seguici sui social">
+      <p><strong>Seguici:</strong></p>
+      <ul>
+        <li><a href="https://www.facebook.com/profile.php?id=61596730835776" target="_blank" rel="noopener noreferrer">Facebook<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.instagram.com/killarecordsgames/" target="_blank" rel="noopener noreferrer">Instagram<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.tiktok.com/@killarecordsgames" target="_blank" rel="noopener noreferrer">TikTok<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+        <li><a href="https://www.youtube.com/@KillaRecordsGamesOfficial" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (si apre in una nuova scheda)</span></a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="/spiegamelo-profilo.js?v=1" defer></script>
+</body>
+</html>
