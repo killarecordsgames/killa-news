@@ -86,16 +86,16 @@ Deno.serve(async (req) => {
     await sbs.from("spiegamelo_stat").insert({ tipo: t, lingua: l, fonte: f });
     return new Response(JSON.stringify({ ok: true }), { headers: h });
   }
-  const prof = /^(esp_|avviso_)/.test(String(corpo.compito || ""));
-  const cerca = corpo.compito === "lavoro_cerca", pubblica = corpo.compito === "annuncio_pubblica", annuncio = corpo.compito === "annuncio", cv = corpo.compito === "cv";
-  if (cv && testo.replace(/\s/g, "").length < 5) return new Response(JSON.stringify({ errore: "Scrivi prima qualcosa." }), { status: 400, headers: h });
-  if (!segnala && !cerca && !pubblica && !cv && !prof && testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
-
   // messaggi tra lavoratori e aziende: limiti nel database, non per IP
   if (/^chat_/.test(String(corpo.compito || ""))) {
     const sbc = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
     return await chat(sbc, corpo as Record<string, unknown>, h, await utente(sbc, req));
   }
+
+  const prof = /^(esp_|avviso_)/.test(String(corpo.compito || ""));
+  const cerca = corpo.compito === "lavoro_cerca", pubblica = corpo.compito === "annuncio_pubblica", annuncio = corpo.compito === "annuncio", cv = corpo.compito === "cv";
+  if (cv && testo.replace(/\s/g, "").length < 5) return new Response(JSON.stringify({ errore: "Scrivi prima qualcosa." }), { status: 400, headers: h });
+  if (!segnala && !cerca && !pubblica && !cv && !prof && testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
 
   // limite di richieste per IP (solo hash, niente testo)
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
