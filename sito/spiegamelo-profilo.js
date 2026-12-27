@@ -19,6 +19,7 @@
       nuovaPassT: 'Scegli una nuova password', salvaPass: 'Salva la password', passSalvata: 'Password cambiata.',
       ciao: 'Sei entrato come', esci: 'Esci',
       sceltaT: 'Che profilo vuoi creare?', sceltaP: 'Puoi avere un solo tipo di profilo per account.', sonoPersona: 'Cerco lavoro', sonoAzienda: 'Sono un\'azienda',
+      dispT: 'Sei disponibile a lavorare?', dispSubito: 'Sì, subito', dispDal: 'Sì, da una certa data', dispNo: 'Non ancora: per ora creo solo il profilo', dispData: 'Disponibile dal (data):', dispErr: 'Scrivi da che data sei disponibile.', bSubito: 'Disponibile subito', bDal: 'Disponibile dal', bNo: 'Non disponibile per ora', candTutti: 'Mostra anche chi non è disponibile per ora',
       personaT: 'Il mio profilo da lavoratore', nome: 'Nome:', cognome: 'Cognome:', citta: 'Città dove vivi o cerchi lavoro:', cerca: 'Che lavoro cerchi?', telefono: 'Telefono (facoltativo):', presentazione: 'Due righe su di te (facoltativo):',
       visibilita: 'Chi può vedere il tuo profilo?', visPriv: 'Solo io', visAz: 'Le aziende verificate di Spiegamelo', visTutti: 'Le aziende verificate e chi ha il link', salva: 'Salva il profilo',
       cvT: 'Curriculum', cvSi: 'Curriculum collegato al profilo.', cvNo: 'Nessun curriculum collegato.', cvImporta: 'Importa il curriculum da questo dispositivo', cvCrea: 'Crea il curriculum', cvNiente: 'Su questo dispositivo non ho trovato un curriculum fatto con Spiegamelo.', cvImportato: 'Curriculum importato e salvato nel profilo.', cvTogli: 'Togli il curriculum dal profilo',
@@ -47,6 +48,7 @@
       nuovaPassT: 'Choose a new password', salvaPass: 'Save the password', passSalvata: 'Password changed.',
       ciao: 'Signed in as', esci: 'Sign out',
       sceltaT: 'Which profile do you want to create?', sceltaP: 'You can have only one type of profile per account.', sonoPersona: 'I am looking for a job', sonoAzienda: 'I am a company',
+      dispT: 'Are you available to work?', dispSubito: 'Yes, right away', dispDal: 'Yes, from a certain date', dispNo: 'Not yet: for now I only create the profile', dispData: 'Available from (date):', dispErr: 'Write the date you are available from.', bSubito: 'Available now', bDal: 'Available from', bNo: 'Not available for now', candTutti: 'Also show people not available for now',
       personaT: 'My worker profile', nome: 'First name:', cognome: 'Last name:', citta: 'City where you live or look for work:', cerca: 'What job are you looking for?', telefono: 'Phone (optional):', presentazione: 'A few words about you (optional):',
       visibilita: 'Who can see your profile?', visPriv: 'Only me', visAz: 'Verified companies on Spiegamelo', visTutti: 'Verified companies and anyone with the link', salva: 'Save the profile',
       cvT: 'CV', cvSi: 'CV linked to the profile.', cvNo: 'No CV linked.', cvImporta: 'Import the CV from this device', cvCrea: 'Create the CV', cvNiente: 'I found no CV made with Spiegamelo on this device.', cvImportato: 'CV imported and saved in the profile.', cvTogli: 'Remove the CV from the profile',
@@ -75,6 +77,7 @@
       nuovaPassT: 'اختر كلمة مرور جديدة', salvaPass: 'احفظ كلمة المرور', passSalvata: 'تم تغيير كلمة المرور.',
       ciao: 'دخلت باسم', esci: 'خروج',
       sceltaT: 'أي ملف تريد إنشاءه؟', sceltaP: 'يمكنك امتلاك نوع واحد فقط من الملفات لكل حساب.', sonoPersona: 'أبحث عن عمل', sonoAzienda: 'أنا شركة',
+      dispT: 'هل أنت متاح للعمل؟', dispSubito: 'نعم، فوراً', dispDal: 'نعم، من تاريخ معين', dispNo: 'ليس بعد: الآن أنشئ الملف فقط', dispData: 'متاح من (تاريخ):', dispErr: 'اكتب التاريخ الذي تصبح فيه متاحاً.', bSubito: 'متاح فوراً', bDal: 'متاح من', bNo: 'غير متاح حالياً', candTutti: 'أظهر أيضاً غير المتاحين حالياً',
       personaT: 'ملفي كعامل', nome: 'الاسم:', cognome: 'اللقب:', citta: 'المدينة التي تعيش أو تبحث عن عمل فيها:', cerca: 'ما العمل الذي تبحث عنه؟', telefono: 'الهاتف (اختياري):', presentazione: 'سطران عنك (اختياري):',
       visibilita: 'من يمكنه رؤية ملفك؟', visPriv: 'أنا فقط', visAz: 'الشركات الموثقة في Spiegamelo', visTutti: 'الشركات الموثقة ومن لديه الرابط', salva: 'احفظ الملف',
       cvT: 'السيرة الذاتية', cvSi: 'السيرة الذاتية مرتبطة بالملف.', cvNo: 'لا توجد سيرة ذاتية مرتبطة.', cvImporta: 'استورد السيرة الذاتية من هذا الجهاز', cvCrea: 'أنشئ السيرة الذاتية', cvNiente: 'لم أجد على هذا الجهاز سيرة ذاتية أُنشئت بـ Spiegamelo.', cvImportato: 'تم استيراد السيرة الذاتية وحفظها في الملف.', cvTogli: 'أزل السيرة الذاتية من الملف',
@@ -103,6 +106,7 @@
       nuovaPassT: 'Choisissez un nouveau mot de passe', salvaPass: 'Enregistrer le mot de passe', passSalvata: 'Mot de passe modifié.',
       ciao: 'Connecté en tant que', esci: 'Se déconnecter',
       sceltaT: 'Quel profil voulez-vous créer ?', sceltaP: 'Vous ne pouvez avoir qu\'un seul type de profil par compte.', sonoPersona: 'Je cherche un emploi', sonoAzienda: 'Je suis une entreprise',
+      dispT: 'Êtes-vous disponible pour travailler ?', dispSubito: 'Oui, tout de suite', dispDal: 'Oui, à partir d\'une date', dispNo: 'Pas encore : pour l\'instant je crée seulement le profil', dispData: 'Disponible à partir du (date) :', dispErr: 'Écrivez la date à partir de laquelle vous êtes disponible.', bSubito: 'Disponible tout de suite', bDal: 'Disponible à partir du', bNo: 'Pas disponible pour l\'instant', candTutti: 'Afficher aussi les personnes pas disponibles pour l\'instant',
       personaT: 'Mon profil de travailleur', nome: 'Prénom :', cognome: 'Nom :', citta: 'Ville où vous vivez ou cherchez un emploi :', cerca: 'Quel emploi cherchez-vous ?', telefono: 'Téléphone (facultatif) :', presentazione: 'Quelques mots sur vous (facultatif) :',
       visibilita: 'Qui peut voir votre profil ?', visPriv: 'Moi seulement', visAz: 'Les entreprises vérifiées de Spiegamelo', visTutti: 'Les entreprises vérifiées et toute personne ayant le lien', salva: 'Enregistrer le profil',
       cvT: 'CV', cvSi: 'CV lié au profil.', cvNo: 'Aucun CV lié.', cvImporta: 'Importer le CV depuis cet appareil', cvCrea: 'Créer le CV', cvNiente: 'Je n\'ai pas trouvé de CV fait avec Spiegamelo sur cet appareil.', cvImportato: 'CV importé et enregistré dans le profil.', cvTogli: 'Retirer le CV du profil',
@@ -131,6 +135,7 @@
       nuovaPassT: 'Alege o parolă nouă', salvaPass: 'Salvează parola', passSalvata: 'Parola a fost schimbată.',
       ciao: 'Ai intrat ca', esci: 'Ieși',
       sceltaT: 'Ce profil vrei să creezi?', sceltaP: 'Poți avea un singur tip de profil pe cont.', sonoPersona: 'Caut de lucru', sonoAzienda: 'Sunt o firmă',
+      dispT: 'Ești disponibil să lucrezi?', dispSubito: 'Da, imediat', dispDal: 'Da, de la o anumită dată', dispNo: 'Încă nu: deocamdată doar creez profilul', dispData: 'Disponibil de la (data):', dispErr: 'Scrie de la ce dată ești disponibil.', bSubito: 'Disponibil imediat', bDal: 'Disponibil de la', bNo: 'Indisponibil deocamdată', candTutti: 'Arată și persoanele indisponibile deocamdată',
       personaT: 'Profilul meu de lucrător', nome: 'Prenume:', cognome: 'Nume:', citta: 'Orașul unde locuiești sau cauți de lucru:', cerca: 'Ce loc de muncă cauți?', telefono: 'Telefon (opțional):', presentazione: 'Câteva rânduri despre tine (opțional):',
       visibilita: 'Cine îți poate vedea profilul?', visPriv: 'Doar eu', visAz: 'Firmele verificate de pe Spiegamelo', visTutti: 'Firmele verificate și oricine are linkul', salva: 'Salvează profilul',
       cvT: 'CV', cvSi: 'CV legat de profil.', cvNo: 'Niciun CV legat.', cvImporta: 'Importă CV-ul de pe acest dispozitiv', cvCrea: 'Creează CV-ul', cvNiente: 'Nu am găsit pe acest dispozitiv un CV făcut cu Spiegamelo.', cvImportato: 'CV importat și salvat în profil.', cvTogli: 'Scoate CV-ul din profil',
@@ -284,6 +289,7 @@
   }
 
   // ---------- Persona ----------
+  function badgeDisp(p) { var d = p.disponibilita || 'subito'; return d === 'subito' ? '<span class="pf-badge pf-ok">' + esc(t('bSubito')) + '</span>' : d === 'dal' ? '<span class="pf-badge pf-att">' + esc(t('bDal')) + ' ' + esc(data(p.disponibile_dal)) + '</span>' : '<span class="pf-badge pf-dich">' + esc(t('bNo')) + '</span>'; }
   function badge(st) { return { confermata: '<span class="pf-badge pf-ok">✔ ' + esc(t('stConf')) + '</span>', dichiarata: '<span class="pf-badge pf-dich">✎ ' + esc(t('stDich')) + '</span>', in_attesa: '<span class="pf-badge pf-att">⏳ ' + esc(t('stAtt')) + '</span>', rifiutata: '<span class="pf-badge pf-no">✖ ' + esc(t('stRif')) + '</span>' }[st] || ''; }
   function vistaPersona() {
     var p = S.persona;
@@ -291,6 +297,8 @@
       campo('pe-nome', t('nome'), p.nome, 'type="text" autocomplete="given-name" required') + campo('pe-cogn', t('cognome'), p.cognome, 'type="text" autocomplete="family-name" required') + '</div><div class="pf-riga">' +
       campo('pe-citta', t('citta'), p.citta, 'type="text" autocomplete="address-level2"') + campo('pe-cerca', t('cerca'), p.cerca) + '</div>' +
       campo('pe-tel', t('telefono'), p.telefono, 'type="tel" autocomplete="tel"') + area('pe-pres', t('presentazione'), p.presentazione) +
+      '<fieldset class="pf"><legend>' + esc(t('dispT')) + '</legend>' + [['subito', 'dispSubito'], ['dal', 'dispDal'], ['no', 'dispNo']].map(function (v) { return '<p><label><input type="radio" name="pe-disp" value="' + v[0] + '"' + ((p.disponibilita || 'subito') === v[0] ? ' checked' : '') + '> ' + esc(t(v[1])) + '</label></p>'; }).join('') +
+        '<p id="pe-dal-box"' + (p.disponibilita === 'dal' ? '' : ' hidden') + '><label for="pe-dal">' + esc(t('dispData')) + '</label><br><input id="pe-dal" class="lv-campo" type="date" value="' + esc(p.disponibile_dal || '') + '"></p></fieldset>' +
       '<fieldset class="pf"><legend>' + esc(t('visibilita')) + '</legend>' + [['privato', 'visPriv'], ['aziende', 'visAz'], ['tutti', 'visTutti']].map(function (v) { return '<p><label><input type="radio" name="pe-vis" value="' + v[0] + '"' + (p.visibilita === v[0] ? ' checked' : '') + '> ' + esc(t(v[1])) + '</label></p>'; }).join('') + '</fieldset>' +
       '<button type="submit" class="sp-btn">' + esc(t('salva')) + '</button><p id="st-pe" aria-live="polite"></p></form></section>';
     if (!p._nuova) {
@@ -315,13 +323,16 @@
     $('f-pe').addEventListener('submit', async function (e) {
       e.preventDefault(); var st = $('st-pe');
       var v = document.querySelector('input[name=pe-vis]:checked');
-      var rec = { user_id: S.utente.id, nome: $('pe-nome').value.trim().slice(0, 60), cognome: $('pe-cogn').value.trim().slice(0, 60), citta: $('pe-citta').value.trim().slice(0, 80), cerca: $('pe-cerca').value.trim().slice(0, 120), telefono: $('pe-tel').value.trim().slice(0, 30), presentazione: $('pe-pres').value.trim().slice(0, 800), visibilita: v ? v.value : 'aziende', lingua: LANG, aggiornato: new Date().toISOString() };
+      var dv = document.querySelector('input[name=pe-disp]:checked'), disp = dv ? dv.value : 'subito';
+      if (disp === 'dal' && !$('pe-dal').value) { st.textContent = t('dispErr'); $('pe-dal').focus(); return; }
+      var rec = { disponibilita: disp, disponibile_dal: disp === 'dal' ? $('pe-dal').value : null, user_id: S.utente.id, nome: $('pe-nome').value.trim().slice(0, 60), cognome: $('pe-cogn').value.trim().slice(0, 60), citta: $('pe-citta').value.trim().slice(0, 80), cerca: $('pe-cerca').value.trim().slice(0, 120), telefono: $('pe-tel').value.trim().slice(0, 30), presentazione: $('pe-pres').value.trim().slice(0, 800), visibilita: v ? v.value : 'aziende', lingua: LANG, aggiornato: new Date().toISOString() };
       if (!rec.nome || !rec.cognome) { st.textContent = t('nome') + ' ' + t('cognome'); return; }
       var r = await client.from('sl_persone').upsert(rec);
       if (r.error) { st.textContent = t('errore'); return; }
       var nuova = S.persona._nuova; await carica();
       if (nuova) { vistaPersona(); stato(t('salvato')); focusH('cv-h'); } else st.textContent = t('salvato');
     });
+    document.querySelectorAll('input[name=pe-disp]').forEach(function (r) { r.addEventListener('change', function () { $('pe-dal-box').hidden = r.value !== 'dal' || !r.checked; }); });
     if (p._nuova) { focusH('pe-h'); return; }
     $('b-cv').addEventListener('click', async function () {
       var cv = null; try { cv = JSON.parse(localStorage.getItem('spiegamelo-cv') || 'null'); } catch (e) {}
@@ -381,7 +392,7 @@
         '<form id="f-fi"><div class="pf-riga">' + campo('fi-i', t('indirizzo'), '', 'type="text" autocomplete="street-address"') + campo('fi-c', t('citta'), '', 'type="text" autocomplete="address-level2"') + campo('fi-p', t('provincia'), '', 'type="text" maxlength="2"') + '</div><button type="submit" class="sp-btn">' + esc(t('aggFil')) + '</button><p id="st-fi" aria-live="polite"></p></form></section>';
       h += '<section class="sp-card" aria-labelledby="pu-h"><h2 id="pu-h">' + esc(t('schedaT')) + '</h2>' + (a.verificata ? '<p><a href="/spiegamelo-profilo?azienda=' + a.id + '">' + esc(t('apriScheda')) + '</a></p>' : '<p class="sp-muto">' + esc(t('daVerificare')) + '</p>') +
         '<p class="sp-muto">' + esc(t('pubblicaP')) + '</p><p><a class="sp-btn" href="/spiegamelo-lavoro#lv-h-aziende">' + esc(t('pubblica')) + '</a></p></section>';
-      h += '<section class="sp-card" aria-labelledby="cd-h"><h2 id="cd-h">' + esc(t('candT')) + '</h2>' + (a.verificata ? '<p class="sp-muto">' + esc(t('candP')) + '</p><form id="f-cd"><div class="pf-riga">' + campo('cd-c', t('candCosa'), '') + campo('cd-d', t('candDove'), '') + '</div><button type="submit" class="sp-btn">' + esc(t('cerca2')) + '</button></form><div id="cd-out" aria-live="polite"></div>' : '<p>' + esc(t('candSolo')) + '</p>') + '</section>';
+      h += '<section class="sp-card" aria-labelledby="cd-h"><h2 id="cd-h">' + esc(t('candT')) + '</h2>' + (a.verificata ? '<p class="sp-muto">' + esc(t('candP')) + '</p><form id="f-cd"><div class="pf-riga">' + campo('cd-c', t('candCosa'), '') + campo('cd-d', t('candDove'), '') + '</div><p><label><input type="checkbox" id="cd-tutti"> ' + esc(t('candTutti')) + '</label></p><button type="submit" class="sp-btn">' + esc(t('cerca2')) + '</button></form><div id="cd-out" aria-live="polite"></div>' : '<p>' + esc(t('candSolo')) + '</p>') + '</section>';
       h += sezCancella();
     }
     app().innerHTML = h; collegaEsci();
@@ -411,12 +422,12 @@
     };
     if ($('f-cd')) $('f-cd').addEventListener('submit', async function (e) {
       e.preventDefault(); var out = $('cd-out'); out.textContent = t('attendi');
-      var r = await client.rpc('sl_cerca_persone', { p_cosa: $('cd-c').value.trim(), p_dove: $('cd-d').value.trim() });
+      var r = await client.rpc('sl_cerca_persone', { p_cosa: $('cd-c').value.trim(), p_dove: $('cd-d').value.trim(), p_tutti: $('cd-tutti').checked });
       var d = r.data || {};
       if (r.error || d.errore) { out.textContent = d.errore || t('errore'); return; }
       if (!d.persone.length) { out.textContent = t('candNessuno'); return; }
       out.innerHTML = '<ul class="pf-lista">' + d.persone.map(function (p) {
-        return '<li><h3 translate="no">' + esc(p.nome + ' ' + p.cognome) + '</h3><p translate="no">' + esc([p.cerca, p.citta].filter(Boolean).join(' – ')) + '</p>' + (p.presentazione ? '<p translate="no">' + esc(p.presentazione) + '</p>' : '') +
+        return '<li><h3 translate="no">' + esc(p.nome + ' ' + p.cognome) + '</h3><p>' + badgeDisp(p) + '</p><p translate="no">' + esc([p.cerca, p.citta].filter(Boolean).join(' – ')) + '</p>' + (p.presentazione ? '<p translate="no">' + esc(p.presentazione) + '</p>' : '') +
           (p.esperienze.length ? '<ul>' + p.esperienze.map(function (x) { return '<li translate="no">' + esc(x.ruolo + ' – ' + x.azienda) + ' ' + badge(x.stato) + '</li>'; }).join('') + '</ul>' : '') +
           '<p><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' + (p.telefono ? ' · <a href="tel:' + esc(p.telefono.replace(/\s/g, '')) + '">' + esc(p.telefono) + '</a>' : '') + '</p></li>';
       }).join('') + '</ul>';
