@@ -19,6 +19,7 @@
       nuovaPassT: 'Scegli una nuova password', salvaPass: 'Salva la password', passSalvata: 'Password cambiata.',
       ciao: 'Sei entrato come', esci: 'Esci',
       sceltaT: 'Che profilo vuoi creare?', sceltaP: 'Puoi avere un solo tipo di profilo per account.', sonoPersona: 'Cerco lavoro', sonoAzienda: 'Sono un\'azienda',
+      nascT: 'Data di nascita:', nascAiuto: 'Serve per sapere se hai l\'età per lavorare. Le aziende non la vedono: vedono solo se sei minorenne.', nascErr: 'Scrivi la tua data di nascita.', etaErr: 'Per creare il profilo devi avere almeno 15 anni.', eta15: 'Hai 15 anni: puoi preparare il profilo, ma per ora lo vedi solo tu. Potrai mostrarlo alle aziende quando compi 16 anni, l\'età minima per lavorare in Italia.', etaMin: 'Sei minorenne: il profilo lo possono vedere solo le aziende verificate, non chi ha il link.', bMin: 'Minorenne',
       dispT: 'Sei disponibile a lavorare?', dispSubito: 'Sì, subito', dispDal: 'Sì, da una certa data', dispNo: 'Non ancora: per ora creo solo il profilo', dispData: 'Disponibile dal (data):', dispErr: 'Scrivi da che data sei disponibile.', bSubito: 'Disponibile subito', bDal: 'Disponibile dal', bNo: 'Non disponibile per ora', candTutti: 'Mostra anche chi non è disponibile per ora',
       personaT: 'Il mio profilo da lavoratore', nome: 'Nome:', cognome: 'Cognome:', citta: 'Città dove vivi o cerchi lavoro:', cerca: 'Che lavoro cerchi?', telefono: 'Telefono (facoltativo):', presentazione: 'Due righe su di te (facoltativo):',
       visibilita: 'Chi può vedere il tuo profilo?', visPriv: 'Solo io', visAz: 'Le aziende verificate di Spiegamelo', visTutti: 'Le aziende verificate e chi ha il link', salva: 'Salva il profilo',
@@ -48,6 +49,7 @@
       nuovaPassT: 'Choose a new password', salvaPass: 'Save the password', passSalvata: 'Password changed.',
       ciao: 'Signed in as', esci: 'Sign out',
       sceltaT: 'Which profile do you want to create?', sceltaP: 'You can have only one type of profile per account.', sonoPersona: 'I am looking for a job', sonoAzienda: 'I am a company',
+      nascT: 'Date of birth:', nascAiuto: 'We need it to know if you are old enough to work. Companies do not see it: they only see if you are under 18.', nascErr: 'Write your date of birth.', etaErr: 'You must be at least 15 to create a profile.', eta15: 'You are 15: you can prepare your profile, but for now only you can see it. You can show it to companies when you turn 16, the minimum working age in Italy.', etaMin: 'You are under 18: only verified companies can see your profile, not people with the link.', bMin: 'Under 18',
       dispT: 'Are you available to work?', dispSubito: 'Yes, right away', dispDal: 'Yes, from a certain date', dispNo: 'Not yet: for now I only create the profile', dispData: 'Available from (date):', dispErr: 'Write the date you are available from.', bSubito: 'Available now', bDal: 'Available from', bNo: 'Not available for now', candTutti: 'Also show people not available for now',
       personaT: 'My worker profile', nome: 'First name:', cognome: 'Last name:', citta: 'City where you live or look for work:', cerca: 'What job are you looking for?', telefono: 'Phone (optional):', presentazione: 'A few words about you (optional):',
       visibilita: 'Who can see your profile?', visPriv: 'Only me', visAz: 'Verified companies on Spiegamelo', visTutti: 'Verified companies and anyone with the link', salva: 'Save the profile',
@@ -77,6 +79,7 @@
       nuovaPassT: 'اختر كلمة مرور جديدة', salvaPass: 'احفظ كلمة المرور', passSalvata: 'تم تغيير كلمة المرور.',
       ciao: 'دخلت باسم', esci: 'خروج',
       sceltaT: 'أي ملف تريد إنشاءه؟', sceltaP: 'يمكنك امتلاك نوع واحد فقط من الملفات لكل حساب.', sonoPersona: 'أبحث عن عمل', sonoAzienda: 'أنا شركة',
+      nascT: 'تاريخ الميلاد:', nascAiuto: 'نحتاجه لمعرفة إن كان عمرك يسمح بالعمل. الشركات لا تراه: ترى فقط إن كنت قاصراً.', nascErr: 'اكتب تاريخ ميلادك.', etaErr: 'لإنشاء الملف يجب أن يكون عمرك 15 سنة على الأقل.', eta15: 'عمرك 15 سنة: يمكنك تحضير ملفك، لكن الآن تراه أنت فقط. يمكنك إظهاره للشركات عندما تبلغ 16 سنة، وهو الحد الأدنى لسن العمل في إيطاليا.', etaMin: 'أنت قاصر: يمكن للشركات الموثقة فقط رؤية ملفك، وليس من لديه الرابط.', bMin: 'قاصر',
       dispT: 'هل أنت متاح للعمل؟', dispSubito: 'نعم، فوراً', dispDal: 'نعم، من تاريخ معين', dispNo: 'ليس بعد: الآن أنشئ الملف فقط', dispData: 'متاح من (تاريخ):', dispErr: 'اكتب التاريخ الذي تصبح فيه متاحاً.', bSubito: 'متاح فوراً', bDal: 'متاح من', bNo: 'غير متاح حالياً', candTutti: 'أظهر أيضاً غير المتاحين حالياً',
       personaT: 'ملفي كعامل', nome: 'الاسم:', cognome: 'اللقب:', citta: 'المدينة التي تعيش أو تبحث عن عمل فيها:', cerca: 'ما العمل الذي تبحث عنه؟', telefono: 'الهاتف (اختياري):', presentazione: 'سطران عنك (اختياري):',
       visibilita: 'من يمكنه رؤية ملفك؟', visPriv: 'أنا فقط', visAz: 'الشركات الموثقة في Spiegamelo', visTutti: 'الشركات الموثقة ومن لديه الرابط', salva: 'احفظ الملف',
@@ -106,6 +109,7 @@
       nuovaPassT: 'Choisissez un nouveau mot de passe', salvaPass: 'Enregistrer le mot de passe', passSalvata: 'Mot de passe modifié.',
       ciao: 'Connecté en tant que', esci: 'Se déconnecter',
       sceltaT: 'Quel profil voulez-vous créer ?', sceltaP: 'Vous ne pouvez avoir qu\'un seul type de profil par compte.', sonoPersona: 'Je cherche un emploi', sonoAzienda: 'Je suis une entreprise',
+      nascT: 'Date de naissance :', nascAiuto: 'Elle sert à savoir si vous avez l\'âge de travailler. Les entreprises ne la voient pas : elles voient seulement si vous êtes mineur.', nascErr: 'Écrivez votre date de naissance.', etaErr: 'Il faut avoir au moins 15 ans pour créer un profil.', eta15: 'Vous avez 15 ans : vous pouvez préparer votre profil, mais pour l\'instant vous seul le voyez. Vous pourrez le montrer aux entreprises à 16 ans, l\'âge minimum pour travailler en Italie.', etaMin: 'Vous êtes mineur : seules les entreprises vérifiées peuvent voir votre profil, pas les personnes ayant le lien.', bMin: 'Mineur',
       dispT: 'Êtes-vous disponible pour travailler ?', dispSubito: 'Oui, tout de suite', dispDal: 'Oui, à partir d\'une date', dispNo: 'Pas encore : pour l\'instant je crée seulement le profil', dispData: 'Disponible à partir du (date) :', dispErr: 'Écrivez la date à partir de laquelle vous êtes disponible.', bSubito: 'Disponible tout de suite', bDal: 'Disponible à partir du', bNo: 'Pas disponible pour l\'instant', candTutti: 'Afficher aussi les personnes pas disponibles pour l\'instant',
       personaT: 'Mon profil de travailleur', nome: 'Prénom :', cognome: 'Nom :', citta: 'Ville où vous vivez ou cherchez un emploi :', cerca: 'Quel emploi cherchez-vous ?', telefono: 'Téléphone (facultatif) :', presentazione: 'Quelques mots sur vous (facultatif) :',
       visibilita: 'Qui peut voir votre profil ?', visPriv: 'Moi seulement', visAz: 'Les entreprises vérifiées de Spiegamelo', visTutti: 'Les entreprises vérifiées et toute personne ayant le lien', salva: 'Enregistrer le profil',
@@ -135,6 +139,7 @@
       nuovaPassT: 'Alege o parolă nouă', salvaPass: 'Salvează parola', passSalvata: 'Parola a fost schimbată.',
       ciao: 'Ai intrat ca', esci: 'Ieși',
       sceltaT: 'Ce profil vrei să creezi?', sceltaP: 'Poți avea un singur tip de profil pe cont.', sonoPersona: 'Caut de lucru', sonoAzienda: 'Sunt o firmă',
+      nascT: 'Data nașterii:', nascAiuto: 'Ne trebuie ca să știm dacă ai vârsta pentru a lucra. Firmele nu o văd: văd doar dacă ești minor.', nascErr: 'Scrie data nașterii.', etaErr: 'Pentru a crea profilul trebuie să ai cel puțin 15 ani.', eta15: 'Ai 15 ani: îți poți pregăti profilul, dar deocamdată îl vezi doar tu. Îl vei putea arăta firmelor când împlinești 16 ani, vârsta minimă de muncă în Italia.', etaMin: 'Ești minor: profilul îl pot vedea doar firmele verificate, nu cei care au linkul.', bMin: 'Minor',
       dispT: 'Ești disponibil să lucrezi?', dispSubito: 'Da, imediat', dispDal: 'Da, de la o anumită dată', dispNo: 'Încă nu: deocamdată doar creez profilul', dispData: 'Disponibil de la (data):', dispErr: 'Scrie de la ce dată ești disponibil.', bSubito: 'Disponibil imediat', bDal: 'Disponibil de la', bNo: 'Indisponibil deocamdată', candTutti: 'Arată și persoanele indisponibile deocamdată',
       personaT: 'Profilul meu de lucrător', nome: 'Prenume:', cognome: 'Nume:', citta: 'Orașul unde locuiești sau cauți de lucru:', cerca: 'Ce loc de muncă cauți?', telefono: 'Telefon (opțional):', presentazione: 'Câteva rânduri despre tine (opțional):',
       visibilita: 'Cine îți poate vedea profilul?', visPriv: 'Doar eu', visAz: 'Firmele verificate de pe Spiegamelo', visTutti: 'Firmele verificate și oricine are linkul', salva: 'Salvează profilul',
@@ -289,6 +294,7 @@
   }
 
   // ---------- Persona ----------
+  function eta(d) { if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return null; var n = new Date(d + 'T00:00:00'), o = new Date(); if (isNaN(n) || n > o) return null; var a = o.getFullYear() - n.getFullYear(); if (o.getMonth() < n.getMonth() || (o.getMonth() === n.getMonth() && o.getDate() < n.getDate())) a--; return a; }
   function badgeDisp(p) { var d = p.disponibilita || 'subito'; return d === 'subito' ? '<span class="pf-badge pf-ok">' + esc(t('bSubito')) + '</span>' : d === 'dal' ? '<span class="pf-badge pf-att">' + esc(t('bDal')) + ' ' + esc(data(p.disponibile_dal)) + '</span>' : '<span class="pf-badge pf-dich">' + esc(t('bNo')) + '</span>'; }
   function badge(st) { return { confermata: '<span class="pf-badge pf-ok">✔ ' + esc(t('stConf')) + '</span>', dichiarata: '<span class="pf-badge pf-dich">✎ ' + esc(t('stDich')) + '</span>', in_attesa: '<span class="pf-badge pf-att">⏳ ' + esc(t('stAtt')) + '</span>', rifiutata: '<span class="pf-badge pf-no">✖ ' + esc(t('stRif')) + '</span>' }[st] || ''; }
   function vistaPersona() {
@@ -296,6 +302,7 @@
     var h = testaUtente() + '<section class="sp-card" aria-labelledby="pe-h"><h2 id="pe-h">' + esc(t('personaT')) + '</h2><form id="f-pe"><div class="pf-riga">' +
       campo('pe-nome', t('nome'), p.nome, 'type="text" autocomplete="given-name" required') + campo('pe-cogn', t('cognome'), p.cognome, 'type="text" autocomplete="family-name" required') + '</div><div class="pf-riga">' +
       campo('pe-citta', t('citta'), p.citta, 'type="text" autocomplete="address-level2"') + campo('pe-cerca', t('cerca'), p.cerca) + '</div>' +
+      '<p><label for="pe-nasc">' + esc(t('nascT')) + '</label><br><input id="pe-nasc" class="lv-campo" type="date" required aria-describedby="pe-nasc-aiuto pe-eta" autocomplete="bday" value="' + esc(p.nascita || '') + '"></p><p id="pe-nasc-aiuto" class="sp-muto">' + esc(t('nascAiuto')) + '</p><p id="pe-eta" class="sp-avviso" hidden></p>' +
       campo('pe-tel', t('telefono'), p.telefono, 'type="tel" autocomplete="tel"') + area('pe-pres', t('presentazione'), p.presentazione) +
       '<fieldset class="pf"><legend>' + esc(t('dispT')) + '</legend>' + [['subito', 'dispSubito'], ['dal', 'dispDal'], ['no', 'dispNo']].map(function (v) { return '<p><label><input type="radio" name="pe-disp" value="' + v[0] + '"' + ((p.disponibilita || 'subito') === v[0] ? ' checked' : '') + '> ' + esc(t(v[1])) + '</label></p>'; }).join('') +
         '<p id="pe-dal-box"' + (p.disponibilita === 'dal' ? '' : ' hidden') + '><label for="pe-dal">' + esc(t('dispData')) + '</label><br><input id="pe-dal" class="lv-campo" type="date" value="' + esc(p.disponibile_dal || '') + '"></p></fieldset>' +
@@ -326,12 +333,27 @@
       var dv = document.querySelector('input[name=pe-disp]:checked'), disp = dv ? dv.value : 'subito';
       if (disp === 'dal' && !$('pe-dal').value) { st.textContent = t('dispErr'); $('pe-dal').focus(); return; }
       var rec = { disponibilita: disp, disponibile_dal: disp === 'dal' ? $('pe-dal').value : null, user_id: S.utente.id, nome: $('pe-nome').value.trim().slice(0, 60), cognome: $('pe-cogn').value.trim().slice(0, 60), citta: $('pe-citta').value.trim().slice(0, 80), cerca: $('pe-cerca').value.trim().slice(0, 120), telefono: $('pe-tel').value.trim().slice(0, 30), presentazione: $('pe-pres').value.trim().slice(0, 800), visibilita: v ? v.value : 'aziende', lingua: LANG, aggiornato: new Date().toISOString() };
+      var et = eta($('pe-nasc').value);
+      if (et == null) { st.textContent = t('nascErr'); $('pe-nasc').focus(); return; }
+      if (et < 15) { st.textContent = t('etaErr'); $('pe-nasc').focus(); return; }
+      rec.nascita = $('pe-nasc').value;
+      if (et < 16) rec.visibilita = 'privato'; else if (et < 18 && rec.visibilita === 'tutti') rec.visibilita = 'aziende';
       if (!rec.nome || !rec.cognome) { st.textContent = t('nome') + ' ' + t('cognome'); return; }
       var r = await client.from('sl_persone').upsert(rec);
       if (r.error) { st.textContent = t('errore'); return; }
       var nuova = S.persona._nuova; await carica();
       if (nuova) { vistaPersona(); stato(t('salvato')); focusH('cv-h'); } else st.textContent = t('salvato');
     });
+    function aggEta() {
+      var et = eta($('pe-nasc').value), box = $('pe-eta');
+      document.querySelectorAll('input[name=pe-vis]').forEach(function (r) {
+        var no = et != null && ((et < 16 && r.value !== 'privato') || (et < 18 && r.value === 'tutti'));
+        r.disabled = no; if (no && r.checked) { r.checked = false; var alt = document.querySelector('input[name=pe-vis][value=' + (et < 16 ? 'privato' : 'aziende') + ']'); if (alt) alt.checked = true; }
+      });
+      var msg = et == null ? '' : et < 15 ? t('etaErr') : et < 16 ? t('eta15') : et < 18 ? t('etaMin') : '';
+      box.textContent = msg; box.hidden = !msg;
+    }
+    $('pe-nasc').addEventListener('change', aggEta); aggEta();
     document.querySelectorAll('input[name=pe-disp]').forEach(function (r) { r.addEventListener('change', function () { $('pe-dal-box').hidden = r.value !== 'dal' || !r.checked; }); });
     if (p._nuova) { focusH('pe-h'); return; }
     $('b-cv').addEventListener('click', async function () {
@@ -427,7 +449,7 @@
       if (r.error || d.errore) { out.textContent = d.errore || t('errore'); return; }
       if (!d.persone.length) { out.textContent = t('candNessuno'); return; }
       out.innerHTML = '<ul class="pf-lista">' + d.persone.map(function (p) {
-        return '<li><h3 translate="no">' + esc(p.nome + ' ' + p.cognome) + '</h3><p>' + badgeDisp(p) + '</p><p translate="no">' + esc([p.cerca, p.citta].filter(Boolean).join(' – ')) + '</p>' + (p.presentazione ? '<p translate="no">' + esc(p.presentazione) + '</p>' : '') +
+        return '<li><h3 translate="no">' + esc(p.nome + ' ' + p.cognome) + '</h3><p>' + badgeDisp(p) + (p.minorenne ? ' <span class="pf-badge pf-att">' + esc(t('bMin')) + '</span>' : '') + '</p><p translate="no">' + esc([p.cerca, p.citta].filter(Boolean).join(' – ')) + '</p>' + (p.presentazione ? '<p translate="no">' + esc(p.presentazione) + '</p>' : '') +
           (p.esperienze.length ? '<ul>' + p.esperienze.map(function (x) { return '<li translate="no">' + esc(x.ruolo + ' – ' + x.azienda) + ' ' + badge(x.stato) + '</li>'; }).join('') + '</ul>' : '') +
           '<p><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' + (p.telefono ? ' · <a href="tel:' + esc(p.telefono.replace(/\s/g, '')) + '">' + esc(p.telefono) + '</a>' : '') + '</p></li>';
       }).join('') + '</ul>';

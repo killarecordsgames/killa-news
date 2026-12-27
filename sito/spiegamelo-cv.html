@@ -101,17 +101,26 @@
       <section class="sp-hero" aria-labelledby="cv-titolo">
         <h1 id="cv-titolo" tabindex="-1">Crea il tuo curriculum</h1>
         <p>Rispondi alle domande, una sezione alla volta, e scarica il curriculum in PDF o in Word. Funziona anche con NVDA e gli altri lettori di schermo. È gratis.</p>
+        <p>Sei uno studente o cerchi il primo lavoro? Scegli «Sono uno studente» qui sotto: il curriculum mette prima la scuola e ti aiuta a raccontare tirocini, lavoretti, volontariato e sport.</p>
         <p>I tuoi dati restano su questo dispositivo: li salviamo solo nel tuo browser, così puoi tornare a finire dopo. Non li vediamo noi.</p>
         <p><a href="/spiegamelo-lavoro">Torna a Spiegamelo Lavoro (cerca lavoro e controlla gli annunci)</a></p>
         <p id="lv-stato" class="sp-muto" role="status" aria-live="polite"></p>
       </section>
 
       <form id="cv-form" novalidate>
+        <section class="sp-card" aria-labelledby="cv-h0">
+          <h2 id="cv-h0">Per chi è il curriculum?</h2>
+          <fieldset class="cv-blocco"><legend>Scegli una risposta</legend>
+            <p><label><input type="radio" name="cv-modo" value="lavoro" checked> Lavoro o ho già lavorato</label></p>
+            <p><label><input type="radio" name="cv-modo" value="studente"> Sono uno studente o cerco il primo lavoro</label></p>
+          </fieldset>
+        </section>
+
         <section class="sp-card" aria-labelledby="cv-h1">
           <h2 id="cv-h1">1. I tuoi dati</h2>
           <div class="cv-riga">
             <p><label for="cv-nome">Nome e cognome:</label><br><input id="cv-nome" name="nome" class="lv-campo" autocomplete="name"></p>
-            <p><label for="cv-titolo-prof">Che lavoro fai o cerchi (facoltativo):</label><br><input id="cv-titolo-prof" name="titolo" class="lv-campo" placeholder="per esempio: Barista, Magazziniere, Operatore socio-sanitario"></p>
+            <p><label for="cv-titolo-prof" id="cv-titolo-lab">Che lavoro fai o cerchi (facoltativo):</label><br><input id="cv-titolo-prof" name="titolo" class="lv-campo" placeholder="per esempio: Barista, Magazziniere, Operatore socio-sanitario"></p>
           </div>
           <div class="cv-riga">
             <p><label for="cv-citta">Città dove vivi:</label><br><input id="cv-citta" name="citta" class="lv-campo" autocomplete="address-level2"></p>
@@ -135,18 +144,20 @@
           <p><button type="button" class="sp-btn sec" data-ia="profilo" data-campo="cv-profilo">Migliora il profilo con l'IA</button></p>
         </section>
 
-        <section class="sp-card" aria-labelledby="cv-h3">
+        <section class="sp-card" aria-labelledby="cv-h3" id="cv-sez-esp">
           <h2 id="cv-h3">3. Esperienze di lavoro</h2>
-          <p class="sp-muto cv-aiuto">Metti per primo il lavoro più recente. Valgono anche lavori brevi, stagionali, volontariato e tirocini.</p>
+          <p class="sp-muto cv-aiuto" id="cv-esp-aiuto">Metti per primo il lavoro più recente. Valgono anche lavori brevi, stagionali, volontariato e tirocini.</p>
           <div id="cv-esperienze"></div>
           <p><button type="button" class="sp-btn sec" id="cv-add-esp">Aggiungi un'esperienza di lavoro</button></p>
         </section>
 
-        <section class="sp-card" aria-labelledby="cv-h4">
+        <section class="sp-card" aria-labelledby="cv-h4" id="cv-sez-stu">
           <h2 id="cv-h4">4. Studi e corsi</h2>
           <p class="sp-muto cv-aiuto">Scuole, diplomi, lauree, corsi di formazione e attestati (per esempio HACCP, sicurezza sul lavoro, corso di italiano).</p>
           <div id="cv-studi"></div>
           <p><button type="button" class="sp-btn sec" id="cv-add-stu">Aggiungi uno studio o un corso</button></p>
+          <p><label for="cv-certificati">Certificati e attestati (facoltativo, uno per riga):</label></p>
+          <textarea id="cv-certificati" name="certificati" class="lv-campo" rows="3" placeholder="per esempio: Inglese Cambridge B1 (PET), ICDL, Attestato HACCP, Corso di primo soccorso, Brevetto di nuoto"></textarea>
         </section>
 
         <section class="sp-card" aria-labelledby="cv-h5">
@@ -159,6 +170,7 @@
           <h2 id="cv-h6">6. Cosa sai fare e disponibilità</h2>
           <p><label for="cv-competenze">Competenze, separate da virgole:</label></p>
           <textarea id="cv-competenze" name="competenze" class="lv-campo" rows="3" placeholder="per esempio: preparazione caffè, uso della cassa, lavoro di squadra, Word ed Excel"></textarea>
+          <p><label for="cv-comp-pronte">Competenze pronte da aggiungere (facoltativo):</label><br><select id="cv-comp-pronte" class="lv-campo"><option value="">Scegli una competenza da aggiungere</option></select></p>
           <p><button type="button" class="sp-btn sec" data-ia="competenze" data-campo="cv-competenze">Migliora le competenze con l'IA</button></p>
           <fieldset class="cv-blocco">
             <legend>Per il formato europeo (facoltativo)</legend>
@@ -201,6 +213,25 @@
             <div id="cv-anteprima"></div>
           </div>
         </section>
+        <section class="sp-card" aria-labelledby="cv-h8">
+          <h2 id="cv-h8">8. Lettera di presentazione (facoltativa)</h2>
+          <p class="sp-muto cv-aiuto">È la lettera breve che mandi insieme al curriculum. La preparo con i dati che hai scritto sopra, nella lingua scelta per il curriculum. Poi puoi cambiarla come vuoi.</p>
+          <div class="cv-riga">
+            <p><label for="cv-lt-azienda">A chi la mandi (azienda o negozio, facoltativo):</label><br><input id="cv-lt-azienda" name="lt_azienda" class="lv-campo"></p>
+            <p><label for="cv-lt-per">Per cosa ti candidi:</label><br><select id="cv-lt-per" name="lt_per" class="lv-campo">
+              <option value="lavoro">Un lavoro</option><option value="tirocinio">Un tirocinio</option><option value="estivo">Un lavoro estivo</option><option value="scuola">La formazione scuola-lavoro (alternanza)</option></select></p>
+          </div>
+          <p><label for="cv-lt-perche">Perché ti interessa, con parole tue (facoltativo):</label></p>
+          <textarea id="cv-lt-perche" name="lt_perche" class="lv-campo" rows="3" placeholder="per esempio: mi piace stare con le persone e vorrei imparare il lavoro in sala"></textarea>
+          <p><button type="button" class="sp-btn" id="cv-lt-fai">Prepara la lettera</button></p>
+          <p><label for="cv-lettera">La tua lettera:</label></p>
+          <textarea id="cv-lettera" name="lettera" class="lv-campo" rows="12"></textarea>
+          <p>
+            <button type="button" class="sp-btn sec" data-ia="lettera" data-campo="cv-lettera">Migliora la lettera con l'IA</button>
+            <button type="button" class="sp-btn sec" id="cv-lt-copia">Copia la lettera</button>
+            <button type="button" class="sp-btn sec" id="cv-lt-word">Scarica la lettera in Word</button>
+          </p>
+        </section>
       </form>
 
       <p class="sp-avviso">Consiglio: prima di mandare il curriculum rileggilo con calma e controlla telefono ed email. Per ogni lavoro puoi adattare il profilo all'annuncio. Puoi anche usare <a href="/spiegamelo-lavoro">Spiegamelo Lavoro</a> per controllare che l'annuncio rispetti i tuoi diritti.</p>
@@ -233,6 +264,6 @@
   <script data-goatcounter="https://killarecords.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <script src="supabase-config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-  <script src="/spiegamelo-cv.js?v=2" defer></script>
+  <script src="/spiegamelo-cv.js?v=3" defer></script>
 </body>
 </html>
