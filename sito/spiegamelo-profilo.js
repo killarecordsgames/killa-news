@@ -19,6 +19,7 @@
       nuovaPassT: 'Scegli una nuova password', salvaPass: 'Salva la password', passSalvata: 'Password cambiata.',
       ciao: 'Sei entrato come', esci: 'Esci',
       sceltaT: 'Che profilo vuoi creare?', sceltaP: 'Puoi avere un solo tipo di profilo per account.', sonoPersona: 'Cerco lavoro', sonoAzienda: 'Sono un\'azienda',
+      msgBtn: 'Messaggi', msgT: 'I tuoi messaggi', msgNessuna: 'Non hai ancora conversazioni.', msgCome: 'Per iniziare: chi cerca lavoro preme «Scrivi all\'azienda» in un annuncio controllato o nella scheda di un\'azienda. Le aziende verificate premono «Scrivi un messaggio» nella ricerca dei candidati.', nonLetti: 'non letti', tornaProf: 'Torna al profilo', tornaMsg: 'Torna ai messaggi', convCon: 'Conversazione con', perAnn: 'annuncio:', avvisoTruffe: 'Attenzione: un\'azienda seria non ti chiede mai soldi, documenti o dati della banca per un colloquio. Non dare il tuo numero o la tua email se non ti fidi.', tu: 'Tu', scrivi: 'Scrivi un messaggio:', invioAiuto: 'Invio per mandare, Maiuscolo più Invio per andare a capo.', invia: 'Invia', inviato: 'Messaggio inviato.', nuovoDa: 'Nuovo messaggio da', blocca: 'Blocca la conversazione', sblocca: 'Sblocca la conversazione', bloccataTu: 'Hai bloccato questa conversazione: nessuno dei due può scrivere finché non la sblocchi.', bloccataAltro: 'Questa conversazione è stata bloccata: non si possono mandare messaggi.', segnala: 'Segnala la conversazione', motivo: 'Perché la segnali? Per esempio: richiesta di soldi, offese, truffa.', inviaSegn: 'Invia la segnalazione', segnalaInfo: 'Leggeremo i messaggi di questa conversazione solo per controllare la segnalazione.', nessunMsg: 'Nessun messaggio ancora: scrivi tu il primo.', notT: 'Notifiche su questo dispositivo', notP: 'Ti avvisiamo quando ricevi un messaggio o quando un\'azienda conferma un tuo lavoro, anche con il sito chiuso.', notAttiva: 'Attiva le notifiche', notDisattiva: 'Disattiva le notifiche', notSi: 'Le notifiche sono attive su questo dispositivo.', notNo: 'Le notifiche non sono attive su questo dispositivo.', notNonSupp: 'Questo browser non supporta le notifiche.', notIos: 'Su iPhone e iPad: apri il sito con Safari, premi Condividi e poi «Aggiungi alla schermata Home». Poi apri Killa Records dalla schermata Home e attiva qui le notifiche.', notNegate: 'Hai bloccato le notifiche per questo sito: puoi riattivarle dalle impostazioni del browser.', notOk: 'Fatto: le notifiche sono attive.', notVia: 'Notifiche disattivate su questo dispositivo.', scriviAz: 'Scrivi all\'azienda', scriviCand: 'Scrivi un messaggio', accediScrivi: 'Per scrivere all\'azienda accedi o crea il tuo profilo da questa pagina.', contattiT: 'Come ti possono contattare le aziende?', mostraContatti: 'Mostra il mio telefono e la mia email alle aziende verificate. Se non la spunti, ti possono scrivere solo con i messaggi di Spiegamelo.', accettaMsg: 'Le aziende verificate mi possono scrivere con i messaggi di Spiegamelo.', soloMsg: 'Contattabile solo con i messaggi di Spiegamelo.', noMsg: 'Non riceve messaggi dalle aziende.', msgLista: 'Elenco delle conversazioni', aziendaNonVer: 'L\'azienda non è più verificata.',
       nascT: 'Data di nascita:', nascAiuto: 'Serve per sapere se hai l\'età per lavorare. Le aziende non la vedono: vedono solo se sei minorenne.', nascErr: 'Scrivi la tua data di nascita.', etaErr: 'Per creare il profilo devi avere almeno 15 anni.', eta15: 'Hai 15 anni: puoi preparare il profilo, ma per ora lo vedi solo tu. Potrai mostrarlo alle aziende quando compi 16 anni, l\'età minima per lavorare in Italia.', etaMin: 'Sei minorenne: il profilo lo possono vedere solo le aziende verificate, non chi ha il link.', bMin: 'Minorenne',
       dispT: 'Sei disponibile a lavorare?', dispSubito: 'Sì, subito', dispDal: 'Sì, da una certa data', dispNo: 'Non ancora: per ora creo solo il profilo', dispData: 'Disponibile dal (data):', dispErr: 'Scrivi da che data sei disponibile.', bSubito: 'Disponibile subito', bDal: 'Disponibile dal', bNo: 'Non disponibile per ora', candTutti: 'Mostra anche chi non è disponibile per ora',
       personaT: 'Il mio profilo da lavoratore', nome: 'Nome:', cognome: 'Cognome:', citta: 'Città dove vivi o cerchi lavoro:', cerca: 'Che lavoro cerchi?', telefono: 'Telefono (facoltativo):', presentazione: 'Due righe su di te (facoltativo):',
@@ -49,6 +50,7 @@
       nuovaPassT: 'Choose a new password', salvaPass: 'Save the password', passSalvata: 'Password changed.',
       ciao: 'Signed in as', esci: 'Sign out',
       sceltaT: 'Which profile do you want to create?', sceltaP: 'You can have only one type of profile per account.', sonoPersona: 'I am looking for a job', sonoAzienda: 'I am a company',
+      msgBtn: 'Messages', msgT: 'Your messages', msgNessuna: 'You have no conversations yet.', msgCome: 'To start: job seekers press "Write to the company" on a checked job ad or on a company page. Verified companies press "Write a message" in the candidate search.', nonLetti: 'unread', tornaProf: 'Back to profile', tornaMsg: 'Back to messages', convCon: 'Conversation with', perAnn: 'job ad:', avvisoTruffe: 'Warning: a serious company never asks you for money, documents or bank details for an interview. Don\'t give your number or email if you don\'t trust them.', tu: 'You', scrivi: 'Write a message:', invioAiuto: 'Enter to send, Shift plus Enter for a new line.', invia: 'Send', inviato: 'Message sent.', nuovoDa: 'New message from', blocca: 'Block the conversation', sblocca: 'Unblock the conversation', bloccataTu: 'You blocked this conversation: nobody can write until you unblock it.', bloccataAltro: 'This conversation has been blocked: messages can\'t be sent.', segnala: 'Report the conversation', motivo: 'Why are you reporting it? For example: asking for money, insults, scam.', inviaSegn: 'Send the report', segnalaInfo: 'We will read the messages of this conversation only to check the report.', nessunMsg: 'No messages yet: write the first one.', notT: 'Notifications on this device', notP: 'We notify you when you get a message or when a company confirms your job, even with the site closed.', notAttiva: 'Turn on notifications', notDisattiva: 'Turn off notifications', notSi: 'Notifications are on for this device.', notNo: 'Notifications are off for this device.', notNonSupp: 'This browser doesn\'t support notifications.', notIos: 'On iPhone and iPad: open the site in Safari, tap Share and then "Add to Home Screen". Then open Killa Records from the Home Screen and turn on notifications here.', notNegate: 'You blocked notifications for this site: you can turn them back on in the browser settings.', notOk: 'Done: notifications are on.', notVia: 'Notifications turned off on this device.', scriviAz: 'Write to the company', scriviCand: 'Write a message', accediScrivi: 'To write to the company, sign in or create your profile on this page.', contattiT: 'How can companies contact you?', mostraContatti: 'Show my phone and email to verified companies. If you don\'t tick this, they can only write to you with Spiegamelo messages.', accettaMsg: 'Verified companies can write to me with Spiegamelo messages.', soloMsg: 'Can be contacted only with Spiegamelo messages.', noMsg: 'Does not accept messages from companies.', msgLista: 'List of conversations', aziendaNonVer: 'The company is no longer verified.',
       nascT: 'Date of birth:', nascAiuto: 'We need it to know if you are old enough to work. Companies do not see it: they only see if you are under 18.', nascErr: 'Write your date of birth.', etaErr: 'You must be at least 15 to create a profile.', eta15: 'You are 15: you can prepare your profile, but for now only you can see it. You can show it to companies when you turn 16, the minimum working age in Italy.', etaMin: 'You are under 18: only verified companies can see your profile, not people with the link.', bMin: 'Under 18',
       dispT: 'Are you available to work?', dispSubito: 'Yes, right away', dispDal: 'Yes, from a certain date', dispNo: 'Not yet: for now I only create the profile', dispData: 'Available from (date):', dispErr: 'Write the date you are available from.', bSubito: 'Available now', bDal: 'Available from', bNo: 'Not available for now', candTutti: 'Also show people not available for now',
       personaT: 'My worker profile', nome: 'First name:', cognome: 'Last name:', citta: 'City where you live or look for work:', cerca: 'What job are you looking for?', telefono: 'Phone (optional):', presentazione: 'A few words about you (optional):',
@@ -79,6 +81,7 @@
       nuovaPassT: 'اختر كلمة مرور جديدة', salvaPass: 'احفظ كلمة المرور', passSalvata: 'تم تغيير كلمة المرور.',
       ciao: 'دخلت باسم', esci: 'خروج',
       sceltaT: 'أي ملف تريد إنشاءه؟', sceltaP: 'يمكنك امتلاك نوع واحد فقط من الملفات لكل حساب.', sonoPersona: 'أبحث عن عمل', sonoAzienda: 'أنا شركة',
+      msgBtn: 'الرسائل', msgT: 'رسائلك', msgNessuna: 'ليست لديك محادثات بعد.', msgCome: 'للبدء: الباحث عن عمل يضغط «راسل الشركة» في إعلان تم التحقق منه أو في صفحة شركة. الشركات الموثقة تضغط «اكتب رسالة» في البحث عن المرشحين.', nonLetti: 'غير مقروءة', tornaProf: 'العودة إلى الملف', tornaMsg: 'العودة إلى الرسائل', convCon: 'محادثة مع', perAnn: 'الإعلان:', avvisoTruffe: 'تنبيه: الشركة الجادة لا تطلب منك أبداً مالاً أو وثائق أو بيانات بنكية من أجل مقابلة. لا تعطِ رقمك أو بريدك إن لم تكن واثقاً.', tu: 'أنت', scrivi: 'اكتب رسالة:', invioAiuto: 'Enter للإرسال، Shift مع Enter لسطر جديد.', invia: 'أرسل', inviato: 'تم إرسال الرسالة.', nuovoDa: 'رسالة جديدة من', blocca: 'احظر المحادثة', sblocca: 'ألغِ حظر المحادثة', bloccataTu: 'لقد حظرت هذه المحادثة: لا يمكن لأحد الكتابة حتى تلغي الحظر.', bloccataAltro: 'تم حظر هذه المحادثة: لا يمكن إرسال رسائل.', segnala: 'أبلغ عن المحادثة', motivo: 'لماذا تبلغ عنها؟ مثلاً: طلب مال، إهانات، احتيال.', inviaSegn: 'أرسل البلاغ', segnalaInfo: 'سنقرأ رسائل هذه المحادثة فقط للتحقق من البلاغ.', nessunMsg: 'لا رسائل بعد: اكتب أنت الأولى.', notT: 'الإشعارات على هذا الجهاز', notP: 'ننبهك عند وصول رسالة أو عندما تؤكد شركة عملك، حتى والموقع مغلق.', notAttiva: 'فعّل الإشعارات', notDisattiva: 'أوقف الإشعارات', notSi: 'الإشعارات مفعلة على هذا الجهاز.', notNo: 'الإشعارات غير مفعلة على هذا الجهاز.', notNonSupp: 'هذا المتصفح لا يدعم الإشعارات.', notIos: 'على iPhone وiPad: افتح الموقع في Safari، اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية». ثم افتح Killa Records من الشاشة الرئيسية وفعّل الإشعارات هنا.', notNegate: 'لقد حظرت الإشعارات لهذا الموقع: يمكنك إعادة تفعيلها من إعدادات المتصفح.', notOk: 'تم: الإشعارات مفعلة.', notVia: 'تم إيقاف الإشعارات على هذا الجهاز.', scriviAz: 'راسل الشركة', scriviCand: 'اكتب رسالة', accediScrivi: 'لمراسلة الشركة ادخل أو أنشئ ملفك من هذه الصفحة.', contattiT: 'كيف يمكن للشركات التواصل معك؟', mostraContatti: 'أظهر هاتفي وبريدي للشركات الموثقة. إن لم تختر هذا، يمكنها مراسلتك فقط برسائل Spiegamelo.', accettaMsg: 'يمكن للشركات الموثقة مراسلتي برسائل Spiegamelo.', soloMsg: 'التواصل فقط برسائل Spiegamelo.', noMsg: 'لا يقبل رسائل من الشركات.', msgLista: 'قائمة المحادثات', aziendaNonVer: 'الشركة لم تعد موثقة.',
       nascT: 'تاريخ الميلاد:', nascAiuto: 'نحتاجه لمعرفة إن كان عمرك يسمح بالعمل. الشركات لا تراه: ترى فقط إن كنت قاصراً.', nascErr: 'اكتب تاريخ ميلادك.', etaErr: 'لإنشاء الملف يجب أن يكون عمرك 15 سنة على الأقل.', eta15: 'عمرك 15 سنة: يمكنك تحضير ملفك، لكن الآن تراه أنت فقط. يمكنك إظهاره للشركات عندما تبلغ 16 سنة، وهو الحد الأدنى لسن العمل في إيطاليا.', etaMin: 'أنت قاصر: يمكن للشركات الموثقة فقط رؤية ملفك، وليس من لديه الرابط.', bMin: 'قاصر',
       dispT: 'هل أنت متاح للعمل؟', dispSubito: 'نعم، فوراً', dispDal: 'نعم، من تاريخ معين', dispNo: 'ليس بعد: الآن أنشئ الملف فقط', dispData: 'متاح من (تاريخ):', dispErr: 'اكتب التاريخ الذي تصبح فيه متاحاً.', bSubito: 'متاح فوراً', bDal: 'متاح من', bNo: 'غير متاح حالياً', candTutti: 'أظهر أيضاً غير المتاحين حالياً',
       personaT: 'ملفي كعامل', nome: 'الاسم:', cognome: 'اللقب:', citta: 'المدينة التي تعيش أو تبحث عن عمل فيها:', cerca: 'ما العمل الذي تبحث عنه؟', telefono: 'الهاتف (اختياري):', presentazione: 'سطران عنك (اختياري):',
@@ -109,6 +112,7 @@
       nuovaPassT: 'Choisissez un nouveau mot de passe', salvaPass: 'Enregistrer le mot de passe', passSalvata: 'Mot de passe modifié.',
       ciao: 'Connecté en tant que', esci: 'Se déconnecter',
       sceltaT: 'Quel profil voulez-vous créer ?', sceltaP: 'Vous ne pouvez avoir qu\'un seul type de profil par compte.', sonoPersona: 'Je cherche un emploi', sonoAzienda: 'Je suis une entreprise',
+      msgBtn: 'Messages', msgT: 'Vos messages', msgNessuna: 'Vous n\'avez pas encore de conversations.', msgCome: 'Pour commencer : la personne qui cherche un emploi appuie sur « Écrire à l\'entreprise » dans une offre vérifiée ou sur la fiche d\'une entreprise. Les entreprises vérifiées appuient sur « Écrire un message » dans la recherche de candidats.', nonLetti: 'non lus', tornaProf: 'Retour au profil', tornaMsg: 'Retour aux messages', convCon: 'Conversation avec', perAnn: 'offre :', avvisoTruffe: 'Attention : une entreprise sérieuse ne vous demande jamais d\'argent, de documents ou de coordonnées bancaires pour un entretien. Ne donnez pas votre numéro ou votre e-mail si vous n\'avez pas confiance.', tu: 'Vous', scrivi: 'Écrivez un message :', invioAiuto: 'Entrée pour envoyer, Maj plus Entrée pour aller à la ligne.', invia: 'Envoyer', inviato: 'Message envoyé.', nuovoDa: 'Nouveau message de', blocca: 'Bloquer la conversation', sblocca: 'Débloquer la conversation', bloccataTu: 'Vous avez bloqué cette conversation : personne ne peut écrire tant que vous ne la débloquez pas.', bloccataAltro: 'Cette conversation a été bloquée : on ne peut pas envoyer de messages.', segnala: 'Signaler la conversation', motivo: 'Pourquoi la signalez-vous ? Par exemple : demande d\'argent, insultes, arnaque.', inviaSegn: 'Envoyer le signalement', segnalaInfo: 'Nous lirons les messages de cette conversation uniquement pour vérifier le signalement.', nessunMsg: 'Pas encore de messages : écrivez le premier.', notT: 'Notifications sur cet appareil', notP: 'Nous vous prévenons quand vous recevez un message ou quand une entreprise confirme votre emploi, même avec le site fermé.', notAttiva: 'Activer les notifications', notDisattiva: 'Désactiver les notifications', notSi: 'Les notifications sont activées sur cet appareil.', notNo: 'Les notifications ne sont pas activées sur cet appareil.', notNonSupp: 'Ce navigateur ne prend pas en charge les notifications.', notIos: 'Sur iPhone et iPad : ouvrez le site avec Safari, touchez Partager puis « Sur l\'écran d\'accueil ». Ouvrez ensuite Killa Records depuis l\'écran d\'accueil et activez ici les notifications.', notNegate: 'Vous avez bloqué les notifications pour ce site : vous pouvez les réactiver dans les réglages du navigateur.', notOk: 'C\'est fait : les notifications sont activées.', notVia: 'Notifications désactivées sur cet appareil.', scriviAz: 'Écrire à l\'entreprise', scriviCand: 'Écrire un message', accediScrivi: 'Pour écrire à l\'entreprise, connectez-vous ou créez votre profil sur cette page.', contattiT: 'Comment les entreprises peuvent-elles vous contacter ?', mostraContatti: 'Montrer mon téléphone et mon e-mail aux entreprises vérifiées. Sinon, elles peuvent vous écrire seulement avec les messages de Spiegamelo.', accettaMsg: 'Les entreprises vérifiées peuvent m\'écrire avec les messages de Spiegamelo.', soloMsg: 'Joignable seulement par les messages de Spiegamelo.', noMsg: 'N\'accepte pas de messages des entreprises.', msgLista: 'Liste des conversations', aziendaNonVer: 'L\'entreprise n\'est plus vérifiée.',
       nascT: 'Date de naissance :', nascAiuto: 'Elle sert à savoir si vous avez l\'âge de travailler. Les entreprises ne la voient pas : elles voient seulement si vous êtes mineur.', nascErr: 'Écrivez votre date de naissance.', etaErr: 'Il faut avoir au moins 15 ans pour créer un profil.', eta15: 'Vous avez 15 ans : vous pouvez préparer votre profil, mais pour l\'instant vous seul le voyez. Vous pourrez le montrer aux entreprises à 16 ans, l\'âge minimum pour travailler en Italie.', etaMin: 'Vous êtes mineur : seules les entreprises vérifiées peuvent voir votre profil, pas les personnes ayant le lien.', bMin: 'Mineur',
       dispT: 'Êtes-vous disponible pour travailler ?', dispSubito: 'Oui, tout de suite', dispDal: 'Oui, à partir d\'une date', dispNo: 'Pas encore : pour l\'instant je crée seulement le profil', dispData: 'Disponible à partir du (date) :', dispErr: 'Écrivez la date à partir de laquelle vous êtes disponible.', bSubito: 'Disponible tout de suite', bDal: 'Disponible à partir du', bNo: 'Pas disponible pour l\'instant', candTutti: 'Afficher aussi les personnes pas disponibles pour l\'instant',
       personaT: 'Mon profil de travailleur', nome: 'Prénom :', cognome: 'Nom :', citta: 'Ville où vous vivez ou cherchez un emploi :', cerca: 'Quel emploi cherchez-vous ?', telefono: 'Téléphone (facultatif) :', presentazione: 'Quelques mots sur vous (facultatif) :',
@@ -139,6 +143,7 @@
       nuovaPassT: 'Alege o parolă nouă', salvaPass: 'Salvează parola', passSalvata: 'Parola a fost schimbată.',
       ciao: 'Ai intrat ca', esci: 'Ieși',
       sceltaT: 'Ce profil vrei să creezi?', sceltaP: 'Poți avea un singur tip de profil pe cont.', sonoPersona: 'Caut de lucru', sonoAzienda: 'Sunt o firmă',
+      msgBtn: 'Mesaje', msgT: 'Mesajele tale', msgNessuna: 'Încă nu ai conversații.', msgCome: 'Pentru a începe: cine caută de lucru apasă „Scrie firmei” într-un anunț verificat sau pe fișa unei firme. Firmele verificate apasă „Scrie un mesaj” în căutarea candidaților.', nonLetti: 'necitite', tornaProf: 'Înapoi la profil', tornaMsg: 'Înapoi la mesaje', convCon: 'Conversație cu', perAnn: 'anunț:', avvisoTruffe: 'Atenție: o firmă serioasă nu îți cere niciodată bani, documente sau date bancare pentru un interviu. Nu da numărul sau e-mailul dacă nu ai încredere.', tu: 'Tu', scrivi: 'Scrie un mesaj:', invioAiuto: 'Enter pentru a trimite, Shift plus Enter pentru rând nou.', invia: 'Trimite', inviato: 'Mesaj trimis.', nuovoDa: 'Mesaj nou de la', blocca: 'Blochează conversația', sblocca: 'Deblochează conversația', bloccataTu: 'Ai blocat această conversație: nimeni nu poate scrie până nu o deblochezi.', bloccataAltro: 'Această conversație a fost blocată: nu se pot trimite mesaje.', segnala: 'Raportează conversația', motivo: 'De ce o raportezi? De exemplu: cerere de bani, insulte, țeapă.', inviaSegn: 'Trimite raportarea', segnalaInfo: 'Vom citi mesajele acestei conversații doar pentru a verifica raportarea.', nessunMsg: 'Încă nu sunt mesaje: scrie tu primul.', notT: 'Notificări pe acest dispozitiv', notP: 'Te anunțăm când primești un mesaj sau când o firmă îți confirmă locul de muncă, chiar și cu site-ul închis.', notAttiva: 'Activează notificările', notDisattiva: 'Dezactivează notificările', notSi: 'Notificările sunt active pe acest dispozitiv.', notNo: 'Notificările nu sunt active pe acest dispozitiv.', notNonSupp: 'Acest browser nu suportă notificările.', notIos: 'Pe iPhone și iPad: deschide site-ul cu Safari, apasă Partajează și apoi „Adaugă pe ecranul principal”. Apoi deschide Killa Records de pe ecranul principal și activează aici notificările.', notNegate: 'Ai blocat notificările pentru acest site: le poți reactiva din setările browserului.', notOk: 'Gata: notificările sunt active.', notVia: 'Notificări dezactivate pe acest dispozitiv.', scriviAz: 'Scrie firmei', scriviCand: 'Scrie un mesaj', accediScrivi: 'Ca să scrii firmei, intră sau creează-ți profilul pe această pagină.', contattiT: 'Cum te pot contacta firmele?', mostraContatti: 'Arată telefonul și e-mailul meu firmelor verificate. Dacă nu bifezi, îți pot scrie doar cu mesajele Spiegamelo.', accettaMsg: 'Firmele verificate îmi pot scrie cu mesajele Spiegamelo.', soloMsg: 'Poate fi contactat doar cu mesajele Spiegamelo.', noMsg: 'Nu primește mesaje de la firme.', msgLista: 'Lista conversațiilor', aziendaNonVer: 'Firma nu mai este verificată.',
       nascT: 'Data nașterii:', nascAiuto: 'Ne trebuie ca să știm dacă ai vârsta pentru a lucra. Firmele nu o văd: văd doar dacă ești minor.', nascErr: 'Scrie data nașterii.', etaErr: 'Pentru a crea profilul trebuie să ai cel puțin 15 ani.', eta15: 'Ai 15 ani: îți poți pregăti profilul, dar deocamdată îl vezi doar tu. Îl vei putea arăta firmelor când împlinești 16 ani, vârsta minimă de muncă în Italia.', etaMin: 'Ești minor: profilul îl pot vedea doar firmele verificate, nu cei care au linkul.', bMin: 'Minor',
       dispT: 'Ești disponibil să lucrezi?', dispSubito: 'Da, imediat', dispDal: 'Da, de la o anumită dată', dispNo: 'Încă nu: deocamdată doar creez profilul', dispData: 'Disponibil de la (data):', dispErr: 'Scrie de la ce dată ești disponibil.', bSubito: 'Disponibil imediat', bDal: 'Disponibil de la', bNo: 'Indisponibil deocamdată', candTutti: 'Arată și persoanele indisponibile deocamdată',
       personaT: 'Profilul meu de lucrător', nome: 'Prenume:', cognome: 'Nume:', citta: 'Orașul unde locuiești sau cauți de lucru:', cerca: 'Ce loc de muncă cauți?', telefono: 'Telefon (opțional):', presentazione: 'Câteva rânduri despre tine (opțional):',
@@ -223,10 +228,17 @@
       '<p>' + (tot >= 3 ? a.paga_si + ' ' + esc(t('pagaNum')) + ' ' + tot + ' ' + esc(t('pagaNum2')) : esc(t('pagaPochi'))) + '</p>' +
       ((a.sito || a.email || a.telefono) ? '<h3>' + esc(t('contatti')) + '</h3>' : '') + '<ul>' + (a.sito ? '<li><a href="' + esc(/^https?:/.test(a.sito) ? a.sito : 'https://' + a.sito) + '" target="_blank" rel="noopener nofollow">' + esc(a.sito) + '</a></li>' : '') +
       (a.email ? '<li><a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a></li>' : '') + (a.telefono ? '<li><a href="tel:' + esc(a.telefono.replace(/\s/g, '')) + '">' + esc(a.telefono) + '</a></li>' : '') + '</ul>' +
+      '<p><button type="button" class="sp-btn" id="b-scrivi-az">' + esc(t('scriviAz')) + '</button></p><p id="st-scrivi" aria-live="polite"></p>' +
       '<h3>' + esc(t('sedi')) + '</h3>' + (a.filiali.length ? '<ul translate="no">' + a.filiali.map(function (f) { return '<li>' + esc([f.indirizzo, f.citta, f.provincia ? '(' + f.provincia + ')' : ''].filter(Boolean).join(', ').replace(', (', ' (')) + '</li>'; }).join('') + '</ul>' : '<p>' + esc(t('filNessuna')) + '</p>') +
       '<h3>' + esc(t('annAttivi')) + '</h3>' + (a.annunci.length ? '<ul>' + a.annunci.map(function (x) { return '<li><strong translate="no">' + esc(x.titolo) + '</strong> – ' + esc(x.citta) + ' · ' + x.ore + ' ' + esc(t('ore')) + ' · ' + euro(x.paga) + ' ' + esc(t('lordi')) + ' · <a href="/spiegamelo-lavoro?cosa=' + encodeURIComponent(x.titolo) + '&dove=' + encodeURIComponent(x.citta) + '#lv-h-cerca">' + esc(t('vediAnn')) + '</a></li>'; }).join('') + '</ul>' : '<p>' + esc(t('annNessuno')) + '</p>') +
       '</section>';
     app().innerHTML = h; focusH('sc-h');
+    $('b-scrivi-az').addEventListener('click', async function () {
+      var se = (await client.auth.getSession()).data.session;
+      if (!se) { $('st-scrivi').innerHTML = esc(t('accediScrivi')) + ' <a href="/spiegamelo-profilo">' + esc(t('titolo')) + '</a>'; return; }
+      S.utente = se.user; await carica();
+      await apriChat('sl_chat_apri_persona', { p_azienda: +id, p_annuncio: null }, $('st-scrivi'));
+    });
   }
 
   // ---------- Accesso ----------
@@ -276,13 +288,149 @@
       client.from('sl_esperienze').select('id, azienda_nome, ruolo, citta, dal, al, stato, annuncio_id').eq('user_id', u).order('dal', { ascending: false, nullsFirst: false }),
       client.rpc('sl_mie_risposte_paga')
     ]);
+    await caricaChat();
     S.persona = p.data; S.azienda = a.data; S.esperienze = e.data || []; S.paga = {};
     (pg.data || []).forEach(function (x) { S.paga[x.esperienza_id] = x.esito; });
     S.filiali = [];
     if (S.azienda) { var f = await client.from('sl_filiali').select('*').eq('azienda_id', S.azienda.id).order('citta'); S.filiali = f.data || []; }
   }
-  function testaUtente() { return '<p class="sp-card">' + esc(t('ciao')) + ' <strong>' + esc(S.utente.email) + '</strong> · <button type="button" class="sp-btn sec" id="b-esci">' + esc(t('esci')) + '</button></p>'; }
-  function collegaEsci() { $('b-esci').addEventListener('click', async function () { await client.auth.signOut(); S.utente = null; vistaAccesso(); stato(''); }); }
+  function nonLetti() { return (S.chat || []).reduce(function (n, c) { return n + (c.non_letti || 0); }, 0); }
+  function testaUtente() { var n = nonLetti(); return '<p class="sp-card">' + esc(t('ciao')) + ' <strong>' + esc(S.utente.email) + '</strong> · <button type="button" class="sp-btn" id="b-msg">' + esc(t('msgBtn')) + (n ? ' (' + n + ' ' + esc(t('nonLetti')) + ')' : '') + '</button> <button type="button" class="sp-btn sec" id="b-esci">' + esc(t('esci')) + '</button></p>'; }
+  function collegaEsci() { chiudiChat(); $('b-esci').addEventListener('click', async function () { await client.auth.signOut(); S.utente = null; vistaAccesso(); stato(''); }); var bm = $('b-msg'); if (bm) bm.addEventListener('click', function () { vistaMessaggi(); }); }
+  function vistaProfilo() { chiudiChat(); if (S.persona) vistaPersona(); else if (S.azienda) vistaAzienda(); else vistaScelta(); }
+
+  // ---------- Messaggi ----------
+  var CH = { id: null, canale: null, timer: null, ultimo: 0, conv: null };
+  function chiudiChat() { if (CH.canale) { try { client.removeChannel(CH.canale); } catch (e) {} } if (CH.timer) clearInterval(CH.timer); CH.id = null; CH.canale = null; CH.timer = null; }
+  async function caricaChat() { var r = await client.rpc('sl_chat_lista'); S.chat = r.data || []; }
+  function ora(d) { var x = new Date(d), oggi = new Date(); var o = x.toLocaleTimeString({ it: 'it-IT', en: 'en-GB', ar: 'ar', fr: 'fr-FR', ro: 'ro-RO' }[LANG], { hour: '2-digit', minute: '2-digit' }); return x.toDateString() === oggi.toDateString() ? o : x.toLocaleDateString({ it: 'it-IT', en: 'en-GB', ar: 'ar', fr: 'fr-FR', ro: 'ro-RO' }[LANG], { day: 'numeric', month: 'short' }) + ' ' + o; }
+  function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  async function regSW() { return navigator.serviceWorker.getRegistration('/').then(function (r) { return r || navigator.serviceWorker.register('/sw.js'); }); }
+  async function statoNotifiche() {
+    var box = $('nt-stato'), b1 = $('nt-on'), b2 = $('nt-off'); if (!box) return;
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { box.textContent = ios && !standalone ? t('notIos') : t('notNonSupp'); b1.hidden = b2.hidden = true; return; }
+    var attive = false;
+    try { var reg = await regSW(), sub = await reg.pushManager.getSubscription(); if (sub && Notification.permission === 'granted') { var r = await client.rpc('sl_push_attiva', { p_endpoint: sub.endpoint }); attive = !!r.data; } } catch (e) {}
+    box.textContent = attive ? t('notSi') : (Notification.permission === 'denied' ? t('notNegate') : t('notNo'));
+    b1.hidden = attive || Notification.permission === 'denied'; b2.hidden = !attive;
+  }
+  async function attivaNotifiche() {
+    try {
+      var perm = await Notification.requestPermission();
+      if (perm !== 'granted') { $('nt-stato').textContent = t('notNegate'); return; }
+      var reg = await regSW(); await navigator.serviceWorker.ready;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        var rk = await fetch(window.KILLA_SUPABASE_URL + '/functions/v1/killa-push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window.KILLA_SUPABASE_KEY }, body: JSON.stringify({ azione: 'chiave' }) });
+        var k = (await rk.json()).chiave; if (!k) throw new Error('chiave');
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k) });
+      }
+      var j = sub.toJSON();
+      var r = await client.rpc('sl_push_salva', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      if (r.error) throw r.error;
+      await statoNotifiche(); stato(t('notOk')); $('nt-off').focus();
+    } catch (e) { $('nt-stato').textContent = t('errore'); }
+  }
+  async function disattivaNotifiche() {
+    try { var reg = await regSW(), sub = await reg.pushManager.getSubscription(); if (sub) await client.rpc('sl_push_togli', { p_endpoint: sub.endpoint }); } catch (e) {}
+    await statoNotifiche(); stato(t('notVia')); $('nt-on').focus();
+  }
+  async function vistaMessaggi() {
+    chiudiChat(); app().onclick = null;
+    await caricaChat();
+    var h = testaUtente() + '<section class="sp-card" aria-labelledby="ms-h"><h2 id="ms-h">' + esc(t('msgT')) + '</h2>' +
+      (S.chat.length ? '<ul class="pf-lista" aria-label="' + esc(t('msgLista')) + '">' + S.chat.map(function (c) {
+        return '<li><button type="button" class="sp-btn sec" data-conv="' + c.id + '"><span translate="no">' + esc(c.altro) + '</span>' + (c.non_letti ? ' – ' + c.non_letti + ' ' + esc(t('nonLetti')) : '') + '</button>' +
+          '<p class="sp-muto">' + (c.annuncio ? esc(t('perAnn')) + ' <span translate="no">' + esc(c.annuncio) + '</span> · ' : '') + esc(ora(c.ultimo)) + (c.anteprima ? ' · <span translate="no">' + esc(c.anteprima) + '</span>' : '') + '</p></li>';
+      }).join('') + '</ul>' : '<p>' + esc(t('msgNessuna')) + '</p>') +
+      '<p class="sp-muto">' + esc(t('msgCome')) + '</p><p><button type="button" class="sp-btn sec" id="b-prof">' + esc(t('tornaProf')) + '</button></p></section>' +
+      '<section class="sp-card" aria-labelledby="nt-h"><h2 id="nt-h">' + esc(t('notT')) + '</h2><p class="sp-muto">' + esc(t('notP')) + '</p><p id="nt-stato" aria-live="polite"></p>' +
+      '<div class="sp-riga"><button type="button" class="sp-btn" id="nt-on" hidden>' + esc(t('notAttiva')) + '</button><button type="button" class="sp-btn sec" id="nt-off" hidden>' + esc(t('notDisattiva')) + '</button></div></section>';
+    app().innerHTML = h; collegaEsci();
+    $('b-prof').addEventListener('click', vistaProfilo);
+    $('nt-on').addEventListener('click', attivaNotifiche); $('nt-off').addEventListener('click', disattivaNotifiche);
+    app().onclick = function (e) { var b = e.target.closest('[data-conv]'); if (b) vistaChat(+b.getAttribute('data-conv')); };
+    statoNotifiche();
+    focusH('ms-h');
+  }
+  function liMsg(m, altro) {
+    return '<li data-mid="' + m.id + '"><strong>' + esc(m.autore === CH.conv.ruolo ? t('tu') : altro) + '</strong>, <time datetime="' + esc(m.creato) + '">' + esc(ora(m.creato)) + '</time>: <span class="ch-testo" translate="no">' + esc(m.testo) + '</span></li>';
+  }
+  function aggiungiMsg(m, annuncia) {
+    if (!CH.conv || m.conversazione_id && m.conversazione_id !== CH.id) return;
+    if (document.querySelector('#ch-lista [data-mid="' + m.id + '"]')) return;
+    var l = $('ch-lista'); if (!l) return;
+    var vuoto = $('ch-vuoto'); if (vuoto) vuoto.remove();
+    l.insertAdjacentHTML('beforeend', liMsg(m, CH.conv.altro));
+    CH.ultimo = Math.max(CH.ultimo, m.id);
+    if (m.autore !== CH.conv.ruolo) {
+      if (annuncia) { var lv = $('ch-live'); lv.textContent = ''; setTimeout(function () { lv.textContent = t('nuovoDa') + ' ' + CH.conv.altro + ': ' + m.testo; }, 50); }
+      client.rpc('sl_chat_letto', { p_conv: CH.id });
+    }
+  }
+  async function nuoviMsg() {
+    if (!CH.id) return;
+    var r = await client.from('sl_messaggi').select('id, autore, testo, creato').eq('conversazione_id', CH.id).gt('id', CH.ultimo).order('id').limit(50);
+    (r.data || []).forEach(function (m) { aggiungiMsg(m, true); });
+  }
+  async function vistaChat(id) {
+    chiudiChat(); app().onclick = null;
+    await caricaChat();
+    var c = S.chat.filter(function (x) { return x.id === id; })[0];
+    if (!c) { vistaMessaggi(); stato(t('errore'), false); return; }
+    CH.id = id; CH.conv = c; CH.ultimo = 0;
+    var r = await client.from('sl_messaggi').select('id, autore, testo, creato').eq('conversazione_id', id).order('id', { ascending: false }).limit(200);
+    var msgs = (r.data || []).reverse();
+    var bloc = c.bloccata ? (c.bloccata === c.ruolo ? t('bloccataTu') : t('bloccataAltro')) : (c.ruolo === 'persona' && !c.verificata ? t('aziendaNonVer') : '');
+    var h = testaUtente() + '<section class="sp-card" aria-labelledby="ch-h"><h2 id="ch-h">' + esc(t('convCon')) + ' <span translate="no">' + esc(c.altro) + '</span></h2>' +
+      (c.annuncio ? '<p>' + esc(t('perAnn')) + ' <span translate="no">' + esc(c.annuncio) + '</span></p>' : '') +
+      (c.ruolo === 'persona' ? '<p><a href="/spiegamelo-profilo?azienda=' + c.azienda_id + '">' + esc(t('apriScheda')) + '</a></p>' : '') +
+      '<p class="sp-avviso">' + esc(t('avvisoTruffe')) + '</p>' +
+      '<ol id="ch-lista" class="ch-lista" aria-label="' + esc(t('msgT')) + '">' + msgs.map(function (m) { CH.ultimo = Math.max(CH.ultimo, m.id); return liMsg(m, c.altro); }).join('') + '</ol>' +
+      (msgs.length ? '' : '<p id="ch-vuoto">' + esc(t('nessunMsg')) + '</p>') +
+      '<div id="ch-live" class="sr-only" aria-live="polite"></div>' +
+      (bloc ? '<p class="sp-avviso" id="ch-bloc">' + esc(bloc) + '</p>' :
+        '<form id="f-ch"><p><label for="ch-testo">' + esc(t('scrivi')) + '</label><br><textarea id="ch-testo" class="lv-campo" maxlength="2000" rows="3" aria-describedby="ch-aiuto"></textarea></p><p id="ch-aiuto" class="sp-muto">' + esc(t('invioAiuto')) + '</p><button type="submit" class="sp-btn">' + esc(t('invia')) + '</button><p id="st-ch" aria-live="polite"></p></form>') +
+      '<div class="sp-riga"><button type="button" class="sp-btn sec" id="b-msgs">' + esc(t('tornaMsg')) + '</button>' +
+      (!c.bloccata || c.bloccata === c.ruolo ? '<button type="button" class="sp-btn sec" id="b-blocca">' + esc(c.bloccata ? t('sblocca') : t('blocca')) + '</button>' : '') +
+      '<button type="button" class="sp-btn sec" id="b-segn" aria-expanded="false" aria-controls="f-segn">' + esc(t('segnala')) + '</button></div>' +
+      '<form id="f-segn" hidden><p><label for="sg-motivo">' + esc(t('motivo')) + '</label><br><textarea id="sg-motivo" class="lv-campo" maxlength="1000" rows="3"></textarea></p><p class="sp-muto">' + esc(t('segnalaInfo')) + '</p><button type="submit" class="sp-btn">' + esc(t('inviaSegn')) + '</button><p id="st-sg" aria-live="polite"></p></form></section>';
+    app().innerHTML = h; collegaEsci();
+    client.rpc('sl_chat_letto', { p_conv: id });
+    $('b-msgs').addEventListener('click', vistaMessaggi);
+    if ($('b-blocca')) $('b-blocca').addEventListener('click', async function () { await client.rpc('sl_chat_blocca', { p_conv: id, p_blocca: !c.bloccata }); await vistaChat(id); focusH('ch-h'); });
+    $('b-segn').addEventListener('click', function () { var f = $('f-segn'); f.hidden = !f.hidden; this.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) $('sg-motivo').focus(); });
+    $('f-segn').addEventListener('submit', async function (e) {
+      e.preventDefault(); var st = $('st-sg'), m = $('sg-motivo').value.trim(); if (!m) { st.textContent = t('motivo'); return; }
+      try { var d = await fn({ compito: 'chat_segnala', conversazione: id, motivo: m }); st.textContent = d.messaggio; $('sg-motivo').value = ''; } catch (x) { st.textContent = x.message; }
+    });
+    if ($('f-ch')) {
+      var ta = $('ch-testo');
+      ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('f-ch').requestSubmit(); } });
+      $('f-ch').addEventListener('submit', async function (e) {
+        e.preventDefault(); var st = $('st-ch'), v = ta.value.trim(); if (!v) return;
+        var bt = this.querySelector('button[type=submit]'); bt.disabled = true;
+        var rr = await client.rpc('sl_chat_invia', { p_conv: id, p_testo: v });
+        bt.disabled = false;
+        if (rr.error) { st.textContent = rr.error.message || t('errore'); return; }
+        ta.value = ''; aggiungiMsg(rr.data, false); st.textContent = ''; setTimeout(function () { st.textContent = t('inviato'); }, 50); ta.focus();
+        fn({ compito: 'chat_avvisa', conversazione: id }).catch(function () {});
+      });
+    }
+    try {
+      CH.canale = client.channel('chat-' + id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sl_messaggi', filter: 'conversazione_id=eq.' + id }, function (p) { aggiungiMsg(p.new, true); }).subscribe();
+    } catch (e) {}
+    CH.timer = setInterval(nuoviMsg, 15000);
+    focusH('ch-h');
+  }
+  async function apriChat(rpc, args, out) {
+    var r = await client.rpc(rpc, args);
+    if (r.error) { if (out) out.textContent = r.error.message || t('errore'); else stato(r.error.message || t('errore'), false); return; }
+    history.replaceState(null, '', '/spiegamelo-profilo?chat=' + r.data);
+    await vistaChat(r.data);
+  }
 
   function vistaScelta() {
     app().onclick = null;
@@ -306,6 +454,7 @@
       campo('pe-tel', t('telefono'), p.telefono, 'type="tel" autocomplete="tel"') + area('pe-pres', t('presentazione'), p.presentazione) +
       '<fieldset class="pf"><legend>' + esc(t('dispT')) + '</legend>' + [['subito', 'dispSubito'], ['dal', 'dispDal'], ['no', 'dispNo']].map(function (v) { return '<p><label><input type="radio" name="pe-disp" value="' + v[0] + '"' + ((p.disponibilita || 'subito') === v[0] ? ' checked' : '') + '> ' + esc(t(v[1])) + '</label></p>'; }).join('') +
         '<p id="pe-dal-box"' + (p.disponibilita === 'dal' ? '' : ' hidden') + '><label for="pe-dal">' + esc(t('dispData')) + '</label><br><input id="pe-dal" class="lv-campo" type="date" value="' + esc(p.disponibile_dal || '') + '"></p></fieldset>' +
+      '<fieldset class="pf"><legend>' + esc(t('contattiT')) + '</legend><p><label><input type="checkbox" id="pe-msg"' + (p.accetta_messaggi !== false ? ' checked' : '') + '> ' + esc(t('accettaMsg')) + '</label></p><p><label><input type="checkbox" id="pe-mostra"' + (p.mostra_contatti ? ' checked' : '') + '> ' + esc(t('mostraContatti')) + '</label></p></fieldset>' +
       '<fieldset class="pf"><legend>' + esc(t('visibilita')) + '</legend>' + [['privato', 'visPriv'], ['aziende', 'visAz'], ['tutti', 'visTutti']].map(function (v) { return '<p><label><input type="radio" name="pe-vis" value="' + v[0] + '"' + (p.visibilita === v[0] ? ' checked' : '') + '> ' + esc(t(v[1])) + '</label></p>'; }).join('') + '</fieldset>' +
       '<button type="submit" class="sp-btn">' + esc(t('salva')) + '</button><p id="st-pe" aria-live="polite"></p></form></section>';
     if (!p._nuova) {
@@ -336,7 +485,7 @@
       var et = eta($('pe-nasc').value);
       if (et == null) { st.textContent = t('nascErr'); $('pe-nasc').focus(); return; }
       if (et < 15) { st.textContent = t('etaErr'); $('pe-nasc').focus(); return; }
-      rec.nascita = $('pe-nasc').value;
+      rec.nascita = $('pe-nasc').value; rec.accetta_messaggi = $('pe-msg').checked; rec.mostra_contatti = $('pe-mostra').checked;
       if (et < 16) rec.visibilita = 'privato'; else if (et < 18 && rec.visibilita === 'tutti') rec.visibilita = 'aziende';
       if (!rec.nome || !rec.cognome) { st.textContent = t('nome') + ' ' + t('cognome'); return; }
       var r = await client.from('sl_persone').upsert(rec);
@@ -437,6 +586,7 @@
       await carica(); vistaAzienda(); stato(t('salvato')); focusH('fi-h');
     });
     app().onclick = async function (e) {
+      var bc = e.target.closest('[data-cand]'); if (bc) { await apriChat('sl_chat_apri_azienda', { p_persona: bc.getAttribute('data-cand') }); return; }
       var b = e.target.closest('[data-elfil]'); if (!b) return;
       if (!confirm(t('confElimina'))) return;
       await client.from('sl_filiali').delete().eq('id', +b.getAttribute('data-elfil'));
@@ -451,7 +601,8 @@
       out.innerHTML = '<ul class="pf-lista">' + d.persone.map(function (p) {
         return '<li><h3 translate="no">' + esc(p.nome + ' ' + p.cognome) + '</h3><p>' + badgeDisp(p) + (p.minorenne ? ' <span class="pf-badge pf-att">' + esc(t('bMin')) + '</span>' : '') + '</p><p translate="no">' + esc([p.cerca, p.citta].filter(Boolean).join(' – ')) + '</p>' + (p.presentazione ? '<p translate="no">' + esc(p.presentazione) + '</p>' : '') +
           (p.esperienze.length ? '<ul>' + p.esperienze.map(function (x) { return '<li translate="no">' + esc(x.ruolo + ' – ' + x.azienda) + ' ' + badge(x.stato) + '</li>'; }).join('') + '</ul>' : '') +
-          '<p><a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' + (p.telefono ? ' · <a href="tel:' + esc(p.telefono.replace(/\s/g, '')) + '">' + esc(p.telefono) + '</a>' : '') + '</p></li>';
+          ((p.email || p.telefono) ? '<p>' + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '') + (p.telefono ? ' · <a href="tel:' + esc(p.telefono.replace(/\s/g, '')) + '">' + esc(p.telefono) + '</a>' : '') + '</p>' : (p.messaggi ? '<p class="sp-muto">' + esc(t('soloMsg')) + '</p>' : '')) +
+          (p.messaggi ? '<p><button type="button" class="sp-btn" data-cand="' + esc(p.id) + '">' + esc(t('scriviCand')) + '<span class="sr-only">: ' + esc(p.nome + ' ' + p.cognome) + '</span></button></p>' : '<p class="sp-muto">' + esc(t('noMsg')) + '</p>') + '</li>';
       }).join('') + '</ul>';
     });
     collegaCancella();
@@ -464,7 +615,10 @@
     if (!S.utente) { vistaAccesso(); return; }
     app().innerHTML = '<p class="sp-card">' + esc(t('caricamento')) + '</p>';
     await carica();
-    if (S.persona) vistaPersona(); else if (S.azienda) vistaAzienda(); else vistaScelta();
+    var qc = Q.get('chat');
+    if (qc === 'lista') return vistaMessaggi();
+    if (qc && /^\d+$/.test(qc)) return vistaChat(+qc);
+    vistaProfilo();
   }
   var recupero = false;
   client.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { recupero = true; vistaNuovaPassword(); } });

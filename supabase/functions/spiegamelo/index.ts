@@ -1,6 +1,7 @@
 // Spiegamelo – spiegazione online per chi non può usare l'IA nel browser.
 // Non salva il testo: conta solo le richieste (hash dell'IP) per evitare abusi.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import * as webpush from "jsr:@negrel/webpush@0.5.0";
 
 const GROQ = "https://api.groq.com/openai/v1/chat/completions";
 const ORIGINI = ["https://www.killarecordsgames.com", "https://killarecordsgames.com"];
@@ -89,6 +90,12 @@ Deno.serve(async (req) => {
   const cerca = corpo.compito === "lavoro_cerca", pubblica = corpo.compito === "annuncio_pubblica", annuncio = corpo.compito === "annuncio", cv = corpo.compito === "cv";
   if (cv && testo.replace(/\s/g, "").length < 5) return new Response(JSON.stringify({ errore: "Scrivi prima qualcosa." }), { status: 400, headers: h });
   if (!segnala && !cerca && !pubblica && !cv && !prof && testo.replace(/\s/g, "").length < 20) return new Response(JSON.stringify({ errore: "Testo mancante" }), { status: 400, headers: h });
+
+  // messaggi tra lavoratori e aziende: limiti nel database, non per IP
+  if (/^chat_/.test(String(corpo.compito || ""))) {
+    const sbc = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
+    return await chat(sbc, corpo as Record<string, unknown>, h, await utente(sbc, req));
+  }
 
   // limite di richieste per IP (solo hash, niente testo)
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, chiaveServizio(), { auth: { persistSession: false } });
@@ -418,6 +425,11 @@ async function profili(sb: any, c: Record<string, unknown>, h: Record<string, st
     if (!esito) return no("Scelta non valida.");
     if (e.stato !== "in_attesa") return no("Questa richiesta è già stata decisa.");
     await sb.from("sl_esperienze").update({ stato: esito }).eq("id", e.id);
+    if (esito === "confermata") {
+      const { data: pl } = await sb.from("sl_persone").select("lingua").eq("user_id", e.user_id).maybeSingle();
+      const P = TESTI_PUSH[pl?.lingua] || TESTI_PUSH.it;
+      await pushUtente(sb, e.user_id, P.conf, `${e.azienda_nome}: ${e.ruolo}`, "/spiegamelo-profilo#es-h");
+    }
     return ok({ messaggio: esito === "confermata" ? "Grazie: l'esperienza è confermata." : "Fatto: l'esperienza non verrà mostrata come confermata." });
   }
 
@@ -458,6 +470,107 @@ async function profili(sb: any, c: Record<string, unknown>, h: Record<string, st
     }
     const { data } = await sb.from("sl_avvisi").delete().eq("token", token).select("id");
     return ok({ messaggio: data && data.length ? "Avviso cancellato: non riceverai più queste email." : "Questo avviso era già stato cancellato." });
+  }
+  return no("Richiesta non valida.");
+}
+
+// ---------- Notifiche push per utente (stesse chiavi di killa-push) ----------
+let serverPush: webpush.ApplicationServer | null = null;
+// deno-lint-ignore no-explicit-any
+async function serverNotifiche(sb: any) {
+  if (serverPush) return serverPush;
+  const { data } = await sb.from("push_config").select("vapid_private").eq("id", 1).maybeSingle();
+  if (!data) return null;
+  const vapidKeys = await webpush.importVapidKeys(JSON.parse(data.vapid_private));
+  serverPush = await webpush.ApplicationServer.new({ contactInformation: "mailto:info@killarecordsgames.com", vapidKeys });
+  return serverPush;
+}
+const PUSH_OK = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+// deno-lint-ignore no-explicit-any
+async function pushUtente(sb: any, uid: string, titolo: string, testo: string, url: string): Promise<number> {
+  try {
+    const srv = await serverNotifiche(sb);
+    if (!srv) return 0;
+    const { data } = await sb.from("sl_push").select("id, endpoint, p256dh, auth").eq("user_id", uid);
+    let n = 0;
+    for (const s of data || []) {
+      try {
+        if (!PUSH_OK.test(new URL(s.endpoint).hostname)) continue;
+        // deno-lint-ignore no-explicit-any
+        await srv.subscribe({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }).pushTextMessage(JSON.stringify({ titolo, testo, url }), { ttl: 86400 } as any);
+        n++;
+      } catch (e) {
+        if (e instanceof webpush.PushMessageError && e.isGone()) await sb.from("sl_push").delete().eq("id", s.id);
+        else console.warn("push", String(e).slice(0, 120));
+      }
+    }
+    return n;
+  } catch (e) { console.warn("push server", String(e).slice(0, 120)); return 0; }
+}
+const TESTI_PUSH: Record<string, { msg: string; tocca: string; conf: string; ogg: string; p: string; btn: string; nota: string }> = {
+  it: { msg: "Nuovo messaggio da", tocca: "Tocca per leggerlo su Spiegamelo Lavoro.", conf: "Esperienza confermata dall'azienda", ogg: "Hai un nuovo messaggio su Spiegamelo Lavoro", p: "ti ha scritto su Spiegamelo Lavoro. Per sicurezza il testo non è in questa email: lo trovi nei tuoi messaggi.", btn: "Leggi il messaggio", nota: "Un'azienda seria non ti chiede mai soldi, documenti o dati della banca per un colloquio." },
+  en: { msg: "New message from", tocca: "Tap to read it on Spiegamelo Work.", conf: "Experience confirmed by the company", ogg: "You have a new message on Spiegamelo Work", p: "wrote to you on Spiegamelo Work. For safety the text is not in this email: you find it in your messages.", btn: "Read the message", nota: "A serious company never asks you for money, documents or bank details for an interview." },
+  ar: { msg: "رسالة جديدة من", tocca: "المس لقراءتها على Spiegamelo العمل.", conf: "أكدت الشركة خبرتك", ogg: "لديك رسالة جديدة على Spiegamelo العمل", p: "كتب إليك على Spiegamelo العمل. للأمان، النص ليس في هذه الرسالة: تجده في رسائلك.", btn: "اقرأ الرسالة", nota: "الشركة الجادة لا تطلب منك أبداً مالاً أو وثائق أو بيانات بنكية من أجل مقابلة." },
+  fr: { msg: "Nouveau message de", tocca: "Touchez pour le lire sur Spiegamelo Travail.", conf: "Expérience confirmée par l'entreprise", ogg: "Vous avez un nouveau message sur Spiegamelo Travail", p: "vous a écrit sur Spiegamelo Travail. Par sécurité, le texte n'est pas dans cet e-mail : vous le trouvez dans vos messages.", btn: "Lire le message", nota: "Une entreprise sérieuse ne vous demande jamais d'argent, de documents ou de coordonnées bancaires pour un entretien." },
+  ro: { msg: "Mesaj nou de la", tocca: "Atinge ca să-l citești pe Spiegamelo Muncă.", conf: "Experiență confirmată de firmă", ogg: "Ai un mesaj nou pe Spiegamelo Muncă", p: "ți-a scris pe Spiegamelo Muncă. Pentru siguranță textul nu este în acest e-mail: îl găsești în mesajele tale.", btn: "Citește mesajul", nota: "O firmă serioasă nu îți cere niciodată bani, documente sau date bancare pentru un interviu." },
+};
+
+// ---------- Messaggi: avvisi al destinatario e segnalazioni ----------
+// deno-lint-ignore no-explicit-any
+async function chat(sb: any, c: Record<string, unknown>, h: Record<string, string>, uid: string | null) {
+  const ok = (x: Record<string, unknown>) => new Response(JSON.stringify({ ok: true, ...x }), { headers: h });
+  const no = (m: string, st = 400) => new Response(JSON.stringify({ errore: m }), { status: st, headers: h });
+  if (!uid) return no("Accedi al tuo profilo.", 401);
+  const id = Number(c.conversazione);
+  if (!Number.isInteger(id) || id <= 0) return no("Conversazione non valida.");
+  const { data: cv } = await sb.from("sl_conversazioni").select("id, persona_id, azienda_id, bloccata_da, letto_persona, letto_azienda, avvisato_persona, avvisato_azienda").eq("id", id).maybeSingle();
+  if (!cv) return no("Conversazione non trovata.", 404);
+  const { data: az } = await sb.from("sl_aziende").select("user_id, nome").eq("id", cv.azienda_id).maybeSingle();
+  const { data: pe } = await sb.from("sl_persone").select("nome, cognome, lingua").eq("user_id", cv.persona_id).maybeSingle();
+  const ruolo = cv.persona_id === uid ? "persona" : az?.user_id === uid ? "azienda" : null;
+  if (!ruolo) return no("Conversazione non trovata.", 404);
+
+  if (c.compito === "chat_segnala") {
+    const motivo = String(c.motivo || "").trim().slice(0, 1000);
+    if (!motivo) return no("Scrivi il motivo della segnalazione.");
+    const { count } = await sb.from("sl_chat_segnalazioni").select("id", { count: "exact", head: true }).eq("conversazione_id", id).eq("da", ruolo).gte("creato", new Date(Date.now() - 86400_000).toISOString());
+    if ((count ?? 0) >= 3) return no("Hai già segnalato questa conversazione oggi: la stiamo controllando.");
+    await sb.from("sl_chat_segnalazioni").insert({ conversazione_id: id, da: ruolo, motivo });
+    try {
+      await inviaEmail(EMAIL_ADMIN, "Spiegamelo Lavoro: conversazione segnalata", paginaEmail("Conversazione segnalata",
+        `<p>${ruolo === "persona" ? "Il lavoratore" : "L'azienda"} ha segnalato la conversazione tra <strong>${esc(pe?.nome)} ${esc(pe?.cognome)}</strong> e <strong>${esc(az?.nome)}</strong>.</p><p>Motivo: ${esc(motivo)}</p>` +
+        pulsante(`${SITO}/admin-lavoro#chat`, "Apri le segnalazioni")));
+    } catch (e) { console.warn("email segnalazione", String(e).slice(0, 120)); }
+    return ok({ messaggio: "Grazie: abbiamo ricevuto la segnalazione e la controlleremo. Se vuoi, puoi anche bloccare la conversazione." });
+  }
+
+  if (c.compito === "chat_avvisa") {
+    if (cv.bloccata_da) return ok({});
+    const { data: ult } = await sb.from("sl_messaggi").select("creato, mittente").eq("conversazione_id", id).order("id", { ascending: false }).limit(1).maybeSingle();
+    if (!ult || ult.mittente !== uid || Date.now() - new Date(ult.creato).getTime() > 120_000) return ok({});
+    const dest = ruolo === "persona" ? az?.user_id : cv.persona_id;
+    if (!dest) return ok({});
+    const nomeMitt = ruolo === "persona" ? `${pe?.nome || ""} ${pe?.cognome || ""}`.trim() : String(az?.nome || "");
+    const P = TESTI_PUSH[ruolo === "azienda" ? (pe?.lingua || "it") : "it"] || TESTI_PUSH.it;
+    const campo = ruolo === "persona" ? "avvisato_azienda" : "avvisato_persona";
+    const letto = ruolo === "persona" ? cv.letto_azienda : cv.letto_persona;
+    const avvisato = cv[campo] ? new Date(cv[campo]).getTime() : 0;
+    const url = `/spiegamelo-profilo?chat=${id}`;
+    let push = 0;
+    if (Date.now() - avvisato > 20_000) push = await pushUtente(sb, dest, `${P.msg} ${nomeMitt}`, P.tocca, url);
+    let email = false;
+    if (!push && Date.now() - avvisato > 30 * 60_000 && new Date(letto).getTime() < new Date(ult.creato).getTime()) {
+      try {
+        const { data: u } = await sb.auth.admin.getUserById(dest);
+        if (u?.user?.email) {
+          await inviaEmail({ email: u.user.email }, P.ogg, paginaEmail(P.ogg,
+            `<p><strong>${esc(nomeMitt)}</strong> ${esc(P.p)}</p>` + pulsante(SITO + url, P.btn) + `<p style="font-size:13px">${esc(P.nota)}</p>`));
+          email = true;
+        }
+      } catch (e) { console.warn("email chat", String(e).slice(0, 120)); }
+    }
+    if (push || email) await sb.from("sl_conversazioni").update({ [campo]: new Date().toISOString() }).eq("id", id);
+    return ok({ push, email });
   }
   return no("Richiesta non valida.");
 }
