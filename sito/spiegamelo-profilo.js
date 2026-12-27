@@ -11,7 +11,7 @@
   // ---------- Testi in 5 lingue ----------
   var T = {
     it: {
-      linguaL: 'Lingua della pagina:', titolo: 'Il mio profilo – Spiegamelo Lavoro', intro: 'Per chi cerca lavoro: curriculum ed esperienze confermate dalle aziende. Per le aziende: una scheda verificata con filiali, annunci e il bollino «Azienda corretta». Gratis.',
+      linguaL: 'Lingua della pagina:', titolo: 'Il mio profilo – Spiegamelo Lavoro', intro: 'Per chi cerca lavoro: curriculum ed esperienze confermate dalle aziende. Per le aziende: una scheda verificata con filiali, annunci e il bollino «Azienda corretta». Gratis. Scegli tu se sei disponibile subito, da una certa data o non ancora. Il profilo si può creare dai 15 anni.',
       torna: 'Torna a Spiegamelo Lavoro', nota: 'Spiegamelo non dà voti alle persone: sui profili compaiono solo esperienze confermate dalle aziende o scritte dalla persona. Il bollino «Azienda corretta» si basa sugli annunci controllati e sulle risposte anonime dei lavoratori. Puoi cancellare il tuo profilo quando vuoi.', privacy: 'Privacy',
       caricamento: 'Caricamento…', errore: 'Qualcosa non ha funzionato, riprova.', salvato: 'Salvato.', attendi: 'Attendi…',
       entraT: 'Entra nel tuo profilo', email: 'Email:', password: 'Password:', entra: 'Entra', dimenticata: 'Ho dimenticato la password', resetInviato: 'Se l\'email è registrata, ti abbiamo mandato un link per cambiare la password.', sbagliate: 'Email o password sbagliate, oppure email non ancora confermata.',
@@ -41,7 +41,7 @@
       avvisoT: 'Avvisi per email', ore: 'ore a settimana', lordi: 'euro lordi al mese', settori: ['Bar, ristoranti e turismo', 'Commercio e negozi', 'Pulizie e servizi', 'Industria e artigianato', 'Edilizia', 'Logistica e trasporti', 'Sanità e assistenza', 'Agricoltura', 'Uffici e servizi', 'Altro']
     },
     en: {
-      linguaL: 'Page language:', titolo: 'My profile – Spiegamelo Work', intro: 'For job seekers: CV and work experience confirmed by companies. For companies: a verified page with branches, job ads and the "Fair company" badge. Free.',
+      linguaL: 'Page language:', titolo: 'My profile – Spiegamelo Work', intro: 'For job seekers: CV and work experience confirmed by companies. For companies: a verified page with branches, job ads and the "Fair company" badge. Free. You choose if you are available now, from a certain date or not yet. You can create a profile from age 15.',
       torna: 'Back to Spiegamelo Work', nota: 'Spiegamelo does not rate people: profiles only show work experience confirmed by companies or written by the person. The "Fair company" badge is based on checked job ads and anonymous answers from workers. You can delete your profile at any time.', privacy: 'Privacy',
       caricamento: 'Loading…', errore: 'Something went wrong, please try again.', salvato: 'Saved.', attendi: 'Please wait…',
       entraT: 'Sign in to your profile', email: 'Email:', password: 'Password:', entra: 'Sign in', dimenticata: 'I forgot my password', resetInviato: 'If the email is registered, we sent you a link to change the password.', sbagliate: 'Wrong email or password, or email not confirmed yet.',
@@ -71,7 +71,7 @@
       avvisoT: 'Email alerts', ore: 'hours per week', lordi: 'euro gross per month', settori: ['Bars, restaurants and tourism', 'Retail and shops', 'Cleaning and services', 'Industry and crafts', 'Construction', 'Logistics and transport', 'Health and care', 'Agriculture', 'Offices and services', 'Other']
     },
     ar: {
-      linguaL: 'لغة الصفحة:', titolo: 'ملفي الشخصي – Spiegamelo العمل', intro: 'للباحثين عن عمل: سيرة ذاتية وخبرات عمل تؤكدها الشركات. للشركات: صفحة موثقة مع الفروع والإعلانات وشارة «شركة نزيهة». مجاناً.',
+      linguaL: 'لغة الصفحة:', titolo: 'ملفي الشخصي – Spiegamelo العمل', intro: 'للباحثين عن عمل: سيرة ذاتية وخبرات عمل تؤكدها الشركات. للشركات: صفحة موثقة مع الفروع والإعلانات وشارة «شركة نزيهة». مجاناً. أنت تختار إن كنت متاحاً فوراً أو من تاريخ معين أو ليس بعد. يمكن إنشاء الملف من سن 15.',
       torna: 'العودة إلى Spiegamelo العمل', nota: 'لا يقيّم Spiegamelo الأشخاص: تظهر في الملفات فقط خبرات أكدتها الشركات أو كتبها الشخص نفسه. شارة «شركة نزيهة» تعتمد على الإعلانات المراقبة وعلى إجابات مجهولة من العمال. يمكنك حذف ملفك متى شئت.', privacy: 'الخصوصية',
       caricamento: 'جارٍ التحميل…', errore: 'حدث خطأ، حاول مرة أخرى.', salvato: 'تم الحفظ.', attendi: 'انتظر…',
       entraT: 'ادخل إلى ملفك', email: 'البريد الإلكتروني:', password: 'كلمة المرور:', entra: 'دخول', dimenticata: 'نسيت كلمة المرور', resetInviato: 'إذا كان البريد مسجلاً، أرسلنا لك رابطاً لتغيير كلمة المرور.', sbagliate: 'البريد أو كلمة المرور خاطئة، أو البريد لم يُؤكَّد بعد.',
@@ -101,7 +101,7 @@
       avvisoT: 'تنبيهات بالبريد', ore: 'ساعة في الأسبوع', lordi: 'يورو إجمالي في الشهر', settori: ['المقاهي والمطاعم والسياحة', 'التجارة والمحلات', 'التنظيف والخدمات', 'الصناعة والحرف', 'البناء', 'اللوجستيات والنقل', 'الصحة والرعاية', 'الزراعة', 'المكاتب والخدمات', 'أخرى']
     },
     fr: {
-      linguaL: 'Langue de la page :', titolo: 'Mon profil – Spiegamelo Travail', intro: 'Pour ceux qui cherchent un emploi : CV et expériences confirmées par les entreprises. Pour les entreprises : une fiche vérifiée avec établissements, offres et le badge « Entreprise correcte ». Gratuit.',
+      linguaL: 'Langue de la page :', titolo: 'Mon profil – Spiegamelo Travail', intro: 'Pour ceux qui cherchent un emploi : CV et expériences confirmées par les entreprises. Pour les entreprises : une fiche vérifiée avec établissements, offres et le badge « Entreprise correcte ». Gratuit. Vous choisissez si vous êtes disponible tout de suite, à partir d\'une date ou pas encore. Le profil peut être créé dès 15 ans.',
       torna: 'Retour à Spiegamelo Travail', nota: 'Spiegamelo ne note pas les personnes : les profils montrent seulement des expériences confirmées par les entreprises ou écrites par la personne. Le badge « Entreprise correcte » se base sur les offres vérifiées et sur les réponses anonymes des travailleurs. Vous pouvez supprimer votre profil à tout moment.', privacy: 'Confidentialité',
       caricamento: 'Chargement…', errore: 'Un problème est survenu, réessayez.', salvato: 'Enregistré.', attendi: 'Patientez…',
       entraT: 'Connectez-vous à votre profil', email: 'E-mail :', password: 'Mot de passe :', entra: 'Se connecter', dimenticata: 'J\'ai oublié le mot de passe', resetInviato: 'Si l\'e-mail est enregistré, nous vous avons envoyé un lien pour changer le mot de passe.', sbagliate: 'E-mail ou mot de passe incorrect, ou e-mail pas encore confirmé.',
@@ -131,7 +131,7 @@
       avvisoT: 'Alertes par e-mail', ore: 'heures par semaine', lordi: 'euros bruts par mois', settori: ['Bars, restaurants et tourisme', 'Commerce et magasins', 'Nettoyage et services', 'Industrie et artisanat', 'Bâtiment', 'Logistique et transport', 'Santé et aide', 'Agriculture', 'Bureaux et services', 'Autre']
     },
     ro: {
-      linguaL: 'Limba paginii:', titolo: 'Profilul meu – Spiegamelo Muncă', intro: 'Pentru cine caută de lucru: CV și experiențe confirmate de firme. Pentru firme: o fișă verificată cu filiale, anunțuri și insigna „Firmă corectă”. Gratuit.',
+      linguaL: 'Limba paginii:', titolo: 'Profilul meu – Spiegamelo Muncă', intro: 'Pentru cine caută de lucru: CV și experiențe confirmate de firme. Pentru firme: o fișă verificată cu filiale, anunțuri și insigna „Firmă corectă”. Gratuit. Alegi tu dacă ești disponibil imediat, de la o anumită dată sau încă nu. Profilul se poate crea de la 15 ani.',
       torna: 'Înapoi la Spiegamelo Muncă', nota: 'Spiegamelo nu dă note oamenilor: pe profiluri apar doar experiențe confirmate de firme sau scrise de persoană. Insigna „Firmă corectă” se bazează pe anunțurile verificate și pe răspunsurile anonime ale lucrătorilor. Îți poți șterge profilul oricând.', privacy: 'Confidențialitate',
       caricamento: 'Se încarcă…', errore: 'Ceva nu a mers, încearcă din nou.', salvato: 'Salvat.', attendi: 'Așteaptă…',
       entraT: 'Intră în profilul tău', email: 'E-mail:', password: 'Parolă:', entra: 'Intră', dimenticata: 'Am uitat parola', resetInviato: 'Dacă e-mailul este înregistrat, ți-am trimis un link pentru a schimba parola.', sbagliate: 'E-mail sau parolă greșită, sau e-mail încă neconfirmat.',
