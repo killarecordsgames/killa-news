@@ -133,5 +133,70 @@
     });
     box.appendChild(ul);
   }
-  client.auth.getSession().then(function () { caricaAziende(); caricaSegnalazioni(); });
+  // ---------- Profili e messaggi di Killa Records ----------
+  var MODELLI = [
+    ["Benvenuto", "Ciao e benvenuto su Spiegamelo Lavoro! Siamo il team di Killa Records. Qui puoi creare il curriculum gratis, controllare se un annuncio rispetta i tuoi diritti e ricevere messaggi dalle aziende verificate. Se hai una domanda, rispondi pure a questo messaggio: ti leggiamo noi."],
+    ["Completa il profilo", "Ciao! Un consiglio: completa il profilo con la città e il lavoro che cerchi, e scegli quando sei disponibile. Così le aziende verificate ti trovano più facilmente."],
+    ["Aggiungi il curriculum", "Ciao! Il tuo profilo non ha ancora il curriculum. Puoi crearlo gratis in pochi minuti, anche con il lettore di schermo, su killarecordsgames.com/spiegamelo-cv. Poi nel profilo lo aggiungi con il tasto «Importa il curriculum»."],
+    ["Notifiche e avvisi", "Ciao! Per non perdere i messaggi delle aziende, apri la pagina Messaggi del profilo e premi «Attiva le notifiche». In Spiegamelo Lavoro puoi anche attivare gli avvisi per email sugli annunci nuovi della tua città."],
+    ["Sicurezza", "Ciao! Un promemoria importante: un'azienda seria non ti chiede mai soldi, documenti o dati della banca per un colloquio. Se succede, non rispondere e premi «Segnala la conversazione»: la controlliamo noi."]
+  ];
+  async function avvisa(conv) {
+    var s = (await client.auth.getSession()).data.session; if (!s) return;
+    try { await fetch(window.KILLA_SUPABASE_URL + "/functions/v1/spiegamelo", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.access_token }, body: JSON.stringify({ compito: "chat_avvisa", conversazione: conv }) }); } catch (e) {}
+  }
+  var DISP = { subito: "disponibile subito", dal: "disponibile dal", no: "non disponibile per ora" };
+  var VIS = { privato: "profilo privato", aziende: "visibile alle aziende verificate", tutti: "visibile anche con il link" };
+  async function caricaProfili(avviso) {
+    var box = $("pr-elenco"), num = $("pr-numeri"); if (!box) return;
+    var r = await client.rpc("sl_admin_profili");
+    if (r.error) { box.textContent = "Errore nel caricamento dei profili: " + r.error.message; return; }
+    var d = r.data;
+    num.innerHTML = "";
+    if (avviso) num.appendChild(el("p", avviso, "ok"));
+    num.appendChild(el("p", d.persone + " profili di lavoratori (" + d.disponibili + " disponibili subito, " + d.con_cv + " con il curriculum) · " + d.aziende + " aziende (" + d.aziende_verificate + " verificate) · " + d.conversazioni + " conversazioni tra aziende e lavoratori · " + d.notifiche + " persone con le notifiche attive."));
+    box.innerHTML = "";
+    if (!d.elenco.length) { box.appendChild(el("p", "Nessun profilo per ora.")); return; }
+    var ul = el("ul", null, "ann");
+    d.elenco.forEach(function (p) {
+      var li = el("li");
+      li.appendChild(el("h4", p.nome + " " + p.cognome));
+      li.appendChild(el("p", [p.cerca || "lavoro non indicato", p.citta || "città non indicata", p.eta != null ? p.eta + " anni" : ""].filter(Boolean).join(" · ")));
+      li.appendChild(el("p", [(DISP[p.disponibilita] || "") + (p.disponibilita === "dal" && p.disponibile_dal ? " " + new Date(p.disponibile_dal + "T12:00:00").toLocaleDateString("it-IT") : ""), VIS[p.visibilita] || "", p.cv ? "con curriculum" : "senza curriculum", p.esperienze + " esperienze", p.messaggi ? "" : "non vuole messaggi"].filter(Boolean).join(" · ")));
+      li.appendChild(el("p", "Aggiornato il " + data(p.aggiornato) + (p.scritto ? " · gli avete già scritto" : ""), "muted"));
+      if (p.messaggi) {
+        var az = el("div", null, "azioni");
+        az.appendChild(bottone((p.conv ? "Apri la conversazione con " : "Scrivi come Killa Records a ") + p.nome + " " + p.cognome, "", async function () {
+          var x = await client.rpc("sl_admin_scrivi", { p_persona: p.id });
+          if (x.error) { caricaProfili("Errore: " + x.error.message); return; }
+          location.href = "/spiegamelo-profilo?chat=" + x.data;
+        }));
+        li.appendChild(az);
+      }
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+  function prepProfili() {
+    var sel = $("pr-modello"); if (!sel) return;
+    sel.appendChild(new Option("Nessuno: scrivo io", ""));
+    MODELLI.forEach(function (m, i) { sel.appendChild(new Option(m[0], String(i))); });
+    sel.addEventListener("change", function () { if (sel.value !== "") { $("pr-testo").value = MODELLI[+sel.value][1]; $("pr-stato").textContent = "Ho messo il testo «" + MODELLI[+sel.value][0] + "» nel messaggio: puoi cambiarlo."; } });
+    $("pr-tutti").addEventListener("click", async function () {
+      var t = $("pr-testo").value.trim(), st = $("pr-stato"), b = this;
+      if (!t) { st.textContent = "Scrivi prima il messaggio."; $("pr-testo").focus(); return; }
+      var solo = $("pr-nuovi").checked;
+      if (!confirm("Mando questo messaggio " + (solo ? "a tutte le persone che non hanno ancora ricevuto messaggi da Killa Records" : "a TUTTE le persone con un profilo") + " (tranne chi non vuole messaggi)?")) return;
+      b.disabled = true; st.textContent = "Invio…";
+      var r = await client.rpc("sl_admin_messaggio_tutti", { p_testo: t, p_solo_nuovi: solo });
+      if (r.error) { st.textContent = "Errore: " + r.error.message; b.disabled = false; return; }
+      var ids = r.data.conversazioni || [];
+      for (var i = 0; i < ids.length; i++) { st.textContent = "Mando le notifiche: " + (i + 1) + " di " + ids.length + "…"; await avvisa(ids[i]); }
+      b.disabled = false; $("pr-testo").value = ""; $("pr-modello").value = "";
+      st.textContent = ""; await caricaProfili("Messaggio mandato a " + r.data.inviati + (r.data.inviati === 1 ? " persona." : " persone."));
+      $("t-profili").focus();
+    });
+  }
+  prepProfili();
+  client.auth.getSession().then(function () { caricaAziende(); caricaProfili(); caricaSegnalazioni(); });
 })();

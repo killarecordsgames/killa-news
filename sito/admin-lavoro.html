@@ -52,6 +52,19 @@
         <p class="muted">Profili aziendali di <a href="/spiegamelo-profilo">Spiegamelo Lavoro</a>. Prima di verificare, controlla che la partita IVA esista e sia attiva (Agenzia delle Entrate, "Verifica partita IVA") e che il nome corrisponda.</p>
         <div id="aziende"></div>
       </section>
+      <section class="admin-panel" aria-labelledby="t-profili" id="profili">
+        <h2 id="t-profili" tabindex="-1">Profili di Spiegamelo Lavoro</h2>
+        <p class="muted">I messaggi partono da «Killa Records – Spiegamelo Lavoro». Arrivano nella sezione Messaggi del profilo, con la notifica o un'email «Hai un nuovo messaggio». Non si scrive a chi ha scelto di non ricevere messaggi.</p>
+        <div id="pr-numeri" aria-live="polite"></div>
+        <h3>Messaggio a più persone</h3>
+        <p><label for="pr-modello">Testo pronto (facoltativo):</label><br><select id="pr-modello"></select></p>
+        <p><label for="pr-testo">Messaggio:</label><br><textarea id="pr-testo" rows="5" maxlength="2000" style="width:100%"></textarea></p>
+        <p><label><input type="checkbox" id="pr-nuovi" checked> Solo a chi non ha ancora ricevuto messaggi da Killa Records</label></p>
+        <p><button type="button" id="pr-tutti">Manda il messaggio</button></p>
+        <p id="pr-stato" aria-live="polite"></p>
+        <h3>Tutti i profili</h3>
+        <div id="pr-elenco"></div>
+      </section>
       <section class="admin-panel" aria-labelledby="t-chat" id="chat">
         <h2 id="t-chat" tabindex="-1">Messaggi segnalati</h2>
         <p class="muted">Qui vedi solo le conversazioni che un lavoratore o un'azienda ha segnalato, con gli ultimi 50 messaggi. Le altre conversazioni restano private.</p>
@@ -59,6 +72,6 @@
       </section>
     </div>
   </main>
-  <script src="/admin-lavoro.js?v=3"></script>
+  <script src="/admin-lavoro.js?v=4"></script>
 </body>
 </html>
