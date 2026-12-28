@@ -208,6 +208,9 @@ def main(radice):
     file_pal = os.path.join(radice, "radio", "palinsesto.json")
     pal = json.load(open(file_pal, encoding="utf-8"))
     progr = pal.setdefault("programmi", [])
+    # gli spot con una scadenza ("fino") spariscono da soli
+    if pal.get("spot"):
+        pal["spot"] = [x for x in pal["spot"] if x.get("fino", "9999") >= ora.date().isoformat()]
     # via i vecchi appuntamenti dello speaker
     limite = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=TENERE_GIORNI)
     progr[:] = [p for p in progr if p.get("tipo") != "speaker" or dt.datetime.fromisoformat(p["inizio"]) > limite]
