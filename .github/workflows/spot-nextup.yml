@@ -1,0 +1,54 @@
+name: Killa Radio - spot di Next Up Battle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/spot-nextup.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages-radio
+  cancel-in-progress: false
+jobs:
+  spot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installa Piper, la voce e ffmpeg
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null || (sleep 20; sudo apt-get update -qq; sudo apt-get install -y -qq --fix-missing ffmpeg >/dev/null)
+          pip install -q piper-tts faster-whisper
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium
+          curl -fsSL -o paola.onnx $base/it_IT-paola-medium.onnx
+          curl -fsSL -o paola.onnx.json $base/it_IT-paola-medium.onnx.json
+      - name: Crea lo spot
+        run: |
+          # i nomi inglesi sono scritti come si pronunciano
+          echo "Canti o fai rap? Necst Ap Bàtol è aperta! Scarica la base di Killa Records, registra la tua strofa, e mandacela entro il trentuno gennaio. Chi vince esce su Spotifai, con il suo nome. Vai su killarecordsgames punto com, sezione Necst Ap." \
+            | piper -m paola.onnx --sentence_silence 0.3 --output_file spot.wav
+          ffmpeg -v error -y -i spot.wav -af "apad=pad_dur=0.4,loudnorm=I=-15:TP=-1:LRA=11" -ar 44100 -ac 2 -b:a 128k spot10.mp3
+          python3 -c "
+          from faster_whisper import WhisperModel
+          print('SI SENTE:', ' '.join(s.text for s in WhisperModel('small', compute_type='int8').transcribe('spot10.mp3', language='it')[0]))" || true
+      - name: Mette lo spot nella scaletta
+        run: |
+          git fetch origin gh-pages --depth=1
+          git worktree add /tmp/ghp origin/gh-pages
+          cp spot10.mp3 /tmp/ghp/radio/spot/spot10.mp3
+          cd /tmp/ghp && git checkout -B gh-pages
+          python3 - <<'EOF'
+          import json, subprocess
+          P = "radio/palinsesto.json"
+          d = json.load(open(P, encoding="utf-8"))
+          durata = round(float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                               "radio/spot/spot10.mp3"], capture_output=True, text=True).stdout.strip()), 1)
+          nuovo = {"titolo": "Spot: Next Up Battle", "file": "spot/spot10.mp3", "durata": durata, "fino": "2027-01-31"}
+          altri = [s for s in d["spot"] if s["file"] != nuovo["file"]]
+          meta = len(altri) // 2
+          d["spot"] = [nuovo] + altri[:meta] + [nuovo] + altri[meta:]
+          json.dump(d, open(P, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("DURATA", durata, "SPOT", [s["titolo"] for s in d["spot"]])
+          EOF
+          git add -A radio
+          git -c user.name="Killa Records" -c user.email="info@killarecordsgames.com" commit -q -m "Killa Radio: spot di Next Up Battle"
+          git push origin gh-pages
