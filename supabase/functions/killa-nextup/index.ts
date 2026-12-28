@@ -289,6 +289,7 @@ Deno.serve(async (req) => {
     if (!utente) return rispondi(401, { errore: "Devi entrare con email e password. / Please sign in." }, origine);
     if (azione === "reinvia_genitore") return await reinviaGenitore(utente.id, c, origine);
     if (azione === "scrivi") return await scrivi(utente.id, c, origine);
+    if (azione === "trascrivi") return await trascrivi(utente.id, c, origine);
     if (!(await eAdmin(utente.id))) return rispondi(403, { errore: "Solo per l'amministratore." }, origine);
     return await admin(azione, c, origine);
   } catch (err) {
@@ -296,3 +297,27 @@ Deno.serve(async (req) => {
     return rispondi(500, { errore: "Errore del server. Riprova tra poco. / Server error, try again shortly." }, origine);
   }
 });
+
+// Ricava il testo della canzone dall'audio (Groq Whisper). Il cantante poi lo corregge e lo salva lui.
+async function trascrivi(uid: string, c: Dati, origine: string | null) {
+  const lingua = c.lingua === "en" ? "en" : "it";
+  const pid = String(c.proposta_id || "");
+  const { data: p } = await sb.from("nub_proposte").select("id, user_id, file_path, trascrizioni, sfida_id").eq("id", pid).maybeSingle();
+  if (!p || p.user_id !== uid || !p.file_path) return rispondi(404, { errore: L(lingua, "Proposta non trovata.", "Entry not found.") }, origine);
+  if ((p.trascrizioni ?? 0) >= 5) return rispondi(429, { errore: L(lingua, "Hai già ricavato il testo 5 volte per questa canzone: ora scrivilo o correggilo a mano.", "You already extracted the lyrics 5 times for this song: please write or fix them by hand.") }, origine);
+  const chiave = Deno.env.get("GROQ_API_KEY");
+  if (!chiave) return rispondi(500, { errore: L(lingua, "Servizio non disponibile.", "Service unavailable.") }, origine);
+  const { data: file, error } = await sb.storage.from("nub-audio").download(p.file_path);
+  if (error || !file) return rispondi(500, { errore: L(lingua, "Non riesco a leggere il file audio.", "Can't read the audio file.") }, origine);
+  const fd = new FormData();
+  fd.append("file", file, p.file_path.split("/").pop() || "audio.mp3");
+  fd.append("model", "whisper-large-v3");
+  fd.append("response_format", "text");
+  fd.append("temperature", "0");
+  const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + chiave }, body: fd });
+  if (!r.ok) { console.error("groq", r.status, (await r.text()).slice(0, 200)); return rispondi(502, { errore: L(lingua, "Non sono riuscito a ricavare il testo. Riprova tra poco o scrivilo a mano.", "Couldn't extract the lyrics. Try again shortly or write them by hand.") }, origine); }
+  let testo = (await r.text()).trim();
+  testo = testo.replace(/([.!?])\s+/g, "$1\n").slice(0, 6000);
+  await sb.from("nub_proposte").update({ trascrizioni: (p.trascrizioni ?? 0) + 1 }).eq("id", pid);
+  return rispondi(200, { testo }, origine);
+}

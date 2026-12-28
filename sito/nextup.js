@@ -14,6 +14,7 @@
       votaOra: "Vota ora", beat: "Sfida beatmaker", voce: "Sfida cantanti", fInvii: "Invii aperti", fVoto: "Voto aperto", fPresto: "Apre presto", fChiusa: "Chiusa",
       chiudeInvii: "Invii fino a", chiudeVoto: "Voto fino a", apre: "Apre il", nessunaSfida: "Nessuna sfida aperta in questo momento. Torna lunedì!",
       come: "Come funziona", s1: "Lunedì", s1d: "esce il campione o la base", s2: "Mercoledì 23:59", s2d: "chiusura degli invii", s3: "Gio – Dom", s3d: "voto del pubblico", s4: "Domenica 21:00", s4d: "vincitori",
+      testoT: "Testo della canzone (facoltativo, aiuta chi vota a capire anche se canti veloce)", testoSalva: "Salva il testo", testoSalvato: "Testo salvato.", testoAuto: "Ricava il testo dall'audio", testoAutoInfo: "L'intelligenza artificiale ascolta la tua canzone e scrive il testo: poi controllalo e correggilo prima di salvarlo. Puoi farlo fino a 5 volte per canzone.", testoAscolto: "Ascolto la canzone e scrivo il testo… ci vuole qualche secondo.", testoPronto: "Ecco il testo ricavato dall'audio: controllalo, correggi gli errori e premi «Salva il testo».", testoVedi: "Leggi il testo", testoNo: "Il cantante non ha messo il testo.",
       play: "Ascolta", stop: "Ferma", campione: "Campione ufficiale", baseUff: "Base ufficiale", soloIscritti: "Per ascoltare e scaricare la base entra con il tuo account.", scarica: "Scarica il file",
       caricaT: "Partecipa alla sfida", regoleBreve: "Una sola proposta a settimana per sfida. MP3 o WAV, massimo 10 MB. Solo materiale originale.",
       qualeSfida: "Sfida", titolo: "Titolo della tua proposta", file: "File audio (MP3 o WAV, massimo 10 MB)", accettoProp: "Confermo che la proposta è originale e accetto il regolamento: se vinco, diventa una canzone con il mio nome d'arte come artista principale, pubblicata da Killa Records.",
@@ -42,6 +43,7 @@
       votaOra: "Vote now", beat: "Producer battle", voce: "Vocal battle", fInvii: "Entries open", fVoto: "Voting open", fPresto: "Opening soon", fChiusa: "Closed",
       chiudeInvii: "Entries until", chiudeVoto: "Voting until", apre: "Opens on", nessunaSfida: "No battle open right now. Come back on Monday!",
       come: "How it works", s1: "Monday", s1d: "sample or beat drops", s2: "Wednesday 23:59", s2d: "entries close", s3: "Thu – Sun", s3d: "public vote", s4: "Sunday 21:00", s4d: "winners",
+      testoT: "Song lyrics (optional, they help voters understand even if you rap fast)", testoSalva: "Save the lyrics", testoSalvato: "Lyrics saved.", testoAuto: "Get the lyrics from the audio", testoAutoInfo: "Artificial intelligence listens to your song and writes the lyrics: then check and fix them before saving. You can do it up to 5 times per song.", testoAscolto: "Listening to the song and writing the lyrics… it takes a few seconds.", testoPronto: "Here are the lyrics from the audio: check them, fix any mistakes and press \"Save the lyrics\".", testoVedi: "Read the lyrics", testoNo: "The singer didn't add the lyrics.",
       play: "Play", stop: "Stop", campione: "Official sample", baseUff: "Official beat", soloIscritti: "Sign in to listen and download the beat.", scarica: "Download the file",
       caricaT: "Enter the battle", regoleBreve: "One entry per week per battle. MP3 or WAV, max 10 MB. Original material only.",
       qualeSfida: "Battle", titolo: "Title of your entry", file: "Audio file (MP3 or WAV, max 10 MB)", accettoProp: "I confirm my entry is original and accept the rules: if I win, it becomes a song under my artist name as main artist, released by Killa Records.",
@@ -215,11 +217,15 @@
         return '<section class="nub-card" aria-labelledby="tua-' + s.id + '"><p class="nub-tag">' + tipo + '</p><h2 id="tua-' + s.id + '">' + t("tua") + ": " + esc(m.titolo) + "</h2>" +
           '<div class="nub-riga"><button type="button" class="button button-secondary" data-ascolta="' + esc(m.file_path) + '" aria-pressed="false">' + t("play") + "</button></div>" +
           '<label for="sost-' + s.id + '">' + t("file") + '</label><input type="file" id="sost-' + s.id + '" accept=".mp3,.wav,audio/mpeg,audio/wav">' +
-          '<p><button type="button" class="button button-primary" data-sostituisci="' + s.id + '" data-proposta="' + m.id + '">' + t("sostituisci") + '</button></p><p class="nub-stato" id="st-' + s.id + '" role="status"></p></section>';
+          '<p><button type="button" class="button button-primary" data-sostituisci="' + s.id + '" data-proposta="' + m.id + '">' + t("sostituisci") + '</button></p><p class="nub-stato" id="st-' + s.id + '" role="status"></p>' +
+          (s.tipo === "voce" ? '<label for="txt-' + s.id + '">' + t("testoT") + '</label><textarea id="txt-' + s.id + '" rows="10" maxlength="6000" class="nub-testo">' + esc(m.testo || "") + '</textarea>' +
+            '<p class="nub-muto" id="txi-' + s.id + '">' + t("testoAutoInfo") + '</p><div class="nub-riga"><button type="button" class="button button-secondary" data-trascrivi="' + s.id + '" data-proposta="' + m.id + '" aria-describedby="txi-' + s.id + '">' + t("testoAuto") + '</button>' +
+            '<button type="button" class="button button-primary" data-salvatesto="' + s.id + '" data-proposta="' + m.id + '">' + t("testoSalva") + '</button></div><p class="nub-stato" id="stt-' + s.id + '" role="status"></p>' : "") + '</section>';
       }
       return '<form class="nub-card nub-carica" data-sfida="' + s.id + '"' + (m ? ' data-proposta="' + m.id + '"' : "") + ' novalidate><p class="nub-tag">' + tipo + "</p><h2>" + esc(titoloSfida(s)) + "</h2>" +
         '<label for="tit-' + s.id + '">' + t("titolo") + '</label><input id="tit-' + s.id + '" maxlength="60" autocomplete="off" value="' + esc(m ? m.titolo : "") + '">' +
         '<label for="file-' + s.id + '">' + t("file") + '</label><input type="file" id="file-' + s.id + '" accept=".mp3,.wav,audio/mpeg,audio/wav">' +
+        (s.tipo === "voce" ? '<label for="txt-' + s.id + '">' + t("testoT") + '</label><textarea id="txt-' + s.id + '" rows="8" maxlength="6000" class="nub-testo">' + esc(m ? m.testo || "" : "") + '</textarea>' : "") +
         '<p class="nub-check"><input type="checkbox" id="acc-' + s.id + '"> <label for="acc-' + s.id + '">' + t("accettoProp") + "</label></p>" +
         '<p><button class="button button-primary">' + t("invia") + '</button></p><p class="nub-stato" id="st-' + s.id + '" role="status"></p></form>';
     }).join("");
@@ -241,7 +247,8 @@
           '<div><h3 id="pv-' + p.proposta_id + '">' + t("proposta") + " " + (i + 1) + ": " + esc(p.titolo) + "</h3>" +
           '<fieldset class="nub-stelle"' + (v ? " disabled" : "") + "><legend>" + t("tuoVoto") + "</legend>" +
           [1, 2, 3, 4, 5].map(function (n) { return '<label><input type="radio" name="v-' + p.proposta_id + '" value="' + n + '" data-voto="' + p.proposta_id + '"' + (v === n ? " checked" : "") + "><span>" + n + "</span></label>"; }).join("") +
-          '</fieldset><p class="nub-stato ok" id="rv-' + p.proposta_id + '" data-rivela="' + (v ? p.proposta_id : "") + '"></p></div></section>';
+          '</fieldset><p class="nub-stato ok" id="rv-' + p.proposta_id + '" data-rivela="' + (v ? p.proposta_id : "") + '"></p>' +
+          (s.tipo === "voce" ? (p.testo ? '<details class="nub-dettagli"><summary>' + t("testoVedi") + '</summary><p class="nub-testo-letto">' + esc(p.testo) + '</p></details>' : '<p class="nub-muto">' + t("testoNo") + '</p>') : "") + '</div></section>';
       }).join("");
     }));
     return testa + parti.join("");
@@ -388,7 +395,8 @@
     var percorso = sid + "/" + pid + "." + est(f);
     var up = await client.storage.from(BUCKET).upload(percorso, f, { upsert: true, contentType: tipoFile(f) });
     if (up.error) { stato(st, t("errore")); form.dataset.proposta = pid; form.querySelector("button").disabled = false; return; }
-    await client.from("nub_proposte").update({ titolo: tit, file_path: percorso }).eq("id", pid);
+    var tx = $("txt-" + sid), agg = { titolo: tit, file_path: percorso }; if (tx) agg.testo = tx.value.trim().slice(0, 6000);
+    await client.from("nub_proposte").update(agg).eq("id", pid);
     await mostra("partecipa");
     stato($("st-" + sid), t("inviata"), true);
     annuncia(t("inviata"));
@@ -437,6 +445,18 @@
   function collega(v) {
     document.querySelectorAll("form.nub-carica").forEach(function (f) { f.addEventListener("submit", function (e) { e.preventDefault(); caricaProposta(f); }); });
     document.querySelectorAll("[data-sostituisci]").forEach(function (b) { b.addEventListener("click", function () { sostituisci(b); }); });
+    document.querySelectorAll("[data-salvatesto]").forEach(function (b) { b.addEventListener("click", async function () {
+      var sid = b.dataset.salvatesto, st = $("stt-" + sid); b.disabled = true;
+      var r = await client.from("nub_proposte").update({ testo: $("txt-" + sid).value.trim().slice(0, 6000) }).eq("id", b.dataset.proposta);
+      b.disabled = false; if (r.error) { stato(st, t("errore")); return; } stato(st, t("testoSalvato"), true); annuncia(t("testoSalvato"));
+    }); });
+    document.querySelectorAll("[data-trascrivi]").forEach(function (b) { b.addEventListener("click", async function () {
+      var sid = b.dataset.trascrivi, st = $("stt-" + sid); b.disabled = true; stato(st, t("testoAscolto"), true);
+      var j = await chiama({ azione: "trascrivi", proposta_id: b.dataset.proposta, lingua: LANG });
+      b.disabled = false;
+      if (!j._ok || !j.testo) { stato(st, j.errore || t("errore")); return; }
+      var ta = $("txt-" + sid); ta.value = j.testo; stato(st, t("testoPronto"), true); annuncia(t("testoPronto")); ta.focus();
+    }); });
     document.querySelectorAll("[data-voto]").forEach(function (r) { r.addEventListener("change", function () { vota(r); }); });
     document.querySelectorAll("[data-rivela]").forEach(function (p) { if (p.dataset.rivela) rivela(p.dataset.rivela); });
     if (v === "classifiche" && $("cl-sfida")) { var cs = $("cl-sfida"); classifica(cs.value, $("cl-tab"), false); cs.addEventListener("change", function () { classifica(cs.value, $("cl-tab"), false); }); }
