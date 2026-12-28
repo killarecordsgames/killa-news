@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 import wave
 from xml.sax.saxutils import escape
 
@@ -61,7 +62,8 @@ def raccogli():
     limite = time.time() - 26 * 3600
     notizie = []
     for f in cat:
-        if f.get("lingua", "it") != "it" or f.get("gruppo") == "Locali":
+        # le notizie di Killa Records hanno il loro spazio in apertura (vedi redazione)
+        if f.get("lingua", "it") != "it" or f.get("gruppo") == "Locali" or f["id"] == "killarecords":
             continue
         for feed in f.get("feed", []):
             categoria = "evidenza" if feed.get("evidenza") else (feed.get("categoria") or "generale")
@@ -82,6 +84,46 @@ def raccogli():
                                 "pos": i, "quando": quando, "parole": parole(titolo)})
     print("titoli raccolti:", len(notizie))
     return notizie
+
+
+SEZIONE_REDAZIONE = "Le novità della redazione"
+SITO_KILLA = "https://www.killarecordsgames.com"
+
+
+def frase_breve(testo, massimo=280):
+    """Il riassunto da leggere: frasi intere, senza superare il massimo."""
+    testo = re.sub(r"https?://\S+", "", html.unescape(re.sub(r"<[^>]+>", " ", testo or "")))
+    testo = re.sub(r"[\U0001F300-\U0001FAFF☀-➿]", "", testo)
+    testo = re.sub(r"\s+", " ", testo).strip()
+    out = ""
+    for f in re.split(r"(?<=[.!?])\s+", testo):
+        if out and len(out) + len(f) + 1 > massimo:
+            break
+        out = (out + " " + f).strip()
+    if len(out) > massimo:
+        out = out[:massimo].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return out if not out or out[-1] in ".!?" else out + "."
+
+
+def redazione(quante=2, giorni=2):
+    """Le ultime notizie di Killa Records con la casella «Leggi in radio». Se qualcosa non va, nessuna:
+    il giornale esce lo stesso."""
+    try:
+        def leggi(url, **testate):
+            req = urllib.request.Request(url, headers={"User-Agent": "KillaNews-Podcast/1.0", **testate})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8")
+        js = leggi(SITO_KILLA + "/supabase-config.js")
+        base = re.search(r"KILLA_SUPABASE_URL\s*=\s*['\"]([^'\"]+)", js).group(1).rstrip("/")
+        chiave = re.search(r"KILLA_SUPABASE_KEY\s*=\s*['\"]([^'\"]+)", js).group(1)
+        da = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=giorni)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        righe = json.loads(leggi(f"{base}/rest/v1/news?select=title,summary,body&status=eq.published&leggi_in_radio=is.true"
+                                 f"&published_at=gte.{da}&order=published_at.desc&limit={quante}", apikey=chiave))
+        return [{"titolo": pulisci(r["title"], "Killa Records"), "testata": "Killa Records",
+                 "riassunto": frase_breve(r.get("summary") or r.get("body"))} for r in righe]
+    except Exception as exc:
+        print("Novità della redazione non disponibili:", exc)
+        return []
 
 
 def scegli(notizie):
@@ -122,6 +164,13 @@ def testo_puntata(oggi, scaletta):
                             "i titoli principali del giorno, a cura di Killa Records.")]
     for nome, notizie in scaletta:
         blocchi.append(("stacco", ""))
+        if nome == SEZIONE_REDAZIONE:
+            blocchi.append(("voce", "Ecco le novità dalla redazione di Killa Records."))
+            for n in notizie:
+                blocchi.append(("voce", f"{n['titolo'].rstrip('.')}{'' if n['titolo'][-1] in '?!' else '.'} {n['riassunto']}".strip()))
+            blocchi.append(("stacco", ""))
+            blocchi.append(("voce", "E ora le notizie dai giornali."))
+            continue
         blocchi.append(("voce", nome + "."))
         for n in notizie:
             blocchi.append(("voce", f"{n['testata']}. {n['titolo']}"))
@@ -239,6 +288,9 @@ def main():
     if sum(len(n) for _, n in scaletta) < 10:
         print("Troppe poche notizie, puntata non creata")
         sys.exit(1)
+    nostre = redazione()
+    if nostre:
+        scaletta.insert(0, (SEZIONE_REDAZIONE, nostre))
     data_letta, blocchi = testo_puntata(oggi, scaletta)
     nome = f"giornale-{oggi.isoformat()}{'-sera' if SERA else ''}.mp3"
     durata = crea_audio(blocchi, modello, tmp, os.path.join(pubblica, nome))

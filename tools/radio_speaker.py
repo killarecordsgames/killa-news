@@ -101,7 +101,7 @@ def novita():
     """Titolo dell'ultima notizia pubblicata negli ultimi 3 giorni, se c'è."""
     try:
         url, chiave = configurazione()
-        q = "select=title,published_at&status=eq.published&order=published_at.desc&limit=1"
+        q = "select=title,published_at&status=eq.published&leggi_in_radio=is.true&order=published_at.desc&limit=1"
         req = urllib.request.Request(f"{url}/rest/v1/news?{q}", headers=dict(UA, apikey=chiave, Authorization="Bearer " + chiave))
         r = json.loads(urllib.request.urlopen(req, timeout=30).read())
         if r:
@@ -236,7 +236,9 @@ def main(radice):
                 continue
             if notizia is None:
                 notizia = novita() or ""
-        frase = testo(tipo, inizio, notizia)
+        # se il giornale che segue si apre con le novità della redazione, lo speaker non le anticipa
+        nel_giornale = tipo != "notte" and g and any(s[0] == "Le novità della redazione" for s in g.get("scaletta", []))
+        frase = testo(tipo, inizio, "" if nel_giornale else notizia)
         print("TESTO", chiave, ":", frase)
         nome = f"{chiave}.mp3"
         titolo = {"mattina": "Buongiorno da Killa Radio", "sera": "Buonasera da Killa Radio", "notte": "Buonanotte da Killa Radio"}[tipo]
