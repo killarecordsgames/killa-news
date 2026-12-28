@@ -10,25 +10,33 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from xml.sax.saxutils import escape
 
 SITO = "https://www.killarecordsgames.com"
+# indirizzo e chiave pubblici, gli stessi del sito (supabase-config.js): danno solo le notizie pubblicate
+BASE = "https://srkepkkkwrmutzcecrdw.supabase.co"
+CHIAVE = "sb_publishable_ClseWP9hO4pS3DvRl1nC8g_hV0VYMrw"
 URL_FEED = "https://killarecordsgames.github.io/killa-news/notizie/feed.xml"
 
 
 def get(url, **testate):
     req = urllib.request.Request(url, headers={"User-Agent": "KillaNews-Feed/1.0", **testate})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8")
+    for prova in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8")
+        except OSError as exc:
+            if prova == 3:
+                raise
+            print("riprovo:", exc)
+            time.sleep(10 * (prova + 1))
 
 
 def notizie(quante=30):
-    js = get(SITO + "/supabase-config.js")
-    base = re.search(r"KILLA_SUPABASE_URL\s*=\s*['\"]([^'\"]+)", js).group(1).rstrip("/")
-    chiave = re.search(r"KILLA_SUPABASE_KEY\s*=\s*['\"]([^'\"]+)", js).group(1)
-    return json.loads(get(f"{base}/rest/v1/news?select=id,title,summary,body,category,published_at,leggi_in_radio"
-                          f"&status=eq.published&published_at=not.is.null&order=published_at.desc&limit={quante}", apikey=chiave))
+    return json.loads(get(f"{BASE}/rest/v1/news?select=id,title,summary,body,category,published_at,leggi_in_radio"
+                          f"&status=eq.published&published_at=not.is.null&order=published_at.desc&limit={quante}", apikey=CHIAVE))
 
 
 def x(testo):

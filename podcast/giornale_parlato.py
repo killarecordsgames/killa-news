@@ -13,7 +13,6 @@ import re
 import subprocess
 import sys
 import time
-import urllib.request
 import wave
 from xml.sax.saxutils import escape
 
@@ -87,7 +86,6 @@ def raccogli():
 
 
 SEZIONE_REDAZIONE = "Le novità della redazione"
-SITO_KILLA = "https://www.killarecordsgames.com"
 
 
 def frase_breve(testo, massimo=280):
@@ -109,16 +107,11 @@ def redazione(quante=2, giorni=2):
     """Le ultime notizie di Killa Records con la casella «Leggi in radio». Se qualcosa non va, nessuna:
     il giornale esce lo stesso."""
     try:
-        def leggi(url, **testate):
-            req = urllib.request.Request(url, headers={"User-Agent": "KillaNews-Podcast/1.0", **testate})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return r.read().decode("utf-8")
-        js = leggi(SITO_KILLA + "/supabase-config.js")
-        base = re.search(r"KILLA_SUPABASE_URL\s*=\s*['\"]([^'\"]+)", js).group(1).rstrip("/")
-        chiave = re.search(r"KILLA_SUPABASE_KEY\s*=\s*['\"]([^'\"]+)", js).group(1)
+        sys.path.insert(0, os.path.join(RADICE, "tools"))
+        from notizie_feed import BASE, CHIAVE, get
         da = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=giorni)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        righe = json.loads(leggi(f"{base}/rest/v1/news?select=title,summary,body&status=eq.published&leggi_in_radio=is.true"
-                                 f"&published_at=gte.{da}&order=published_at.desc&limit={quante}", apikey=chiave))
+        righe = json.loads(get(f"{BASE}/rest/v1/news?select=title,summary,body&status=eq.published&leggi_in_radio=is.true"
+                                 f"&published_at=gte.{da}&order=published_at.desc&limit={quante}", apikey=CHIAVE))
         return [{"titolo": pulisci(r["title"], "Killa Records"), "testata": "Killa Records",
                  "riassunto": frase_breve(r.get("summary") or r.get("body"))} for r in righe]
     except Exception as exc:
