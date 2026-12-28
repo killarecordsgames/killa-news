@@ -1,4 +1,4 @@
-name: Feed RSS delle notizie di Killa Records
+name: Feed RSS delle notizie di Killa Records   # letto da KILLA NEWS
 on:
   schedule:
     - cron: '23,53 5-22 * * *'
