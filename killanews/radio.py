@@ -30,6 +30,9 @@ SECTIONS = [
     ("salute", "Salute e benessere", "Salute."),
 ]
 HEARD_MAX = 500
+# Le notizie di Killa Records aprono la radio: non sono una sezione da scegliere
+REDAZIONE = "killarecords"
+REDAZIONE_ANNUNCIO = "Ecco le novità dalla redazione di Killa Records."
 _IT = "(s.language = '' OR s.language = 'it')"
 
 _STOP = set("""della delle dello degli dalla dalle dallo dagli nella nelle nello negli sulla sulle sullo sugli alla alle
@@ -170,6 +173,11 @@ class Radio:
         clause, params = _cat_clause(section)
         return run([clause, "a.published >= ?", _IT, national], params + [recent], limit=200)
 
+    def redazione(self, limit=2):
+        """Le ultime notizie di Killa Records da leggere in apertura (due giorni, solo se scelte per la radio)."""
+        return self.news._run(["s.key = ?", "s.enabled = 1", "a.published >= ?", "a.link NOT LIKE '%radio=no%'"],
+                              [REDAZIONE, _since(hours=48)], limit=limit)
+
     def build(self, now=None, weather="", only_new=False, trains=""):
         """Prepara la scaletta: lista di Item."""
         now = now or datetime.datetime.now()
@@ -201,6 +209,17 @@ class Radio:
                 f"SELECT title FROM articles WHERE id IN ({marks})", list(heard_ids))]
 
         news_items, voice = [], True
+        for a in self.redazione():
+            if a.id in heard_ids:
+                continue
+            if not news_items:
+                news_items.append(Item("sezione", REDAZIONE_ANNUNCIO, second=False))
+            title = clean(a.title)
+            used.append(words(title))
+            extra = summary(a, title) if details else ""
+            news_items.append(Item("notizia", (_dot(title) + " " + extra).strip(), title=title, second=voice, article_id=a.id))
+            voice = not voice
+        ours, news_items, voice = news_items, [], True
         for key, _, spoken in SECTIONS:
             if key not in chosen:
                 continue
@@ -247,12 +266,12 @@ class Radio:
                 news_items.append(Item("notizia", text, title=title, second=not voice, article_id=a.id))
                 voice = not voice
 
-        items = [Item("apertura", greeting(now))]
+        items = [Item("apertura", greeting(now))] + ours
         if weather:
             items.append(Item("meteo", weather, title="Meteo", second=True))
         if trains:
             items.append(Item("treni", trains, title="Treni"))
-        n = sum(1 for i in news_items if i.kind == "notizia")
+        n = sum(1 for i in ours + news_items if i.kind == "notizia")
         items += news_items
         if n:
             items.append(Item("chiusura", f"È tutto, {'una notizia' if n == 1 else f'{n} notizie'} in questo notiziario. "

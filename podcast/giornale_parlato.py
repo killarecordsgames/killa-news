@@ -151,7 +151,8 @@ def scegli(notizie):
     return scaletta
 
 
-SERA = os.environ.get("EDIZIONE", "") == "sera"
+EDIZIONE = os.environ.get("EDIZIONE", "")
+SERA = EDIZIONE == "sera" or (EDIZIONE == "auto" and dt.datetime.now(ROMA).hour >= 15)
 
 
 def testo_puntata(oggi, scaletta):

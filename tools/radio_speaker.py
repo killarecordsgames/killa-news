@@ -180,13 +180,13 @@ def voce(frase, mp3):
 
 
 def prossimi(ora):
-    """Appuntamenti che iniziano tra 3 minuti e 4 ore."""
+    """Appuntamenti che iniziano tra 3 minuti e 4 ore (la buonanotte anche 7 ore prima)."""
     out = []
     for giorni in (0, 1):
         g = (ora + dt.timedelta(days=giorni)).date()
         for tipo, h, m in APPUNTAMENTI:
             inizio = dt.datetime(g.year, g.month, g.day, h, m, tzinfo=ROMA)
-            if dt.timedelta(minutes=3) <= inizio - ora <= dt.timedelta(hours=4):
+            if dt.timedelta(minutes=3) <= inizio - ora <= dt.timedelta(hours=7 if tipo == "notte" else 4):
                 out.append((tipo, inizio))
     return out
 

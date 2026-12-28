@@ -179,7 +179,7 @@ a{color:var(--viola)}
 (function(){
 "use strict";
 var BASE="https://raw.githubusercontent.com/killarecordsgames/killa-news/telefono-dati/",BPS=6000;
-var VERSIONE=4;
+var VERSIONE=5;
 var $=function(i){return document.getElementById(i)},D=null,vista="",quante=25,mem={};
 function leggi(k,v){try{var x=localStorage.getItem("kn-"+k);return x===null?(k in mem?mem[k]:v):JSON.parse(x);}catch(e){return k in mem?mem[k]:v;}}
 function scrivi(k,v){mem[k]=v;try{localStorage.setItem("kn-"+k,JSON.stringify(v));}catch(e){}}
@@ -443,9 +443,11 @@ function preparaRadio(riprova){
     var pezzi=[],pos=0,l=[];
     function metti(buf,a,voce){var b=a?buf.slice(a[0],a[1]):buf;if(voce){voce.da=pos/BPS;l.push(voce);}pezzi.push(b);pos+=b.byteLength;if(voce)voce.a=pos/BPS;}
     var h=new Date().getHours();metti(p[0],R.sigla,{t:"Sigla"});metti(p[0],R[h>=5&&h<13?"saluto_g":h>=13&&h<18?"saluto_p":"saluto_s"]);
-    if(p[2])metti(p[2],null,{t:"Meteo di "+c.n});if(p[3])metti(p[3],null,{t:"Treni"});
     function sezione(buf,s){var n=s.n.filter(function(x){if(sentite.indexOf(x.i)>=0||visti[x.i])return false;visti[x.i]=1;return true;});if(!n.length)return 0;metti(buf,s.a);n.forEach(function(x){metti(buf,x.a,{t:x.t,i:x.i});});return n.length;}
-    var tot=0;[["home","Prima pagina"],["zona",""]].concat(D.sezioni.filter(function(s){return s[0]!=="home";})).forEach(function(s){
+    // prima di tutto le novità della redazione di Killa Records, se ce ne sono
+    var tot=R.redazione?sezione(p[0],R.redazione):0;
+    if(p[2])metti(p[2],null,{t:"Meteo di "+c.n});if(p[3])metti(p[3],null,{t:"Treni"});
+    [["home","Prima pagina"],["zona",""]].concat(D.sezioni.filter(function(s){return s[0]!=="home";})).forEach(function(s){
       if(sel.indexOf(s[0])<0)return;if(s[0]==="zona"){if(p[1])tot+=sezione(p[1],zonaR);}else if(R.sezioni[s[0]])tot+=sezione(p[0],R.sezioni[s[0]]);});
     metti(p[0],tot?R.fine:R.vuoto);
     lista=l;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(pezzi,{type:"audio/mpeg"}));

@@ -1,0 +1,28 @@
+name: Feed RSS delle notizie di Killa Records
+on:
+  schedule:
+    - cron: '23,53 5-22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/notizie_feed.py, .github/workflows/notizie-feed.yml]
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages-radio
+  cancel-in-progress: false
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aggiorna il feed
+        run: |
+          git fetch origin gh-pages --depth=1
+          git worktree add /tmp/ghp origin/gh-pages
+          python3 tools/notizie_feed.py /tmp/ghp
+          cd /tmp/ghp && git checkout -B gh-pages
+          git add -A notizie
+          git diff --cached --quiet && exit 0
+          git -c user.name="Killa Records" -c user.email="info@killarecordsgames.com" commit -q -m "Notizie di Killa Records: feed aggiornato"
+          git push origin gh-pages

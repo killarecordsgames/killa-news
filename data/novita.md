@@ -1,5 +1,9 @@
 # Novità di KILLA NEWS
 
+## Versione 2.5.0 (28 dicembre 2026)
+- Aggiunto: le novità della redazione di Killa Records. La tua radio le legge per prime, subito dopo il saluto, per due giorni dalla pubblicazione. Se non ci sono novità, la radio comincia come sempre.
+- Aggiunto: Killa Records è tra le testate, così leggi le nostre notizie dentro KILLA NEWS. Se non ti interessano, disattiva la testata: spariscono anche dalla radio.
+
 ## Versione 2.4.0 (23 dicembre 2026)
 - Aggiunto: i ticket dell'assistenza. «Segnala un problema» ora va a passaggi: scrivi il tuo nome o un soprannome, scegli dove hai trovato il problema, descrivilo, controlla il riepilogo e invia. Ricevi il numero del ticket, senza dare la tua email.
 - Aggiunto: «Le mie segnalazioni», nel menu Killa Records. Trovi i tuoi ticket con lo stato, leggi la conversazione e rispondi all'assistenza. Quando l'Assistenza Killa Records ti risponde, KILLA NEWS ti avvisa.

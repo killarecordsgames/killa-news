@@ -33,10 +33,11 @@ jobs:
       - name: Crea la puntata di oggi
         env:
           PIPER_MODELLO: paola.onnx
-          EDIZIONE: ${{ github.event.schedule == '20 16 * * *' && 'sera' || 'mattina' }}
+          EDIZIONE: ${{ github.event.schedule == '20 16 * * *' && 'sera' || github.event_name == 'workflow_dispatch' && 'auto' || 'mattina' }}
         run: |
           cp podcast/copertina.png pagine/podcast/copertina.png
           python podcast/giornale_parlato.py pagine/podcast
+          python tools/notizie_feed.py pagine || echo "Feed non aggiornato"
       - name: Prepara lo speaker di Killa Radio (buongiorno o buonasera con il meteo)
         env: { PIPER_MODELLO: paola.onnx }
         run: python3 tools/radio_speaker.py pagine || echo "Speaker non preparato"
@@ -54,6 +55,8 @@ jobs:
       - name: Pubblica il giornale nel gruppo Telegram Killa Radio
         if: github.event.schedule != '20 16 * * *'
         run: |
+          # nel gruppo va solo l'edizione del mattino
+          grep -q '"edizione": "mattina"' pagine/podcast/ultima.json || exit 0
           # GitHub Pages impiega circa un minuto a mettere online la puntata nuova
           for i in 1 2 3 4 5; do
             sleep 90

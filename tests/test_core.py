@@ -197,6 +197,25 @@ class TestRadio(unittest.TestCase):
         self.assertIn("ultimo ascolto", only[-1].text)
         self.assertTrue(first)
 
+    def test_killa_records_news_open_the_radio(self):
+        kr = self.core.db.query_one("SELECT id FROM sources WHERE key = 'killarecords'")["id"]
+        a = self.source("Alfa")
+        self.article(a, "Il gatto del sindaco ritrovato sul campanile")
+        ours = self.article(kr, "Nuova puntata di Killa Talk mercoledì sera", "generale", main=0, hours=30)
+        hidden = self.article(kr, "Una notizia da non leggere alla radio", "generale", main=0, hours=2)
+        self.core.db.execute("UPDATE articles SET link = 'https://x.it/articolo?id=1&radio=no' WHERE id = ?", (hidden,))
+        self.article(kr, "Una notizia di quattro giorni fa, ormai vecchia", "generale", main=0, hours=96)
+        self.core.settings.set("radio_sections", ["home"])
+        items = self.core.radio.build(weather="Il meteo.")
+        self.assertEqual([i.kind for i in items], ["apertura", "sezione", "notizia", "meteo", "sezione", "notizia", "chiusura"])
+        self.assertIn("redazione di Killa Records", items[1].text)
+        self.assertEqual(items[2].article_id, ours)
+        self.assertIn("2 notizie", items[-1].text)
+        self.core.radio.mark_heard([ours])
+        self.assertNotIn("sezione", [i.kind for i in self.core.radio.build(only_new=True)[1:2] if "redazione" in i.text])
+        self.core.db.execute("UPDATE sources SET enabled = 0 WHERE id = ?", (kr,))
+        self.assertEqual(self.core.radio.redazione(), [])
+
     def test_sections_topics_and_zone(self):
         ve, pu = self.source("Arena", "Veneto", "Locali"), self.source("Bari Oggi", "Puglia", "Locali")
         top = self.source("Dinamo Sassari", group=catalog_module.TOPICS_GROUP)
@@ -408,7 +427,7 @@ class TestDatabaseCatalog(unittest.TestCase):
         self.assertEqual(len(core.catalog.feeds()), n_feeds)
         for f in core.catalog.feeds():
             self.assertTrue(f["url"].startswith("http"))
-            self.assertIn(f["verification"], ("feeder", "feedspot", "github-actions 22/11/2026", "github-actions 04/12/2026", "google-news"))
+            self.assertIn(f["verification"], ("feeder", "feedspot", "github-actions 22/11/2026", "github-actions 04/12/2026", "google-news", "killa-records"))
             self.assertIsNotNone(core.db.query_one("SELECT 1 FROM categories WHERE id = ?", (f["category_id"],)),
                                  f"categoria inesistente {f['category_id']}")
         tree = core.catalog.categories_tree()

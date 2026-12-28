@@ -34,7 +34,7 @@ from killanews.core import Core  # noqa: E402
 from killanews import updater as aggiornatore  # noqa: E402
 from killanews.database import Database  # noqa: E402
 from killanews.catalog import Catalog  # noqa: E402
-from killanews.radio import _IT, SECTIONS, _source_and_title, clean, spoken_source  # noqa: E402
+from killanews.radio import _IT, REDAZIONE, REDAZIONE_ANNUNCIO, SECTIONS, _source_and_title, clean, spoken_source  # noqa: E402
 
 SR = 22050
 BYTE_AL_SECONDO = 48000 // 8
@@ -121,6 +121,9 @@ def esporta(core, regioni):
                 n["r"] = regione
     for chiave, _, _ in SEZIONI:
         aggiungi(radio._candidates(chiave), sezione=chiave)
+    # le notizie di Killa Records restano in prima pagina una settimana
+    aggiungi(radio.news._run(["s.key = ?", "a.published >= ?"], [REDAZIONE, aggiornatore.datetime.datetime.fromtimestamp(
+        time.time() - 7 * 86400, aggiornatore.datetime.timezone.utc).replace(microsecond=0).isoformat()], limit=10), sezione="home")
     for r in regioni:
         core.settings.set("radio_city", {"name": r, "region": r})
         aggiungi(radio._candidates("locale"), regione=r)
@@ -264,7 +267,7 @@ def main():
         sys.exit(f"Troppe poche notizie ({len(notizie)}): tengo la versione di prima")
     stamp = ora.strftime("%Y%m%d%H%M")
     previs = previsioni(citta)
-    indice = {"v": 1, "pv": 4, "ora": int(time.time()), "audio": f"audio/{stamp}/",
+    indice = {"v": 1, "pv": 5, "ora": int(time.time()), "audio": f"audio/{stamp}/",
               "sezioni": [[k, n] for k, n, _ in SEZIONI], "regioni": regioni,
               "citta": {r: [[n, slug(n)] for n in cc] for r, cc in citta.items()},
               "meteo": {k: {"t": v[1]} for k, v in previs.items()}, "radio": {}, "notizie": notizie}
@@ -277,7 +280,8 @@ def main():
     core.settings.set("radio_sections", ["locale"])
     for r in regioni:
         core.settings.set("radio_city", {"name": r, "region": r})
-        locali[r] = [i for i in core.radio.build() if i.kind == "notizia"][:4]
+        nostre = {a.id for a in core.radio.redazione()}
+        locali[r] = [i for i in core.radio.build() if i.kind == "notizia" and i.article_id not in nostre][:4]
 
     if con_audio:
         dest = os.path.join(cartella, "audio", stamp)
@@ -301,7 +305,10 @@ def main():
         for item in scaletta:
             if item.kind == "sezione":
                 corrente = {"a": base.aggiungi(mp3(voci[int(item.second)](item.text))), "n": []}
-                R["sezioni"][annunci[item.text]] = corrente
+                if item.text == REDAZIONE_ANNUNCIO:
+                    R["redazione"] = corrente
+                else:
+                    R["sezioni"][annunci[item.text]] = corrente
             elif item.kind == "notizia":
                 corrente["n"].append(notizia(base, item))
         base.salva()
