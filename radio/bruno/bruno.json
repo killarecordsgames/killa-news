@@ -1,0 +1,135 @@
+[
+ {
+  "titolo": "Abbraccio al porto",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno01.mp3",
+  "durata": 182.0,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Alla scoperta di Suno",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno02.mp3",
+  "durata": 164.2,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Andrea e Maria",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno03.mp3",
+  "durata": 201.6,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Armatura di Verità",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno04.mp3",
+  "durata": 160.7,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Bruno e Marco, una vera amicizia",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno05.mp3",
+  "durata": 206.4,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Bruno e Serena amici per sempre",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno06.mp3",
+  "durata": 167.8,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Bruno, Andrea e Maria",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno07.mp3",
+  "durata": 201.4,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Cammina nella Luce",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno08.mp3",
+  "durata": 199.0,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Casa di Andrea e Maria",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno09.mp3",
+  "durata": 220.5,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Con Te resterò",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno10.mp3",
+  "durata": 216.0,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Francesco e Bruno",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno11.mp3",
+  "durata": 94.7,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Il sabato di Bruno",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno12.mp3",
+  "durata": 175.2,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "La Luce nella Mente",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno13.mp3",
+  "durata": 194.9,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "La vera amicizia di Rita",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno14.mp3",
+  "durata": 210.2,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Milanisti e juventini, derby",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno15.mp3",
+  "durata": 172.7,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Nel cuore di Bruno",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno16.mp3",
+  "durata": 201.6,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Proverbi capitolo 5 in musica",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno17.mp3",
+  "durata": 117.2,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Settembre a Ischia",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno18.mp3",
+  "durata": 203.8,
+  "genere": "bruno"
+ },
+ {
+  "titolo": "Un anno di fede e di luce",
+  "artista": "Bruno Gariglio",
+  "file": "bruno/bruno19.mp3",
+  "durata": 171.2,
+  "genere": "bruno"
+ }
+]
